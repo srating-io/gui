@@ -113,6 +113,34 @@ const Client = ({ date, stats, season }) => {
           colorStyle.color = color;
         }
 
+        // every pick at or above a confidence, not just its own band: the number a reader asks for
+        const tierContainers: React.JSX.Element[] = [];
+        for (const floor of [60, 70]) {
+          let tierGames = 0;
+          let tierCorrect = 0;
+          for (const band of subBuckets) {
+            if (band >= floor) {
+              tierGames += stats[orderedBuckets[i]][`${band}_total`] || 0;
+              tierCorrect += stats[orderedBuckets[i]][`${band}_correct`] || 0;
+            }
+          }
+
+          const tierStyle: React.CSSProperties = { fontSize: 12, minWidth: 60, textAlign: 'center' };
+          let tierPercent: number = 0;
+          if (tierGames) {
+            tierPercent = +((tierCorrect / tierGames) * 100).toFixed(2);
+            tierStyle.color = Color.lerpColor(worstColor, bestColor, (tierPercent / 100));
+          }
+
+          tierContainers.push(
+            <div key = {floor} style = {{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography style={{ fontSize: 12, minWidth: 60, color: theme.text.secondary }} type = 'caption'>{`${floor}%+ picks:`}</Typography>
+              <Typography style={tierStyle} type = 'caption'>{tierGames ? `${tierPercent}%` : '-'}</Typography>
+              <Typography style={{ fontSize: 12, minWidth: 60, textAlign: 'right' }} type = 'caption'>({`${tierCorrect} / ${tierGames}`})</Typography>
+            </div>,
+          );
+        }
+
 
         statContainers.push(
           <Paper key = {i} elevation={2} style = {getCardStyle()}>
@@ -131,6 +159,7 @@ const Client = ({ date, stats, season }) => {
                 <Typography style={colorStyle} type = 'caption'>{`${percentCorrect}%`}</Typography>
                 <Typography style={{ fontSize: 12, minWidth: 60, textAlign: 'right' }} type = 'caption'>({totalCorrect} / {totalGames})</Typography>
               </div>
+              {tierContainers}
             </>
             }
           </Paper>,
