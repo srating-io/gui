@@ -2,19 +2,22 @@
 
 import SentimentVeryDissatisfiedIcon from '@esmalley/react-material-icons/SentimentVeryDissatisfied';
 import { useState } from 'react';
-import SportsEsportsIcon from '@esmalley/react-material-icons/SportsEsports';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import Blank from '@/components/generic/Blank';
-import { Dates } from '@esmalley/ts-utils';
+import FantasyHome from '@/components/helpers/FantasyHome';
 import { Button, Paper, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Fantasy } from '@srating-io/types';
+import FantasyMode from '@/components/helpers/FantasyMode';
+import { getModeColor, getModeIcon } from './modeIcons';
 
 const MyGroups = (
   {
     fantasy_groups,
+    getEntryCount,
   }:
   {
     fantasy_groups: Fantasy.FantasyGroups;
+    getEntryCount: (fantasy_group_id: string) => number;
   },
 ) => {
   const theme = useTheme();
@@ -50,19 +53,26 @@ const MyGroups = (
       if (index >= limit) {
         return null;
       }
-      let secondary = row.start_date ? `Starts ${Dates.format(Dates.parse(row.start_date, true), 'M jS g:i a')}` : 'Start date not set';
+      let secondary = row.start_date ? `Starts ${FantasyHome.formatDay(row.start_date)}` : 'Start date not set';
 
-      if (row.finished) {
-        secondary = `Ended ${Dates.format(Dates.parse(row.end_date, true), 'M jS g:i a')}`;
-      } else if (row.started) {
-        secondary = `Ends ${Dates.format(Dates.parse(row.end_date, true), 'M jS g:i a')}`;
+      if (row.finished && row.end_date) {
+        secondary = `Ended ${FantasyHome.formatDay(row.end_date)}`;
+      } else if (row.started && row.end_date) {
+        secondary = `Ends ${FantasyHome.formatDay(row.end_date)}`;
       }
+
+      const mode = FantasyMode.getMode(row);
+      const Icon = getModeIcon(mode?.code);
+      const entryCount = getEntryCount(row.fantasy_group_id);
+      const entryNoun = entryCount === 1 ? (mode?.entryNoun || 'entry') : (mode?.entryNounPlural || 'entries');
+      const prefix = [mode?.label, `${entryCount} ${entryNoun}`].filter((part) => !!part).join(' · ');
+
       return (
         <Tile
           key = {row.fantasy_group_id}
-          icon={<SportsEsportsIcon style = {{ color: theme.success.main, fontSize: 24 }} />}
+          icon={<Icon style = {{ color: getModeColor(theme, mode?.code), fontSize: 24 }} />}
           primary={row.name}
-          secondary={secondary}
+          secondary={`${prefix} · ${secondary}`}
           buttons = {[
             <Button key = {`view- ${row.fantasy_group_id}`} title = 'View' value = {row.fantasy_group_id} ink onClick={handleTileClick} />,
           ]}

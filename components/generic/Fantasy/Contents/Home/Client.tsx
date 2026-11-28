@@ -8,20 +8,20 @@ import { useClientAPI } from '@/components/clientAPI';
 import MyGroups from './MyGroups';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/fantasy-slice';
-import PublicGroups from './PublicGroups';
-import CreateGroup from './CreateGroup';
-import FantasyMode from '@/components/helpers/FantasyMode';
-import { Button, Columns, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
-import { Fantasy } from '@srating-io/types';
+import Hero from './Hero';
+import ModeGuide from './ModeGuide';
+import FeaturedPools from './FeaturedPools';
+import LeagueList from './LeagueList';
+import useAccountGate from './useAccountGate';
+import FantasyHome, { FantasyHomeData } from '@/components/helpers/FantasyHome';
+import Organization from '@/components/helpers/Organization';
+import { Button, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
 
 
-interface Data {
+type Data = FantasyHomeData & {
   seasons?: number[];
-  fantasy_groups: Fantasy.FantasyGroups;
-  fantasy_group_users?: Fantasy.FantasyGroupUsers;
-  fantasy_entrys?: Fantasy.FantasyEntrys;
   error?: string;
-}
+};
 
 /**
  * The main wrapper div for all the contents
@@ -62,6 +62,7 @@ const Client = () => {
   const selected_season = useAppSelector((state) => state.fantasyReducer.season);
   const session_id = useAppSelector((state) => state.userReducer.session_id);
   const dispatch = useAppDispatch();
+  const { gate, modal } = useAccountGate();
 
   // the picker only holds a season once it has been changed, so fall back to the sport current one
   const season = selected_season ?? current_season;
@@ -135,69 +136,22 @@ const Client = () => {
     return <ClientSkeleton />;
   }
 
-  const my_fantasy_groups: Fantasy.FantasyGroups = {};
-  if (
-    data?.fantasy_group_users &&
-    data.fantasy_groups
-  ) {
-    for (const fantasy_group_user_id in data.fantasy_group_users) {
-      const row = data.fantasy_group_users[fantasy_group_user_id];
-      if (row.fantasy_group_id in data.fantasy_groups) {
-        my_fantasy_groups[row.fantasy_group_id] = data.fantasy_groups[row.fantasy_group_id];
-      }
-    }
-  }
-
-  const fantasy_group_id_x_fantasy_entrys: {[fantasy_group_id: string]: Fantasy.FantasyEntrys} = {};
-  if (data?.fantasy_entrys) {
-    for (const fantasy_entry_id in data.fantasy_entrys) {
-      const row = data.fantasy_entrys[fantasy_entry_id];
-
-      if (!(row.fantasy_group_id in fantasy_group_id_x_fantasy_entrys)) {
-        fantasy_group_id_x_fantasy_entrys[row.fantasy_group_id] = {};
-      }
-
-      fantasy_group_id_x_fantasy_entrys[row.fantasy_group_id][fantasy_entry_id] = row;
-    }
-  }
-
-  // Bucketed by mode rather than by a pair of pasted uuids, so a new mode lists itself.
-  const fantasy_group_type_terminology_id_x_public_fantasy_groups: {[terminology_id: string]: Fantasy.FantasyGroups} = {};
-
-  for (const fantasy_group_id in data?.fantasy_groups) {
-    const row = data.fantasy_groups[fantasy_group_id];
-
-    if (
-      row.private === 1 ||
-      !row.fantasy_group_type_terminology_id
-    ) {
-      continue;
-    }
-
-    if (!(row.fantasy_group_type_terminology_id in fantasy_group_type_terminology_id_x_public_fantasy_groups)) {
-      fantasy_group_type_terminology_id_x_public_fantasy_groups[row.fantasy_group_type_terminology_id] = {};
-    }
-
-    fantasy_group_type_terminology_id_x_public_fantasy_groups[row.fantasy_group_type_terminology_id][fantasy_group_id] = row;
-  }
-
+  const fantasyHome = new FantasyHome({ data, organization_id });
+  const modes = fantasyHome.getModes();
+  const hasLeague = fantasyHome.hasAnyLeague();
+  const showMode = modes.length > 1;
 
   return (
     <Contents>
       <div style = {{ maxWidth: 1200, margin: 'auto' }}>
-        <CreateGroup />
-        <MyGroups fantasy_groups = {my_fantasy_groups} />
-        <Columns style = {{ marginTop: 20 }}>
-          {FantasyMode.getModesForOrganization(organization_id).map((mode) => (
-            <PublicGroups
-              key = {mode.code}
-              mode = {mode}
-              fantasy_groups = {fantasy_group_type_terminology_id_x_public_fantasy_groups[mode.terminology_id] || {}}
-              fantasy_group_id_x_fantasy_entrys = {fantasy_group_id_x_fantasy_entrys}
-            />
-          ))}
-        </Columns>
+        <Hero sportName = {Organization.getSportText({ organization_id })} modes = {modes} gate = {gate} />
+        {hasLeague ? <MyGroups fantasy_groups = {fantasyHome.getMyGroups()} getEntryCount = {(id) => fantasyHome.getEntryCount(id)} /> : null}
+        {/* keyed so the guide resets to the short version once a first league is joined */}
+        <ModeGuide key = {hasLeague ? 'member' : 'newcomer'} modes = {modes} defaultExpanded = {!hasLeague} />
+        <FeaturedPools rows = {fantasyHome.getOfficialRows()} gate = {gate} showMode = {showMode} />
+        <LeagueList fantasyHome = {fantasyHome} gate = {gate} />
       </div>
+      {modal}
     </Contents>
   );
 };
