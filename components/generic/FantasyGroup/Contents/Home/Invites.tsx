@@ -35,12 +35,18 @@ const Invites = () => {
   const inputHandler = new Inputs();
 
   const inviteRows = Object.values(fantasy_group_invites || {}).map((row, index) => {
+    let secondary = row.expires ? `Expires: ${Dates.format(Dates.parse(row.expires, true), 'M jS Y')}` : 'Expired';
+
+    if (+row.declined === 1) {
+      secondary = 'Declined';
+    }
+
     return (
       <Tile
         key = {row.fantasy_group_invite_id}
-        icon={<MarkEmailReadIcon style = {{ fontSize: 24 }} />}
+        icon={<MarkEmailReadIcon style = {{ fontSize: 24, color: +row.declined === 1 ? theme.error.main : undefined }} />}
         primary={row.email}
-        secondary={row.expires ? `Expires: ${Dates.format(Dates.parse(row.expires, true), 'M jS Y')}` : 'Expired'}
+        secondary={secondary}
       />
     );
   });
