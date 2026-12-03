@@ -1,7 +1,7 @@
 'use client';
 
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Button, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Button, Typography, useTheme } from '@esmalley/react-material-ui';
 import { FantasyModeDescriptor } from '@/components/helpers/FantasyMode';
 import { AccountGate } from './useAccountGate';
 
@@ -37,7 +37,7 @@ const Hero = (
     : modeNames[0];
 
   return (
-    <Paper style = {{ padding: 24, marginBottom: 20, textAlign: 'center' }}>
+    <div style = {{ padding: 24, marginBottom: 20, textAlign: 'center' }}>
       <Typography type = 'h5' style = {{ margin: '0px 0px 8px 0px' }}>Fantasy {sportName}, free to start</Typography>
       <Typography type = 'body1' style = {{ color: theme.text.secondary, maxWidth: 640, margin: '0px auto 16px auto' }}>
         {modeText ? `Play ${modeText} leagues with friends or the whole site. ` : ''}
@@ -47,7 +47,7 @@ const Hero = (
         <Button title = 'Create a league' value = 'create' onClick = {handleCreate} />
         <Button title = 'Browse leagues' value = 'browse' ink onClick = {handleBrowse} />
       </div>
-    </Paper>
+    </div>
   );
 };
 
