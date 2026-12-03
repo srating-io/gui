@@ -40,6 +40,14 @@ const Footer = () => {
           type="subtitle1"
           style = {{ textAlign: 'center', color: theme.link.primary }}
         >
+          <a href = "https://status.srating.io" target = "_blank">status.srating.io</a>
+        </Typography>
+      </div>
+      <div>
+        <Typography
+          type="subtitle1"
+          style = {{ textAlign: 'center', color: theme.link.primary }}
+        >
           <a href = "https://github.com/esmalleydev/srating.io-gui" target = "_blank">{commitDate} - {hash}</a>
         </Typography>
       </div>
@@ -49,14 +57,6 @@ const Footer = () => {
           style = {{ textAlign: 'center', color: theme.link.primary }}
         >
           <a href = "mailto:contact@srating.io">contact@srating.io</a>
-        </Typography>
-      </div>
-      <div>
-        <Typography
-          type="subtitle1"
-          style = {{ textAlign: 'center', color: theme.link.primary }}
-        >
-          <a href = "/ai">Use srating.io in Claude &amp; ChatGPT</a>
         </Typography>
       </div>
     </div>
