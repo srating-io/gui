@@ -13,6 +13,7 @@ import ModeGuide from './ModeGuide';
 import FeaturedPools from './FeaturedPools';
 import LeagueList from './LeagueList';
 import useAccountGate from './useAccountGate';
+import PendingInvites from '../../PendingInvites';
 import FantasyHome, { FantasyHomeData } from '@/components/helpers/FantasyHome';
 import Organization from '@/components/helpers/Organization';
 import { Button, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
@@ -145,6 +146,7 @@ const Client = () => {
     <Contents>
       <div style = {{ maxWidth: 1200, margin: 'auto' }}>
         <Hero sportName = {Organization.getSportText({ organization_id })} modes = {modes} gate = {gate} />
+        <PendingInvites organization_id = {organization_id} style = {{ marginBottom: 20 }} />
         {hasLeague ? <MyGroups fantasy_groups = {fantasyHome.getMyGroups()} getEntryCount = {(id) => fantasyHome.getEntryCount(id)} /> : null}
         {/* keyed so the guide resets to the short version once a first league is joined */}
         <ModeGuide key = {hasLeague ? 'member' : 'newcomer'} modes = {modes} defaultExpanded = {!hasLeague} />
