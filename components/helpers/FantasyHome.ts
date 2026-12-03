@@ -10,10 +10,13 @@ export type FantasyHomeData = {
   fantasy_entrys?: Fantasy.FantasyEntrys;
 };
 
+export type LeagueSort = 'start' | 'entries' | 'pool';
+
 export type LeagueFilters = {
   mode: FantasyModeCode | 'all';
   fee: 'all' | 'free' | 'paid';
   openOnly: boolean;
+  sort: LeagueSort;
 };
 
 export type LeagueRow = {
@@ -22,6 +25,8 @@ export type LeagueRow = {
   entryCount: number;
   /** Null when the league has no participant limit. */
   spotsLeft: number | null;
+  /** Dollars after fees, 0 for a free league. */
+  pool: number;
   isOpen: boolean;
   isMember: boolean;
   /** Open, not full and not already in it. */
@@ -133,7 +138,7 @@ class FantasyHome {
       return true;
     });
 
-    return this.sortRows(rows);
+    return this.sortRows(rows, filters.sort);
   }
 
   private getPublicRows(): LeagueRow[] {
@@ -164,6 +169,14 @@ class FantasyHome {
     const isOpen = +fantasy_group.locked !== 1 && +fantasy_group.finished !== 1;
     const isMember = this.memberGroupIds.has(fantasy_group.fantasy_group_id);
 
+    let pool = 0;
+
+    if (fantasy_group.entry_fee) {
+      // only a paid entry is in the pool, and the flat processing fee comes off each one
+      const paid = entrys.filter((row) => +row.paid === 1).length;
+      pool = Payment.get_pool_after_fees(fantasy_group.entry_fee, paid);
+    }
+
     const parts: string[] = [];
 
     if (fantasy_group.entry_fee) {
@@ -179,9 +192,7 @@ class FantasyHome {
     }
 
     if (fantasy_group.entry_fee) {
-      // only a paid entry is in the pool, and the flat processing fee comes off each one
-      const paid = entrys.filter((row) => +row.paid === 1).length;
-      parts.push(`$${Payment.get_pool_after_fees(fantasy_group.entry_fee, paid)} pool`);
+      parts.push(`$${pool} pool`);
     }
 
     const when = this.getWhen(fantasy_group, mode);
@@ -195,6 +206,7 @@ class FantasyHome {
       mode,
       entryCount,
       spotsLeft,
+      pool,
       isOpen,
       isMember,
       isJoinable: isOpen && spotsLeft !== 0 && !isMember,
@@ -227,10 +239,21 @@ class FantasyHome {
     return fantasy_group.start_date ? `Starts ${FantasyHome.formatDay(fantasy_group.start_date)}` : null;
   }
 
-  /** Joinable first, then soonest start, with an unset start last. */
-  private sortRows(rows: LeagueRow[]): LeagueRow[] {
+  /**
+   * The default puts joinable leagues first, then soonest start, with an unset start last. A chosen
+   * sort ignores joinability, which the open to join switch covers, so the top row really is the biggest.
+   */
+  private sortRows(rows: LeagueRow[], sort: LeagueSort = 'start'): LeagueRow[] {
     return [...rows].sort((a, b) => {
-      if (a.isJoinable !== b.isJoinable) {
+      if (sort === 'entries' && a.entryCount !== b.entryCount) {
+        return b.entryCount - a.entryCount;
+      }
+
+      if (sort === 'pool' && a.pool !== b.pool) {
+        return b.pool - a.pool;
+      }
+
+      if (sort === 'start' && a.isJoinable !== b.isJoinable) {
         return a.isJoinable ? -1 : 1;
       }
 
