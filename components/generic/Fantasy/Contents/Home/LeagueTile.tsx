@@ -35,7 +35,7 @@ const LeagueTile = (
         key = 'status'
         value = 'status'
         title = {row.spotsLeft === 0 && row.isOpen ? 'Full' : 'Closed to new entries'}
-        style = {{ marginRight: 4 }}
+        style = {{ marginRight: 4, color: theme.error.main }}
       />,
     );
   }
