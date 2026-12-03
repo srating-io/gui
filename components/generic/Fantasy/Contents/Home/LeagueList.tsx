@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import SentimentVeryDissatisfiedIcon from '@esmalley/react-material-icons/SentimentVeryDissatisfied';
-import { Button, Paper, Switch, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Button, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import Blank from '@/components/generic/Blank';
 import OptionPicker, { optionType } from '@/components/generic/OptionPicker';
 import { useNavigation } from '@/components/hooks/useNavigation';
@@ -38,7 +38,7 @@ const LeagueList = (
 ) => {
   const theme = useTheme();
   const navigation = useNavigation();
-  const [filters, setFilters] = useState<LeagueFilters>({ mode: 'all', fee: 'all', openOnly: false, sort: 'start' });
+  const [filters, setFilters] = useState<LeagueFilters>({ mode: 'all', fee: 'all', sort: 'start' });
   const [limit, setLimit] = useState(INITIAL_LIMIT);
 
   const modes = fantasyHome.getModes();
@@ -75,25 +75,22 @@ const LeagueList = (
         {showModeFilter ? getPicker(modeOptions, filters.mode, (value) => setFilter({ mode: value as LeagueFilters['mode'] })) : null}
         {getPicker(FEE_OPTIONS, filters.fee, (value) => setFilter({ fee: value as LeagueFilters['fee'] }))}
         {getPicker(SORT_OPTIONS, filters.sort, (value) => setFilter({ sort: value as LeagueSort }))}
-        <div style = {{ marginLeft: 'auto' }}>
-          <Switch label = 'Open to join' labelPlacement = 'end' value = {filters.openOnly} onChange = {(openOnly) => setFilter({ openOnly })} />
-        </div>
       </div>
     );
   };
 
   const getRows = () => {
     if (!rows.length) {
-      const isFiltered = filters.mode !== 'all' || filters.fee !== 'all' || filters.openOnly;
+      const isFiltered = filters.mode !== 'all' || filters.fee !== 'all';
 
       return (
         <div style = {{ textAlign: 'center' }}>
           <Blank
             icon = {<SentimentVeryDissatisfiedIcon style = {{ fontSize: 24 }} />}
-            text = {isFiltered ? 'No public leagues match these filters' : 'No public leagues yet this season'}
+            text = {isFiltered ? 'No open leagues match these filters' : 'No open public leagues right now'}
           />
           <div style = {{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-            {isFiltered ? <Button title = 'Clear filters' value = 'clear' ink onClick = {() => setFilter({ mode: 'all', fee: 'all', openOnly: false })} /> : null}
+            {isFiltered ? <Button title = 'Clear filters' value = 'clear' ink onClick = {() => setFilter({ mode: 'all', fee: 'all' })} /> : null}
             <Button
               title = 'Create one'
               value = 'create'
@@ -136,7 +133,7 @@ const LeagueList = (
       <Typography type = 'h6'>Public leagues</Typography>
       <Paper style = {{ padding: 16 }}>
         <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginBottom: 8 }}>
-          Leagues run by other players that anyone can join. Private leagues only show up for the people invited to them.
+          Open leagues run by other players that you can join now. Private leagues only show up for the people invited to them.
         </Typography>
         {getControls()}
         {getRows()}

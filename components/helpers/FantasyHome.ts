@@ -15,7 +15,6 @@ export type LeagueSort = 'start' | 'entries' | 'pool';
 export type LeagueFilters = {
   mode: FantasyModeCode | 'all';
   fee: 'all' | 'free' | 'paid';
-  openOnly: boolean;
   sort: LeagueSort;
 };
 
@@ -110,12 +109,15 @@ class FantasyHome {
     return this.sortRows(this.getPublicRows().filter((row) => !!row.fantasy_group.official_code));
   }
 
-  /** User run public leagues. Official pools are left out because they are featured above it. */
+  /**
+   * User run public leagues the user can join. Official pools are featured above it, and the user's
+   * own leagues are in My leagues.
+   */
   public getListRows(filters: LeagueFilters): LeagueRow[] {
     const rows = this.getPublicRows().filter((row) => {
       const { fantasy_group } = row;
 
-      if (fantasy_group.official_code) {
+      if (fantasy_group.official_code || !row.isJoinable) {
         return false;
       }
 
@@ -128,10 +130,6 @@ class FantasyHome {
       }
 
       if (filters.fee === 'paid' && !fantasy_group.entry_fee) {
-        return false;
-      }
-
-      if (filters.openOnly && !row.isJoinable) {
         return false;
       }
 
@@ -239,22 +237,19 @@ class FantasyHome {
     return fantasy_group.start_date ? `Starts ${FantasyHome.formatDay(fantasy_group.start_date)}` : null;
   }
 
-  /**
-   * The default puts joinable leagues first, then soonest start, with an unset start last. A chosen
-   * sort ignores joinability, which the open to join switch covers, so the top row really is the biggest.
-   */
+  /** Joinable first, then the chosen sort, then soonest start with an unset start last. */
   private sortRows(rows: LeagueRow[], sort: LeagueSort = 'start'): LeagueRow[] {
     return [...rows].sort((a, b) => {
+      if (a.isJoinable !== b.isJoinable) {
+        return a.isJoinable ? -1 : 1;
+      }
+
       if (sort === 'entries' && a.entryCount !== b.entryCount) {
         return b.entryCount - a.entryCount;
       }
 
       if (sort === 'pool' && a.pool !== b.pool) {
         return b.pool - a.pool;
-      }
-
-      if (sort === 'start' && a.isJoinable !== b.isJoinable) {
-        return a.isJoinable ? -1 : 1;
       }
 
       const a_start = this.getStartValue(a.fantasy_group, a.mode);
