@@ -30,12 +30,14 @@ const LeagueTile = (
   const buttons: React.JSX.Element[] = [];
 
   if (!row.isMember && !row.isJoinable) {
+    const isFull = row.spotsLeft === 0 && row.isOpen;
+
     buttons.push(
       <Chip
         key = 'status'
         value = 'status'
-        title = {row.spotsLeft === 0 && row.isOpen ? 'Full' : 'Closed to new entries'}
-        style = {{ marginRight: 4, color: theme.error.main }}
+        title = {isFull ? 'Full' : 'Closed to new entries'}
+        style = {{ marginRight: 4, color: isFull ? theme.warning.main : theme.error.main }}
       />,
     );
   }
