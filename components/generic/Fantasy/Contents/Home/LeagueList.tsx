@@ -9,7 +9,7 @@ import { useNavigation } from '@/components/hooks/useNavigation';
 import FantasyHome, { LeagueFilters, LeagueSort } from '@/components/helpers/FantasyHome';
 import { LEAGUE_LIST_ANCHOR } from './Hero';
 import LeagueTile from './LeagueTile';
-import { AccountGate } from './useAccountGate';
+import type { AccountGate } from './useAccountGate';
 
 
 const INITIAL_LIMIT = 10;
@@ -89,10 +89,10 @@ const LeagueList = (
             icon = {<SentimentVeryDissatisfiedIcon style = {{ fontSize: 24 }} />}
             text = {isFiltered ? 'No open leagues match these filters' : 'No open public leagues right now'}
           />
-          <div style = {{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-            {isFiltered ? <Button title = 'Clear filters' value = 'clear' ink onClick = {() => setFilter({ mode: 'all', fee: 'all' })} /> : null}
+          <div style = {{ display: 'flex', justifyContent: 'right', gap: 8 }}>
+            {isFiltered ? <Button title = 'Clear filters' value = 'clear' ink buttonStyle = {{ color: theme.error.main }} onClick = {() => setFilter({ mode: 'all', fee: 'all' })} /> : null}
             <Button
-              title = 'Create one'
+              title = 'Create league'
               value = 'create'
               ink
               onClick = {() => gate('Account required to create a fantasy league', () => navigation.fantasyView({ view: 'create' }))}

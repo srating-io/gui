@@ -3,7 +3,7 @@
 import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { LeagueRow } from '@/components/helpers/FantasyHome';
 import LeagueTile from './LeagueTile';
-import { AccountGate } from './useAccountGate';
+import type { AccountGate } from './useAccountGate';
 
 
 /** The site's own free pools, the easiest way in, so they sit above everything user run. */
