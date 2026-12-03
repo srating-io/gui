@@ -94,14 +94,17 @@ const ModeGuide = (
 
   return (
     <div style = {{ marginTop: 20 }}>
-      <Typography type = 'h6'>How it works</Typography>
+      <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Typography type = 'h6'>How it works</Typography>
+        {toggle}
+      </div>
       {
         expanded ?
           <>
             <Columns numberOfColumns = {Math.min(modes.length, 3)} breakPoint = {800}>
               {modes.map(getModeCard)}
             </Columns>
-            <Paper style = {{ padding: 16, marginTop: 10 }} buttons = {[toggle]}>
+            <Paper style = {{ padding: 16, marginTop: 10 }}>
               <Typography type = 'subtitle2' style = {{ marginBottom: 12 }}>Every league</Typography>
               <Columns numberOfColumns = {LEAGUE_STEPS.length} breakPoint = {800}>
                 {LEAGUE_STEPS.map((step) => {
@@ -121,7 +124,7 @@ const ModeGuide = (
             </Paper>
           </>
           :
-          <Paper style = {{ padding: 16 }} buttons = {[toggle]}>
+          <Paper style = {{ padding: 16 }}>
             <Typography type = 'body2' style = {{ color: theme.text.secondary, cursor: 'pointer' }} onClick = {() => setExpanded(true)}>
               {summary} Tap to see how each one plays.
             </Typography>
