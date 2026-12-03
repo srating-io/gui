@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import ExpandLessIcon from '@esmalley/react-material-icons/ExpandLess';
+import ChevronRightIcon from '@esmalley/react-material-icons/ChevronRight';
 import ExpandMoreIcon from '@esmalley/react-material-icons/ExpandMore';
 import GroupAddIcon from '@esmalley/react-material-icons/GroupAdd';
 import PersonAddIcon from '@esmalley/react-material-icons/PersonAdd';
 import EmojiEventsIcon from '@esmalley/react-material-icons/EmojiEvents';
 import LeaderboardIcon from '@esmalley/react-material-icons/Leaderboard';
-import { Columns, IconButton, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Columns, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { FantasyModeDescriptor } from '@/components/helpers/FantasyMode';
 import { getModeColor, getModeIcon } from './modeIcons';
 
@@ -41,15 +41,8 @@ const ModeGuide = (
     `${modes.length} ways to play: ${modes.map((mode) => mode.label).join(', ')}.`
     : `${modes[0].label}: ${modes[0].tagline}`;
 
-  const toggle = (
-    <IconButton
-      key = 'expand'
-      type = 'circle'
-      value = 'expand'
-      onClick = {() => setExpanded(!expanded)}
-      icon = {expanded ? <ExpandLessIcon style = {{ fontSize: 22 }} /> : <ExpandMoreIcon style = {{ fontSize: 22 }} />}
-    />
-  );
+  const toggle = () => setExpanded(!expanded);
+  const Chevron = expanded ? ExpandMoreIcon : ChevronRightIcon;
 
   const getModeCard = (mode: FantasyModeDescriptor) => {
     const Icon = getModeIcon(mode.code);
@@ -94,9 +87,21 @@ const ModeGuide = (
 
   return (
     <div style = {{ marginTop: 20 }}>
-      <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div
+        role = 'button'
+        tabIndex = {0}
+        aria-expanded = {expanded}
+        onClick = {toggle}
+        onKeyDown = {(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
+        }}
+        style = {{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer', userSelect: 'none' }}
+      >
         <Typography type = 'h6'>How it works</Typography>
-        {toggle}
+        <Chevron style = {{ fontSize: 24, marginLeft: 4, color: theme.text.secondary }} />
       </div>
       {
         expanded ?
