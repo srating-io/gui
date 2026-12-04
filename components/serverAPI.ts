@@ -1,5 +1,6 @@
 'use server';
 
+import { unstable_rethrow } from 'next/navigation';
 
 type OptionalFetchArgs = {
   tags?: string[];
@@ -72,6 +73,9 @@ export async function useServerAPI(args, optional_fetch_args = {} as OptionalFet
     .then((response) => response.json())
     .then((json) => json)
     .catch((error) => {
+      // next signals dynamic usage, notFound and redirect by throwing; those are not api failures
+      unstable_rethrow(error);
+
       // Still swallowed on purpose - callers destructure the result directly, so throwing here
       // would take the whole page down over one failed call. Reporting it is how a run of these
       // becomes visible instead of silently rendering empty pages.
