@@ -29,6 +29,9 @@ import type { Sitemap } from '@srating-io/types';
  * at the wrong slice.
  */
 
+// shards read live api data, so the build must not prerender them (and need the api running)
+export const dynamic = 'force-dynamic';
+
 /** Google's cap is 50,000 urls per file; leave headroom for a season's worth of growth. */
 const PAGE_SIZE = 45000;
 
