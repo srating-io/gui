@@ -4,6 +4,7 @@ import { useAppSelector } from '@/redux/hooks';
 import SentimentVeryDissatisfiedIcon from '@esmalley/react-material-icons/SentimentVeryDissatisfied';
 import SportsEsportsIcon from '@esmalley/react-material-icons/SportsEsports';
 import PayoutMethod from './Fantasy/PayoutMethod';
+import PendingInvites from '@/components/generic/Fantasy/PendingInvites';
 
 import { Elements } from '@stripe/react-stripe-js';
 import { stripePromise } from '@/lib/stripe-client';
@@ -81,6 +82,7 @@ const Fantasy = () => {
 
   return (
     <div style = {{ maxWidth: 800, margin: 'auto' }}>
+      <PendingInvites style = {{ marginBottom: 20 }} />
       <Typography type = 'h6'>My fantasy groups</Typography>
       <Paper style = {{ padding: 16 }}>
         {getContents()}

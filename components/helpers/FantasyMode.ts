@@ -1,5 +1,6 @@
 import { ORGANIZATION_ID, TERMINOLOGY_ID } from '@srating-io/common';
 import { Fantasy } from '@srating-io/types';
+import { DRAFT_ROUNDS } from './FantasyGroup';
 
 /**
  * The one place that knows what each fantasy game mode is called and how it behaves.
@@ -23,12 +24,12 @@ export type FantasyModeDescriptor = {
   entryNoun: string;
   /** Plural, for a heading over a list of them. */
   entryNounPlural: string;
-  /** Heading over the public list of open leagues of this mode. */
-  publicTitle: string;
-  /** One line under that heading, explaining the game. */
-  publicBlurb: string;
-  /** Empty state for that list. */
-  publicEmpty: string;
+  /** One line explaining the game, under its name on the home page. */
+  tagline: string;
+  /** How a season of it plays, in order, for the home page walkthrough. Kept to three. */
+  steps: string[];
+  /** What a league owner can configure, so a visitor knows what they could set up. */
+  features: string[];
   /**
    * The `view` its play surface lives at, or null when the mode plays on the entry page instead.
    * A bracket is filled in on its entry; a draft and a survivor league have a room of their own.
@@ -69,9 +70,17 @@ const DESCRIPTORS: FantasyModeDescriptor[] = [
     label: 'Draft',
     entryNoun: 'team',
     entryNounPlural: 'teams',
-    publicTitle: 'Open public draft groups',
-    publicBlurb: 'Join one of these groups to draft a team of players!',
-    publicEmpty: 'No public draft groups!',
+    tagline: `Draft a roster of ${DRAFT_ROUNDS} players and score on how they play all season.`,
+    steps: [
+      'Join a league, or create one and invite your friends.',
+      `Take turns drafting ${DRAFT_ROUNDS} players in a live draft room.`,
+      'Your players score on their real stats, and the best total wins.',
+    ],
+    features: [
+      'Snake draft, or free-for-all where two teams can share a player',
+      'Fantasy points, efficiency rating or nine-category scoring',
+      'A clock on every turn, with a pre-draft list as a backup',
+    ],
     playView: 'draft',
     hidesEntriesUntilStarted: false,
     ownerCanLock: true,
@@ -87,9 +96,17 @@ const DESCRIPTORS: FantasyModeDescriptor[] = [
     label: 'Bracket',
     entryNoun: 'bracket',
     entryNounPlural: 'brackets',
-    publicTitle: 'Open public bracket groups',
-    publicBlurb: 'Join one of these groups to fill out a bracket!',
-    publicEmpty: 'No public bracket groups!',
+    tagline: 'Call every game of the NCAA tournament before it tips off.',
+    steps: [
+      'Join a league, or create one and invite your friends.',
+      'Fill out your bracket before the first game starts.',
+      'Correct calls are worth more each round, and the top score wins.',
+    ],
+    features: [
+      'Points double each round, 192 for a perfect bracket',
+      'Championship combined score as the tiebreaker',
+      'Brackets stay hidden from rivals until the tournament starts',
+    ],
     playView: null,
     hidesEntriesUntilStarted: true,
     ownerCanLock: false,
@@ -105,9 +122,17 @@ const DESCRIPTORS: FantasyModeDescriptor[] = [
     label: 'Survivor',
     entryNoun: 'entry',
     entryNounPlural: 'entries',
-    publicTitle: 'Open public survivor groups',
-    publicBlurb: 'Choose one winning team each round. Get it wrong and your entry is out.',
-    publicEmpty: 'No public survivor groups!',
+    tagline: 'Choose one winning team each round. Get it wrong and your entry is out.',
+    steps: [
+      'Join a pool, or create one and invite your friends.',
+      'Each round, choose one team to win. Every team can only be used once.',
+      'Survive the most rounds to win.',
+    ],
+    features: [
+      'Daily or weekly rounds',
+      'Second chances, so one upset does not end a run',
+      'Auto-select, so a missed deadline still gets a team',
+    ],
     playView: 'survivor',
     // a selection is hidden per slate by the api, not per league, so the entry list stays open
     hidesEntriesUntilStarted: false,
