@@ -1,0 +1,175 @@
+'use client';
+
+import React from 'react';
+import HelperLocation from '@/components/helpers/Location';
+import HelperTeam from '@/components/helpers/Team';
+import { Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
+import { General } from '@srating-io/types';
+import { TRAVEL_WINDOW_DAYS, TravelLeg } from './travelData';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// a YYYY-MM-DD string, read without a time zone so it never slips a day
+export const formatDay = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8, 10))}`;
+
+export const formatMiles = (miles: number) => `${Math.round(miles).toLocaleString()} mi`;
+
+const PLOT_HEIGHT = 64;
+const LABEL_HEIGHT = 16;
+const BAR_WIDTH = 10;
+const HIT_WIDTH = 24;
+
+/**
+ * One team's trips over the window, one bar per game at its date, height = miles from the previous
+ * venue. Every TravelLog on a page shares `maxMiles`, so the bars compare across teams.
+ */
+const TravelLog = (
+  {
+    name,
+    legs,
+    maxMiles,
+    teams,
+    locations,
+  }:
+  {
+    name: string;
+    legs: TravelLeg[];
+    maxMiles: number;
+    teams: General.Teams;
+    locations: General.Locations;
+  },
+) => {
+  const theme = useTheme();
+  const barColor = theme.info.main;
+  const axisColor = theme.mode === 'light' ? theme.grey[400] : theme.grey[700];
+
+  const prior = legs.filter((leg) => !leg.is_current);
+  const current = legs.find((leg) => leg.is_current) || null;
+  const last = prior.length ? prior[prior.length - 1] : null;
+  const priorMiles = prior.reduce((sum, leg) => sum + (leg.miles || 0), 0);
+
+  // selective labels: this trip, and the longest one before it
+  const longest = prior.reduce<TravelLeg | null>((best, leg) => ((leg.miles || 0) > (best?.miles || 0) ? leg : best), null);
+
+  const getOpponent = (leg: TravelLeg) => {
+    const team = leg.opponent_team_id ? teams[leg.opponent_team_id] : null;
+    return team ? new HelperTeam({ team }).getNameShort() : 'Unknown';
+  };
+
+  const getPlace = (location_id: string | null) => {
+    const location = location_id ? locations[location_id] : null;
+    return HelperLocation.getCityState(location) || (location && location.name) || 'unknown venue';
+  };
+
+  const getHeadline = (): string => {
+    if (!last) {
+      return `No games in the last ${TRAVEL_WINDOW_DAYS} days`;
+    }
+
+    const when = last.days_before === 1 ? 'yesterday' : `${last.days_before} days ago`;
+
+    if (last.miles === null) {
+      return `Played ${when}, venue unknown`;
+    }
+
+    if (last.miles === 0) {
+      return last.at_home ? `Played at home ${when}` : `Played in ${getPlace(last.location_id)} again ${when}`;
+    }
+
+    return `Traveled ${formatMiles(last.miles)} to ${getPlace(last.location_id)} ${when}`;
+  };
+
+  const getTooltip = (leg: TravelLeg) => {
+    const miles = leg.miles === null ? 'distance unknown' : `${formatMiles(leg.miles)} from ${getPlace(leg.from_location_id)}`;
+    return `${leg.is_current ? 'This game' : formatDay(leg.start_date)} · ${leg.at_home ? 'vs' : '@'} ${getOpponent(leg)} in ${getPlace(leg.location_id)} · ${miles}`;
+  };
+
+  const getLeft = (leg: TravelLeg) => `${((TRAVEL_WINDOW_DAYS - leg.days_before) / TRAVEL_WINDOW_DAYS) * 100}%`;
+
+  const getMark = (leg: TravelLeg) => {
+    if (leg.miles === null) {
+      return <Typography type = 'caption' style = {{ color: theme.text.secondary, lineHeight: '12px' }}>?</Typography>;
+    }
+
+    if (leg.miles === 0) {
+      return <div style = {{ width: 6, height: 6, borderRadius: '50%', backgroundColor: theme.text.secondary }} />;
+    }
+
+    const height = Math.max((leg.miles / (maxMiles || 1)) * PLOT_HEIGHT, 3);
+
+    return (
+      <div style = {{
+        width: BAR_WIDTH,
+        height,
+        borderRadius: '4px 4px 0px 0px',
+        backgroundColor: leg.is_current ? 'transparent' : barColor,
+        border: leg.is_current ? `2px dashed ${barColor}` : 'none',
+        borderBottom: 'none',
+        boxSizing: 'border-box',
+      }} />
+    );
+  };
+
+  const getLabel = (leg: TravelLeg) => {
+    if (leg.miles === null || leg.miles === 0 || (!leg.is_current && leg !== longest)) {
+      return null;
+    }
+
+    const height = Math.max((leg.miles / (maxMiles || 1)) * PLOT_HEIGHT, 3);
+
+    return (
+      <Typography type = 'caption' style = {{
+        position: 'absolute', bottom: height + 2, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', color: theme.text.primary, lineHeight: '14px',
+      }}>
+        {formatMiles(leg.miles)}
+      </Typography>
+    );
+  };
+
+  return (
+    <div style = {{ marginTop: 12 }}>
+      <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
+        <Typography type = 'body1' style = {{ fontWeight: 600 }}>{name}</Typography>
+        <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
+          {prior.length ? `${formatMiles(priorMiles)} over ${prior.length} game${prior.length === 1 ? '' : 's'}` : ''}
+        </Typography>
+      </div>
+      <Typography type = 'body2'>{getHeadline()}</Typography>
+      <div
+        role = 'img'
+        aria-label = {`${name}: ${legs.map(getTooltip).join('; ')}`}
+        style = {{ position: 'relative', height: PLOT_HEIGHT + LABEL_HEIGHT, margin: `8px ${HIT_WIDTH / 2}px 0px ${HIT_WIDTH / 2}px`, borderBottom: `1px solid ${axisColor}` }}
+      >
+        {legs.map((leg) => (
+          <Tooltip key = {leg.game_id} text = {getTooltip(leg)} position = 'top'>
+            <div style = {{
+              position: 'absolute',
+              left: getLeft(leg),
+              bottom: 0,
+              width: HIT_WIDTH,
+              height: '100%',
+              transform: 'translateX(-50%)',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-end',
+              alignItems: 'center',
+              cursor: 'default',
+            }}>
+              <div style = {{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
+                {getLabel(leg)}
+                {getMark(leg)}
+              </div>
+            </div>
+          </Tooltip>
+        ))}
+      </div>
+      <div style = {{ display: 'flex', justifyContent: 'space-between', margin: `2px ${HIT_WIDTH / 2}px 0px ${HIT_WIDTH / 2}px` }}>
+        <Typography type = 'caption' style = {{ color: theme.text.secondary, transform: 'translateX(-50%)' }}>{TRAVEL_WINDOW_DAYS}d ago</Typography>
+        <Typography type = 'caption' style = {{ color: theme.text.secondary }}>7d ago</Typography>
+        <Typography type = 'caption' style = {{ color: theme.text.secondary, transform: 'translateX(50%)' }}>{current ? 'This game' : 'Today'}</Typography>
+      </div>
+    </div>
+  );
+};
+
+export default TravelLog;

@@ -2,10 +2,139 @@ import { General } from '@srating-io/types';
 
 type Point = Pick<General.Location, 'lat' | 'long'>;
 type Address = Pick<General.Location, 'line_one' | 'line_two' | 'city' | 'state' | 'postal_code' | 'country_code'>;
+type Place = Point & Pick<General.Location, 'state' | 'country_code'>;
 
 const EARTH_RADIUS_MILES = 3958.8;
 
 const toRadians = (degrees: number) => degrees * (Math.PI / 180);
+
+const EASTERN = 'America/New_York';
+const CENTRAL = 'America/Chicago';
+const MOUNTAIN = 'America/Denver';
+const PACIFIC = 'America/Los_Angeles';
+
+const US_STATE_X_TIME_ZONE: Record<string, string> = {
+  CT: EASTERN,
+  DE: EASTERN,
+  DC: EASTERN,
+  FL: EASTERN,
+  GA: EASTERN,
+  IN: EASTERN,
+  KY: EASTERN,
+  ME: EASTERN,
+  MD: EASTERN,
+  MA: EASTERN,
+  MI: EASTERN,
+  NH: EASTERN,
+  NJ: EASTERN,
+  NY: EASTERN,
+  NC: EASTERN,
+  OH: EASTERN,
+  PA: EASTERN,
+  RI: EASTERN,
+  SC: EASTERN,
+  TN: CENTRAL,
+  VT: EASTERN,
+  VA: EASTERN,
+  WV: EASTERN,
+  AL: CENTRAL,
+  AR: CENTRAL,
+  IL: CENTRAL,
+  IA: CENTRAL,
+  KS: CENTRAL,
+  LA: CENTRAL,
+  MN: CENTRAL,
+  MS: CENTRAL,
+  MO: CENTRAL,
+  NE: CENTRAL,
+  ND: CENTRAL,
+  OK: CENTRAL,
+  SD: CENTRAL,
+  TX: CENTRAL,
+  WI: CENTRAL,
+  CO: MOUNTAIN,
+  ID: MOUNTAIN,
+  MT: MOUNTAIN,
+  NM: MOUNTAIN,
+  UT: MOUNTAIN,
+  WY: MOUNTAIN,
+  AZ: 'America/Phoenix',
+  CA: PACIFIC,
+  NV: PACIFIC,
+  OR: PACIFIC,
+  WA: PACIFIC,
+  AK: 'America/Anchorage',
+  HI: 'Pacific/Honolulu',
+  PR: 'America/Puerto_Rico',
+  VI: 'America/St_Thomas',
+  GU: 'Pacific/Guam',
+};
+
+// ESPN still sends PQ for Quebec
+const CA_PROVINCE_X_TIME_ZONE: Record<string, string> = {
+  BC: 'America/Vancouver',
+  AB: 'America/Edmonton',
+  SK: 'America/Regina',
+  MB: 'America/Winnipeg',
+  ON: 'America/Toronto',
+  QC: 'America/Toronto',
+  PQ: 'America/Toronto',
+  NB: 'America/Halifax',
+  NS: 'America/Halifax',
+  PE: 'America/Halifax',
+  NL: 'America/St_Johns',
+};
+
+const COUNTRY_X_TIME_ZONE: Record<string, string> = {
+  BS: 'America/Nassau',
+  MX: 'America/Mexico_City',
+  PR: 'America/Puerto_Rico',
+  VI: 'America/St_Thomas',
+  JM: 'America/Jamaica',
+  DO: 'America/Santo_Domingo',
+  IE: 'Europe/Dublin',
+  GB: 'Europe/London',
+  DE: 'Europe/Berlin',
+  FR: 'Europe/Paris',
+  IT: 'Europe/Rome',
+  ES: 'Europe/Madrid',
+  JP: 'Asia/Tokyo',
+  CN: 'Asia/Shanghai',
+};
+
+/**
+ * The states a time zone line runs through, with the line cut down to a lat/long test. Close
+ * enough for every campus and arena, not for every county.
+ */
+const getSplitStateTimeZone = (state: string, lat: number, long: number): string | null => {
+  switch (state) {
+    case 'IN':
+      return (long <= -86.6 && (lat >= 41 || lat <= 38.4)) ? CENTRAL : null;
+    case 'KY':
+      return long <= -86.0 ? CENTRAL : null;
+    case 'TN':
+      return long >= -85.4 ? EASTERN : null;
+    case 'FL':
+      return long <= -85.0 ? CENTRAL : null;
+    case 'MI':
+      return (lat >= 45 && long <= -87.4) ? CENTRAL : null;
+    case 'TX':
+      return long <= -104.9 ? MOUNTAIN : null;
+    case 'KS':
+    case 'NE':
+      return long <= -101.5 ? MOUNTAIN : null;
+    case 'SD':
+      return long <= -100.6 ? MOUNTAIN : null;
+    case 'ND':
+      return (lat <= 47.5 && long <= -101.0) ? MOUNTAIN : null;
+    case 'ID':
+      return lat >= 45.5 ? PACIFIC : null;
+    case 'OR':
+      return (long >= -117.6 && lat <= 44.5) ? MOUNTAIN : null;
+    default:
+      return null;
+  }
+};
 
 /**
  * Formatting and geometry over a venue row. Static and store-free so a server component can use it too.
@@ -61,6 +190,73 @@ class Location {
     return lines;
   }
 
+  /**
+   * IANA zone for a venue. The table has no zone column, so it comes from the state, or the country
+   * outside the US and Canada. Null when neither is known.
+   */
+  public static getTimeZone(location: Place | null | undefined): string | null {
+    if (!location) {
+      return null;
+    }
+
+    const country = (location.country_code || 'US').toUpperCase();
+    const state = (location.state || '').toUpperCase();
+
+    if (country === 'US') {
+      return getSplitStateTimeZone(state, location.lat, location.long) || US_STATE_X_TIME_ZONE[state] || null;
+    }
+
+    if (country === 'CA') {
+      return CA_PROVINCE_X_TIME_ZONE[state] || null;
+    }
+
+    if (country === 'MX' && state === 'QR') {
+      return 'America/Cancun';
+    }
+
+    return COUNTRY_X_TIME_ZONE[country] || null;
+  }
+
+  /**
+   * Minutes from UTC on a given date, so daylight saving and Arizona come out right.
+   */
+  public static getUtcOffsetMinutes(timeZone: string, date: Date): number | null {
+    try {
+      const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'shortOffset' })
+        .formatToParts(date)
+        .find((p) => p.type === 'timeZoneName');
+
+      const match = part?.value.match(/^GMT(?:([+-])(\d{1,2})(?::(\d{2}))?)?$/);
+
+      if (!match) {
+        return null;
+      }
+
+      if (!match[1]) {
+        return 0;
+      }
+
+      const minutes = (Number(match[2]) * 60) + Number(match[3] || 0);
+
+      return match[1] === '-' ? -minutes : minutes;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * EST, CDT... falling back to GMT-4 style outside the US.
+   */
+  public static getTimeZoneAbbreviation(timeZone: string, date: Date): string {
+    try {
+      return new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' })
+        .formatToParts(date)
+        .find((p) => p.type === 'timeZoneName')?.value || timeZone;
+    } catch {
+      return timeZone;
+    }
+  }
+
   public static getMapUrl(location: Point): string {
     return `https://www.google.com/maps/search/?api=1&query=${location.lat},${location.long}`;
   }
@@ -78,6 +274,33 @@ class Location {
     }
 
     return `https://maps.google.com/maps?q=${point}&z=15&output=embed`;
+  }
+
+  /**
+   * An iframe src drawing the trip between two venues, or null when there is no way to draw it.
+   * With a key it is a flight line, which works anywhere. Keyless only offers driving directions,
+   * which fail across water, so those trips get null.
+   */
+  public static getRouteEmbedUrl(from: Place, to: Place): string | null {
+    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY;
+    const origin = `${from.lat},${from.long}`;
+    const destination = `${to.lat},${to.long}`;
+
+    if (key) {
+      return `https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(key)}&origin=${origin}&destination=${destination}&mode=flying`;
+    }
+
+    const drivable = (place: Place) => {
+      const country = (place.country_code || 'US').toUpperCase();
+      const state = (place.state || '').toUpperCase();
+      return ['US', 'CA', 'MX'].includes(country) && !['HI', 'AK', 'PR', 'VI', 'GU'].includes(state);
+    };
+
+    if (!drivable(from) || !drivable(to)) {
+      return null;
+    }
+
+    return `https://maps.google.com/maps?saddr=${origin}&daddr=${destination}&output=embed`;
   }
 }
 
