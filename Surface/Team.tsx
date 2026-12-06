@@ -181,7 +181,7 @@ class Team extends Surface {
         return (
           <StatsClientWrapper>
             <Suspense fallback = {<StatsClientSkeleton />}>
-              <StatsServer organization_id={organization_id} division_id={division_id} team_id = {team_id} season = {season} />
+              <StatsServer organization_id={organization_id} division_id={division_id} team_id = {team_id} season = {season} location_id = {team_season_conference?.location_id || null} />
             </Suspense>
           </StatsClientWrapper>
         );

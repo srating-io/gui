@@ -35,10 +35,11 @@ const SubNavBar = ({ view }) => {
   let tabOptions = {};
 
   if (view === 'stats') {
-    tabOrder = ['team', 'player'];
+    tabOrder = ['team', 'player', 'info'];
     tabOptions = {
       team: 'Team',
       player: 'Players',
+      info: 'Info',
     };
   } else if (view === 'trends') {
     tabOrder = ['stats', 'accuracy', 'ranking'];

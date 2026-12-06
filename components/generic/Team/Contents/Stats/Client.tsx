@@ -6,6 +6,7 @@ import Team from './Team';
 import { getNavHeaderHeight } from '../../NavBar';
 import { getSubNavHeaderHeight } from '../../SubNavbar';
 import Roster from './Roster';
+import Info from './Info';
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
 import { LinearProgress, useTheme } from '@esmalley/react-material-ui';
@@ -42,7 +43,7 @@ const ClientSkeleton = () => {
   );
 };
 
-const Client = ({ organization_id, division_id, season, teamStats, rosterStats, player_team_seasons }) => {
+const Client = ({ organization_id, division_id, season, teamStats, rosterStats, player_team_seasons, location }) => {
   const searchParams = useSearchParams();
   const subView = searchParams?.get('subview') || 'team';
 
@@ -50,6 +51,7 @@ const Client = ({ organization_id, division_id, season, teamStats, rosterStats, 
     <Contents>
       {subView === 'team' ? <Team organization_id = {organization_id} division_id = {division_id} season = {season} teamStats = {teamStats} /> : ''}
       {subView === 'player' ? <Roster organization_id = {organization_id} rosterStats = {rosterStats} player_team_seasons = {player_team_seasons} season = {season} /> : ''}
+      {subView === 'info' ? <Info location = {location} /> : ''}
     </Contents>
   );
 };

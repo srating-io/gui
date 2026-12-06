@@ -4,7 +4,7 @@ import { Client } from '@/components/generic/Team/Contents/Stats/Client';
 import { useServerAPI } from '@/components/serverAPI';
 import { Basketball, Football, General } from '@srating-io/types';
 
-const Server = async ({ organization_id, division_id, season, team_id }) => {
+const Server = async ({ organization_id, division_id, season, team_id, location_id }) => {
   const revalidateSeconds = 60 * 30; // 30 mins
 
   const teamStats: Basketball.StatisticRanking | Football.StatisticRanking = await useServerAPI({
@@ -52,9 +52,28 @@ const Server = async ({ organization_id, division_id, season, team_id }) => {
     cache: revalidateSeconds,
   });
 
+  const location: General.Location | null = location_id ?
+    await useServerAPI({
+      class: 'location',
+      function: 'get',
+      arguments: {
+        location_id,
+      },
+      cache: 60 * 60 * 24,
+    }) :
+    null;
+
   return (
     <>
-      <Client organization_id = {organization_id} division_id = {division_id} season = {season} teamStats = {teamStats} rosterStats = {rosterStats} player_team_seasons = {player_team_seasons} />
+      <Client
+        organization_id = {organization_id}
+        division_id = {division_id}
+        season = {season}
+        teamStats = {teamStats}
+        rosterStats = {rosterStats}
+        player_team_seasons = {player_team_seasons}
+        location = {(location && location.location_id) ? location : null}
+      />
     </>
   );
 };
