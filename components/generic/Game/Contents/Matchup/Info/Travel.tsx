@@ -1,16 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import HelperGame from '@/components/helpers/Game';
 import HelperLocation from '@/components/helpers/Location';
 import HelperTeam from '@/components/helpers/Team';
-import MapEmbed from '@/components/generic/MapEmbed';
 import FlightIcon from '@esmalley/react-material-icons/Flight';
 import {
-  Chip, Columns, Paper, Slab, Typography, useTheme,
+  Columns, Paper, Slab, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
 import TravelLog, { formatMiles } from './TravelLog';
+import TravelMap, { TravelRoute } from './TravelMap';
 import { TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS } from './travelData';
 
 const padding = 16;
@@ -50,9 +50,6 @@ const Travel = (
 
   // the team that came farther is the trip worth drawing first
   const byMiles = [...travels].sort((a, b) => (getTrip(b)?.miles || 0) - (getTrip(a)?.miles || 0));
-  const travelers = travels.filter((t) => (getTrip(t)?.miles || 0) > 0);
-  const [selectedTeamID, setSelectedTeamID] = useState<string>(byMiles[0].team_id);
-  const selected = travels.find((t) => t.team_id === selectedTeamID) || byMiles[0];
 
   const getOrigin = (travel: TeamTravel): string => {
     const trip = getTrip(travel);
@@ -121,30 +118,18 @@ const Travel = (
     return `${getName(first.team_id)} ${verb} ${formatMiles(farther - closer)} farther than ${getName(second.team_id)}`;
   };
 
-  const getMap = () => {
-    if (!venue) {
-      return null;
-    }
+  const colors = Game.getColors();
+  const getColor = (team_id: string) => (team_id === game.home_team_id ? colors.homeColor : colors.awayColor);
 
-    const trip = getTrip(selected);
-    const origin = trip && trip.miles && trip.from_location_id ? locations[trip.from_location_id] : null;
-    const routeSrc = origin ? HelperLocation.getRouteEmbedUrl(origin, venue) : null;
+  // a trip worth a line: it covers some distance and we know where it starts
+  const routes: TravelRoute[] = byMiles.flatMap((t) => {
+    const trip = getTrip(t);
+    const from = trip && trip.miles && trip.from_location_id ? locations[trip.from_location_id] : null;
 
-    return (
-      <div style = {{ margin: `12px -${padding}px 0px -${padding}px` }}>
-        <MapEmbed
-          src = {routeSrc || HelperLocation.getPlaceEmbedUrl(venue)}
-          title = {routeSrc ? `${getName(selected.team_id)} trip to ${venue.name || 'the venue'}` : `Map of ${venue.name || 'the venue'}`}
-          borderRadius = {0}
-        />
-        {
-          origin && !routeSrc ?
-            <Typography type = 'caption' style = {{ color: theme.text.secondary, padding: `0px ${padding}px` }}>No route to draw from {HelperLocation.getCityState(origin)}, showing the venue</Typography>
-            : ''
-        }
-      </div>
-    );
-  };
+    return from && trip && trip.miles ? [{
+      team_id: t.team_id, name: getName(t.team_id), color: getColor(t.team_id), from, miles: trip.miles,
+    }] : [];
+  });
 
   const getTripMiles = (travel: TeamTravel): string => {
     const trip = getTrip(travel);
@@ -165,28 +150,15 @@ const Travel = (
         {summary ? <Typography type = 'body1'>{summary}</Typography> : ''}
         <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Straight-line miles</Typography>
 
-        {
-          travelers.length > 1 ?
-            <div style = {{ display: 'flex', marginTop: 8 }}>
-              {travels.map((t) => (
-                <Chip
-                  key = {t.team_id}
-                  style = {{ margin: '0px 5px 0px 0px' }}
-                  filled = {selected.team_id === t.team_id}
-                  value = {t.team_id}
-                  onClick = {() => setSelectedTeamID(t.team_id)}
-                  title = {getName(t.team_id)}
-                />
-              ))}
-            </div>
-            : ''
-        }
-        {getMap()}
+        {venue ? <TravelMap venue = {venue} routes = {routes} padding = {padding} /> : ''}
 
         <Columns numberOfColumns = {2} breakPoint = {450} style = {{ marginTop: 12 }}>
           {travels.map((t) => (
             <div key = {t.team_id}>
-              <Typography type = 'body1' style = {{ fontWeight: 600 }}>{getName(t.team_id)}</Typography>
+              <div style = {{ display: 'flex', alignItems: 'center' }}>
+                <span style = {{ display: 'inline-block', width: 12, height: 3, borderRadius: 2, backgroundColor: getColor(t.team_id), marginRight: 6 }} />
+                <Typography type = 'body1' style = {{ fontWeight: 600 }}>{getName(t.team_id)}</Typography>
+              </div>
               <Typography type = 'h5'>{getTripMiles(t)}</Typography>
               <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginBottom: 6 }}>{getOrigin(t)}</Typography>
               <Slab label = 'Rest' primary = {getRest(t)} />
