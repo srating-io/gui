@@ -2,14 +2,17 @@
 
 import React from 'react';
 import HelperLocation from '@/components/helpers/Location';
+import TitledPaper from '@/components/generic/TitledPaper';
+import MapEmbed from '@/components/generic/MapEmbed';
 import StadiumIcon from '@esmalley/react-material-icons/Stadium';
 import {
-  Columns, Paper, Slab, Typography, useTheme,
+  Columns, Slab, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
 
 /**
  * A venue's details. `children` adds Slabs for context only the caller knows, such as attendance.
+ * `embedMap` puts the map in the card; otherwise it is a link out.
  */
 const LocationCard = (
   {
@@ -17,12 +20,16 @@ const LocationCard = (
     location,
     children,
     style,
+    embedMap = false,
+    showCapacity = true,
   }:
   {
     title: string;
     location: General.Location | null;
     children?: React.ReactNode;
     style?: React.CSSProperties;
+    embedMap?: boolean;
+    showCapacity?: boolean;
   },
 ) => {
   const theme = useTheme();
@@ -30,28 +37,34 @@ const LocationCard = (
   const address = HelperLocation.getAddressLines(location);
 
   return (
-    <Paper elevation = {3} style = {{ padding: 16, textAlign: 'left', ...style }}>
-      <div style = {{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
-        <StadiumIcon style = {{ color: theme.info.main, fontSize: 24, marginRight: 5 }} />
-        <Typography type = 'subtitle2'>{title}</Typography>
-      </div>
+    <TitledPaper
+      icon = {<StadiumIcon style = {{ color: theme.info.main, fontSize: 24 }} />}
+      title = {title}
+      style = {style}
+    >
       {
         location ?
           <>
             <Typography type = 'h6'>{location.name || 'Unnamed venue'}</Typography>
             {address.map((line) => <Typography key = {line} type = 'body2' style = {{ color: theme.text.secondary }}>{line}</Typography>)}
             <Columns numberOfColumns = {3} style = {{ marginTop: 12 }}>
-              <Slab label = 'Capacity' primary = {location.capacity ? location.capacity.toLocaleString() : '-'} />
+              {showCapacity ? <Slab label = 'Capacity' primary = {location.capacity ? location.capacity.toLocaleString() : '-'} /> : ''}
               <Slab label = 'Year built' primary = {location.year_built || '-'} />
               {children}
             </Columns>
-            <Typography type = 'body2' style = {{ marginTop: 12 }}>
-              <a href = {HelperLocation.getMapUrl(location)} target = '_blank' rel = 'noreferrer' style = {{ color: theme.link.primary }}>Open in maps</a>
-            </Typography>
+            {
+              embedMap ?
+                <div style = {{ marginTop: 12 }}>
+                  <MapEmbed src = {HelperLocation.getPlaceEmbedUrl(location)} title = {`Map of ${location.name || 'the venue'}`} />
+                </div> :
+                <Typography type = 'body2' style = {{ marginTop: 12, textAlign: 'right' }}>
+                  <a href = {HelperLocation.getMapUrl(location)} target = '_blank' rel = 'noreferrer' style = {{ color: theme.link.primary }}>Open in maps</a>
+                </Typography>
+            }
           </> :
           <Typography type = 'body2' style = {{ color: theme.text.secondary }}>Venue unknown</Typography>
       }
-    </Paper>
+    </TitledPaper>
   );
 };
 

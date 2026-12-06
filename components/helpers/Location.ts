@@ -64,6 +64,21 @@ class Location {
   public static getMapUrl(location: Point): string {
     return `https://www.google.com/maps/search/?api=1&query=${location.lat},${location.long}`;
   }
+
+  /**
+   * An iframe src pinning one venue. The Maps Embed API (free, needs a key) when one is configured,
+   * otherwise the keyless output=embed form, which works but is not a documented api.
+   */
+  public static getPlaceEmbedUrl(location: Point): string {
+    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY;
+    const point = `${location.lat},${location.long}`;
+
+    if (key) {
+      return `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(key)}&q=${point}&zoom=15`;
+    }
+
+    return `https://maps.google.com/maps?q=${point}&z=15&output=embed`;
+  }
 }
 
 export default Location;

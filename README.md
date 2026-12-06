@@ -49,6 +49,10 @@ Prerequisites: typescript, nodejs, npm.
     NEXT_PUBLIC_WS_HOST=localhost
     NEXT_PUBLIC_WS_PORT=8080
     NEXT_PUBLIC_WS_PATH='ws'
+
+    # optional. a Maps Embed API key (free), restricted to the site's referrers. without it the
+    # venue maps fall back to google's keyless embed and travel maps show driving routes
+    NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY=
     ```
 
 4. Run the web client with webpack for local development.
