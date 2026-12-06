@@ -75,6 +75,13 @@ const TravelLog = (
     }
 
     if (last.miles === 0) {
+      // the latest trip home before that game, which is the travel worth mentioning
+      const returned = prior.filter((leg) => leg.is_return && leg.days_before > last.days_before).pop();
+
+      if (last.at_home && returned && returned.miles) {
+        return `Played at home ${when}, after ${formatMiles(returned.miles)} back from ${getPlace(returned.from_location_id)}`;
+      }
+
       return last.at_home ? `Played at home ${when}` : `Played in ${getPlace(last.location_id)} again ${when}`;
     }
 
@@ -159,7 +166,7 @@ const TravelLog = (
       <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
         <Typography type = 'body1' style = {{ fontWeight: 600 }}>{name}</Typography>
         <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-          {prior.length ? `${formatMiles(priorMiles)} over ${priorGames.length} game${priorGames.length === 1 ? '' : 's'}` : ''}
+          {prior.length ? `${formatMiles(priorMiles)} in ${TRAVEL_WINDOW_DAYS} days` : ''}
         </Typography>
       </div>
       <Typography type = 'body2'>{getHeadline()}</Typography>
