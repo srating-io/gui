@@ -44,8 +44,10 @@ const TravelLog = (
   const axisColor = theme.mode === 'light' ? theme.grey[400] : theme.grey[700];
 
   const prior = legs.filter((leg) => !leg.is_current);
+  const priorGames = prior.filter((leg) => !leg.is_return);
   const current = legs.find((leg) => leg.is_current) || null;
-  const last = prior.length ? prior[prior.length - 1] : null;
+  const last = priorGames.length ? priorGames[priorGames.length - 1] : null;
+  const wentHomeAfterLast = Boolean(last && prior.some((leg) => leg.is_return && leg.days_before < last.days_before));
   const priorMiles = prior.reduce((sum, leg) => sum + (leg.miles || 0), 0);
 
   // selective labels: this trip, and the longest one before it
@@ -80,11 +82,20 @@ const TravelLog = (
       return `Traveled ${formatMiles(last.miles)} home from ${getPlace(last.from_location_id)} ${when}`;
     }
 
+    if (wentHomeAfterLast) {
+      return `Played in ${getPlace(last.location_id)} ${when}, then went home`;
+    }
+
     return `Traveled ${formatMiles(last.miles)} to ${getPlace(last.location_id)} ${when}`;
   };
 
   const getTooltip = (leg: TravelLeg) => {
     const miles = leg.miles === null ? 'distance unknown' : `${formatMiles(leg.miles)} from ${getPlace(leg.from_location_id)}`;
+
+    if (leg.is_return) {
+      return `${formatDay(leg.start_date)} · Back home · ${miles}`;
+    }
+
     return `${leg.is_current ? 'This game' : formatDay(leg.start_date)} · ${leg.at_home ? 'vs' : '@'} ${getOpponent(leg)} in ${getPlace(leg.location_id)} · ${miles}`;
   };
 
@@ -148,7 +159,7 @@ const TravelLog = (
       <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
         <Typography type = 'body1' style = {{ fontWeight: 600 }}>{name}</Typography>
         <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-          {prior.length ? `${formatMiles(priorMiles)} over ${prior.length} game${prior.length === 1 ? '' : 's'}` : ''}
+          {prior.length ? `${formatMiles(priorMiles)} over ${priorGames.length} game${priorGames.length === 1 ? '' : 's'}` : ''}
         </Typography>
       </div>
       <Typography type = 'body2'>{getHeadline()}</Typography>

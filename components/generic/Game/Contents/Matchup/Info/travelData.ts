@@ -3,7 +3,13 @@ import { General } from '@srating-io/types';
 
 export const TRAVEL_WINDOW_DAYS = 14;
 
-/** One trip: from wherever the team last played (home before its first game) to a game's venue. */
+// a team with more days than this between a road game and its next one went home in between
+const DAYS_TO_GO_HOME = 3;
+
+/**
+ * One trip into a game's venue: from the previous game's venue when the games were close together,
+ * otherwise from home. `is_return` is the inferred flight home in between, which has no game.
+ */
 export type TravelLeg = {
   game_id: string;
   start_date: string;
@@ -14,19 +20,21 @@ export type TravelLeg = {
   from_location_id: string | null;
   miles: number | null;
   is_current: boolean;
+  is_return: boolean;
 };
 
 export type TeamTravel = {
   team_id: string;
   home_location_id: string | null;
-  from_home_miles: number | null;
-  // null before a team's first game, when the current trip starts from home
-  last_game_days_before: number | null;
+  // days since the team last played, null before its first game
+  rest_days: number | null;
   // the current game last
   legs: TravelLeg[];
 };
 
 const dayNumber = (date: string) => Math.floor(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) / 86400000);
+
+const dayString = (day: number) => new Date(day * 86400000).toISOString().slice(0, 10);
 
 const isPlayable = (game: General.Game) => game.status !== 'cancelled' && game.status !== 'postponed';
 
@@ -107,35 +115,60 @@ export const buildTeamTravel = (
 
   const legs: TravelLeg[] = [];
   let from_location_id: string | null = home_location_id;
+  let previousDay: number | null = null;
+  let previousGameID: string | null = null;
 
   for (let i = 0; i < travelGames.length; i++) {
     const game = travelGames[i];
+    const day = dayNumber(game.start_date);
     const location_id = getVenueID(game, team_id_x_home_location_id);
     // the game before the window only sets where the first trip starts
-    const isAnchor = i === 0 && travelGames.length > 1 && currentDay - dayNumber(game.start_date) > TRAVEL_WINDOW_DAYS;
+    const isAnchor = i === 0 && travelGames.length > 1 && currentDay - day > TRAVEL_WINDOW_DAYS;
+
+    if (previousDay !== null && day - previousDay > DAYS_TO_GO_HOME && home_location_id && from_location_id !== home_location_id) {
+      // drawn the day after the road game, when the flight home would have been
+      if (from_location_id && currentDay - (previousDay + 1) <= TRAVEL_WINDOW_DAYS) {
+        legs.push({
+          game_id: `${previousGameID}-return`,
+          start_date: dayString(previousDay + 1),
+          days_before: currentDay - (previousDay + 1),
+          opponent_team_id: null,
+          at_home: true,
+          location_id: home_location_id,
+          from_location_id,
+          miles: getMiles(from_location_id, home_location_id),
+          is_current: false,
+          is_return: true,
+        });
+      }
+
+      from_location_id = home_location_id;
+    }
 
     if (!isAnchor) {
       legs.push({
         game_id: game.game_id,
         start_date: game.start_date,
-        days_before: currentDay - dayNumber(game.start_date),
+        days_before: currentDay - day,
         opponent_team_id: (game.home_team_id === team_id ? game.away_team_id : game.home_team_id) || null,
         at_home: Boolean(location_id && location_id === home_location_id),
         location_id,
         from_location_id,
         miles: getMiles(from_location_id, location_id),
         is_current: game.game_id === current.game_id,
+        is_return: false,
       });
     }
 
     from_location_id = location_id;
+    previousDay = day;
+    previousGameID = game.game_id;
   }
 
   return {
     team_id,
     home_location_id,
-    from_home_miles: getMiles(home_location_id, getVenueID(current, team_id_x_home_location_id)),
-    last_game_days_before: travelGames.length > 1 ? currentDay - dayNumber(travelGames[travelGames.length - 2].start_date) : null,
+    rest_days: travelGames.length > 1 ? currentDay - dayNumber(travelGames[travelGames.length - 2].start_date) : null,
     legs,
   };
 };

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import HelperGame from '@/components/helpers/Game';
 import HelperLocation from '@/components/helpers/Location';
 import HelperTeam from '@/components/helpers/Team';
 import MapEmbed from '@/components/generic/MapEmbed';
@@ -10,14 +11,9 @@ import {
 } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
 import TravelLog, { formatMiles } from './TravelLog';
-import { TeamTravel, TRAVEL_WINDOW_DAYS } from './travelData';
+import { TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS } from './travelData';
 
-const formatFromHome = (miles: number | null) => {
-  if (miles === null) {
-    return '-';
-  }
-  return miles === 0 ? 'Home' : formatMiles(miles);
-};
+const padding = 16;
 
 const Travel = (
   {
@@ -37,74 +33,92 @@ const Travel = (
 ) => {
   const theme = useTheme();
 
+  const Game = new HelperGame({
+    game,
+  });
+
   const venue = (game.location_id && locations[game.location_id]) || null;
   const gameDate = new Date((game.start_timestamp || 0) * 1000 || Date.now());
+  const played = Game.isFinal() || Game.isInProgress();
 
   const getName = (team_id: string) => {
     const team = teams[team_id];
     return team ? new HelperTeam({ team }).getNameShort() : 'Unknown';
   };
 
-  // the team that went farther is the trip worth drawing
-  const travelers = travels.filter((t) => (t.from_home_miles || 0) > 0);
-  const farthest = [...travels].sort((a, b) => (b.from_home_miles || 0) - (a.from_home_miles || 0))[0];
-  const [selectedTeamID, setSelectedTeamID] = useState<string>(farthest.team_id);
-  const selected = travels.find((t) => t.team_id === selectedTeamID) || farthest;
+  const getTrip = (travel: TeamTravel): TravelLeg | null => travel.legs.find((leg) => leg.is_current) || null;
 
+  // the team that came farther is the trip worth drawing first
+  const byMiles = [...travels].sort((a, b) => (getTrip(b)?.miles || 0) - (getTrip(a)?.miles || 0));
+  const travelers = travels.filter((t) => (getTrip(t)?.miles || 0) > 0);
+  const [selectedTeamID, setSelectedTeamID] = useState<string>(byMiles[0].team_id);
+  const selected = travels.find((t) => t.team_id === selectedTeamID) || byMiles[0];
+
+  const getOrigin = (travel: TeamTravel): string => {
+    const trip = getTrip(travel);
+
+    if (!trip || trip.miles === null || !trip.from_location_id) {
+      return 'Starting point unknown';
+    }
+
+    if (trip.miles === 0) {
+      return trip.at_home ? 'At their home venue' : 'Already here for their last game';
+    }
+
+    const place = HelperLocation.getCityState(locations[trip.from_location_id]);
+
+    return trip.from_location_id === travel.home_location_id ? `From home, ${place}` : `From their last game in ${place}`;
+  };
+
+  const getRest = (travel: TeamTravel): string => {
+    if (travel.rest_days === null) {
+      return 'First game';
+    }
+    return `${travel.rest_days} day${travel.rest_days === 1 ? '' : 's'}`;
+  };
+
+  // body clock goes with the team, so the change is from where the trip starts
   const getTimeZoneChange = (travel: TeamTravel): string => {
-    const home = travel.home_location_id ? locations[travel.home_location_id] : null;
-    const homeZone = HelperLocation.getTimeZone(home);
+    const trip = getTrip(travel);
+    const origin = trip && trip.from_location_id ? locations[trip.from_location_id] : null;
+    const originZone = HelperLocation.getTimeZone(origin);
     const venueZone = HelperLocation.getTimeZone(venue);
 
-    if (!homeZone || !venueZone) {
+    if (!originZone || !venueZone) {
       return '-';
     }
 
-    const homeOffset = HelperLocation.getUtcOffsetMinutes(homeZone, gameDate);
+    const originOffset = HelperLocation.getUtcOffsetMinutes(originZone, gameDate);
     const venueOffset = HelperLocation.getUtcOffsetMinutes(venueZone, gameDate);
 
-    if (homeOffset === null || venueOffset === null || homeOffset === venueOffset) {
+    if (originOffset === null || venueOffset === null || originOffset === venueOffset) {
       return 'No change';
     }
 
-    const hours = (venueOffset - homeOffset) / 60;
+    const hours = (venueOffset - originOffset) / 60;
 
-    return `${HelperLocation.getTimeZoneAbbreviation(homeZone, gameDate)} → ${HelperLocation.getTimeZoneAbbreviation(venueZone, gameDate)} (${hours > 0 ? '+' : ''}${hours} hr)`;
-  };
-
-  const getFromLastGame = (travel: TeamTravel): string => {
-    const current = travel.legs.find((leg) => leg.is_current);
-
-    if (travel.last_game_days_before === null) {
-      return 'First game';
-    }
-
-    if (!current || current.miles === null) {
-      return '-';
-    }
-
-    return `${current.miles === 0 ? 'Same venue' : formatMiles(current.miles)} · ${travel.last_game_days_before}d ago`;
+    return `${hours > 0 ? '+' : ''}${hours} hr (${HelperLocation.getTimeZoneAbbreviation(originZone, gameDate)} → ${HelperLocation.getTimeZoneAbbreviation(venueZone, gameDate)})`;
   };
 
   const getSummary = (): string | null => {
-    const [away, home] = travels;
+    const [first, second] = byMiles;
+    const farther = getTrip(first)?.miles;
+    const closer = getTrip(second)?.miles;
+    const verb = played ? 'traveled' : 'travels';
 
-    if (away.from_home_miles === null || home.from_home_miles === null) {
+    if (farther === null || farther === undefined || closer === null || closer === undefined) {
       return null;
     }
 
-    if (away.from_home_miles === home.from_home_miles) {
-      return 'Both teams traveled the same distance';
+    if (farther === closer) {
+      return farther === 0 ? null : `Both teams ${verb.replace(/s$/, '')} ${formatMiles(farther)}`;
     }
 
-    const farther = away.from_home_miles > home.from_home_miles ? away : home;
-    const closer = farther === away ? home : away;
-
-    if (closer.from_home_miles === 0) {
-      return `${getName(farther.team_id)} traveled ${formatMiles(farther.from_home_miles as number)} to get here`;
+    if (closer === 0) {
+      return `${getName(first.team_id)} ${verb} ${formatMiles(farther)} to get here`;
     }
 
-    return `${getName(farther.team_id)} traveled ${formatMiles((farther.from_home_miles as number) - (closer.from_home_miles as number))} farther than ${getName(closer.team_id)}`;
+    return `${getName(first.team_id)} ${verb} ${formatMiles(farther - closer)} farther than ${getName(second.team_id)}`;
   };
 
   const getMap = () => {
@@ -112,22 +126,34 @@ const Travel = (
       return null;
     }
 
-    const home = selected.home_location_id ? locations[selected.home_location_id] : null;
-    const routeSrc = (home && selected.from_home_miles) ? HelperLocation.getRouteEmbedUrl(home, venue) : null;
+    const trip = getTrip(selected);
+    const origin = trip && trip.miles && trip.from_location_id ? locations[trip.from_location_id] : null;
+    const routeSrc = origin ? HelperLocation.getRouteEmbedUrl(origin, venue) : null;
 
     return (
-      <div style = {{ marginTop: 12 }}>
+      <div style = {{ margin: `12px -${padding}px 0px -${padding}px` }}>
         <MapEmbed
           src = {routeSrc || HelperLocation.getPlaceEmbedUrl(venue)}
           title = {routeSrc ? `${getName(selected.team_id)} trip to ${venue.name || 'the venue'}` : `Map of ${venue.name || 'the venue'}`}
+          borderRadius = {0}
         />
         {
-          home && selected.from_home_miles && !routeSrc ?
-            <Typography type = 'caption' style = {{ color: theme.text.secondary }}>No route to draw from {HelperLocation.getCityState(home)}, showing the venue</Typography>
+          origin && !routeSrc ?
+            <Typography type = 'caption' style = {{ color: theme.text.secondary, padding: `0px ${padding}px` }}>No route to draw from {HelperLocation.getCityState(origin)}, showing the venue</Typography>
             : ''
         }
       </div>
     );
+  };
+
+  const getTripMiles = (travel: TeamTravel): string => {
+    const trip = getTrip(travel);
+
+    if (!trip || trip.miles === null) {
+      return '-';
+    }
+
+    return trip.miles === 0 ? 'Home' : formatMiles(trip.miles);
   };
 
   const summary = getSummary();
@@ -135,52 +161,53 @@ const Travel = (
 
   return (
     <div style = {style}>
-    <Paper title = 'Travel' titleIcon = {<FlightIcon style = {{ color: theme.info.main, fontSize: 24 }} />} style = {{ padding: 16, textAlign: 'left' }}>
-      <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Straight-line miles</Typography>
-      {summary ? <Typography type = 'body1' style = {{ marginTop: 4 }}>{summary}</Typography> : ''}
+      <Paper title = 'Travel' titleIcon = {<FlightIcon style = {{ color: theme.info.main, fontSize: 24 }} />} style = {{ padding, textAlign: 'left' }}>
+        {summary ? <Typography type = 'body1'>{summary}</Typography> : ''}
+        <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Straight-line miles</Typography>
 
-      {
-        travelers.length > 1 ?
-          <div style = {{ display: 'flex', marginTop: 8 }}>
-            {travels.map((t) => (
-              <Chip
-                key = {t.team_id}
-                style = {{ margin: '0px 5px 0px 0px' }}
-                filled = {selected.team_id === t.team_id}
-                value = {t.team_id}
-                onClick = {() => setSelectedTeamID(t.team_id)}
-                title = {getName(t.team_id)}
-              />
-            ))}
-          </div>
-          : ''
-      }
-      {getMap()}
+        {
+          travelers.length > 1 ?
+            <div style = {{ display: 'flex', marginTop: 8 }}>
+              {travels.map((t) => (
+                <Chip
+                  key = {t.team_id}
+                  style = {{ margin: '0px 5px 0px 0px' }}
+                  filled = {selected.team_id === t.team_id}
+                  value = {t.team_id}
+                  onClick = {() => setSelectedTeamID(t.team_id)}
+                  title = {getName(t.team_id)}
+                />
+              ))}
+            </div>
+            : ''
+        }
+        {getMap()}
 
-      <Columns numberOfColumns = {2} breakPoint = {450} style = {{ marginTop: 12 }}>
+        <Columns numberOfColumns = {2} breakPoint = {450} style = {{ marginTop: 12 }}>
+          {travels.map((t) => (
+            <div key = {t.team_id}>
+              <Typography type = 'body1' style = {{ fontWeight: 600 }}>{getName(t.team_id)}</Typography>
+              <Typography type = 'h5'>{getTripMiles(t)}</Typography>
+              <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginBottom: 6 }}>{getOrigin(t)}</Typography>
+              <Slab label = 'Rest' primary = {getRest(t)} />
+              <Slab label = 'Time zone' primary = {getTimeZoneChange(t)} />
+            </div>
+          ))}
+        </Columns>
+
+        <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Recent travel, last {TRAVEL_WINDOW_DAYS} days</Typography>
+        <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Miles into each game, dashed is this game</Typography>
         {travels.map((t) => (
-          <div key = {t.team_id}>
-            <Typography type = 'body1' style = {{ fontWeight: 600, marginBottom: 4 }}>{getName(t.team_id)}</Typography>
-            <Slab label = 'From home' primary = {formatFromHome(t.from_home_miles)} />
-            <Slab label = 'From last game' primary = {getFromLastGame(t)} />
-            <Slab label = 'Time zone' primary = {getTimeZoneChange(t)} />
-          </div>
+          <TravelLog
+            key = {t.team_id}
+            name = {getName(t.team_id)}
+            legs = {t.legs}
+            maxMiles = {maxMiles}
+            teams = {teams}
+            locations = {locations}
+          />
         ))}
-      </Columns>
-
-      <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Recent travel, last {TRAVEL_WINDOW_DAYS} days</Typography>
-      <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Miles from the previous game&apos;s venue, dashed is this game</Typography>
-      {travels.map((t) => (
-        <TravelLog
-          key = {t.team_id}
-          name = {getName(t.team_id)}
-          legs = {t.legs}
-          maxMiles = {maxMiles}
-          teams = {teams}
-          locations = {locations}
-        />
-      ))}
-    </Paper>
+      </Paper>
     </div>
   );
 };
