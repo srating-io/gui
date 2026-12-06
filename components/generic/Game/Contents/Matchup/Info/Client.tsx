@@ -54,15 +54,32 @@ const Client = (
 
   const getAttendance = () => {
     const attendance = game.attendance ? game.attendance.toLocaleString() : '-';
-    const capacity = venue && venue.capacity ? venue.capacity.toLocaleString() : '-';
-    return `${attendance} / ${capacity}`;
+
+    // a venue without a known capacity reads better as attendance alone than "21,166 / -"
+    if (!venue || !venue.capacity) {
+      return <Slab label = 'Attendance' primary = {attendance} />;
+    }
+
+    return <Slab label = 'Attendance / capacity' primary = {`${attendance} / ${venue.capacity.toLocaleString()}`} />;
+  };
+
+  // a "home" game can still be off campus, like a team hosting in an nba arena
+  const getSite = () => {
+    if (Game.isNeutralSite()) {
+      return 'Neutral';
+    }
+
+    const homeVenueID = travels.find((t) => t.team_id === game.home_team_id)?.home_location_id;
+    const home = `${Game.getTeamNameShort('home')} home`;
+
+    return homeVenueID && venue && venue.location_id !== homeVenueID ? `${home}, off campus` : home;
   };
 
   return (
     <div style = {{ padding: '10px 5px 20px 5px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <LocationCard title = 'Venue' location = {venue} showCapacity = {!played} style = {{ maxWidth, width: '100%', margin: 'auto' }}>
-        {played ? <Slab label = 'Attendance / capacity' primary = {getAttendance()} /> : ''}
-        <Slab label = 'Site' primary = {Game.isNeutralSite() ? 'Neutral' : `${Game.getTeamNameShort('home')} home`} />
+        {played ? getAttendance() : ''}
+        <Slab label = 'Site' primary = {getSite()} />
         {Game.getNetwork() ? <Slab label = 'Network' primary = {Game.getNetwork() as string} /> : ''}
       </LocationCard>
 
