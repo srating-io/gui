@@ -266,7 +266,7 @@ class Location {
    * otherwise the keyless output=embed form, which works but is not a documented api.
    */
   public static getPlaceEmbedUrl(location: Point): string {
-    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY;
+    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
     const point = `${location.lat},${location.long}`;
 
     if (key) {
@@ -282,7 +282,7 @@ class Location {
    * which fail across water, so those trips get null.
    */
   public static getRouteEmbedUrl(from: Place, to: Place): string | null {
-    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY;
+    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
     const origin = `${from.lat},${from.long}`;
     const destination = `${to.lat},${to.long}`;
 
