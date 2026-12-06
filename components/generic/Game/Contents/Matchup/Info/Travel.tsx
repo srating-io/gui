@@ -3,11 +3,10 @@
 import React, { useState } from 'react';
 import HelperLocation from '@/components/helpers/Location';
 import HelperTeam from '@/components/helpers/Team';
-import TitledPaper from '@/components/generic/TitledPaper';
 import MapEmbed from '@/components/generic/MapEmbed';
 import FlightIcon from '@esmalley/react-material-icons/Flight';
 import {
-  Chip, Columns, Slab, Typography, useTheme,
+  Chip, Columns, Paper, Slab, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
 import TravelLog, { formatMiles } from './TravelLog';
@@ -135,7 +134,8 @@ const Travel = (
   const maxMiles = Math.max(1, ...travels.flatMap((t) => t.legs.map((leg) => leg.miles || 0)));
 
   return (
-    <TitledPaper icon = {<FlightIcon style = {{ color: theme.info.main, fontSize: 24 }} />} title = 'Travel' style = {style}>
+    <div style = {style}>
+    <Paper title = 'Travel' titleIcon = {<FlightIcon style = {{ color: theme.info.main, fontSize: 24 }} />} style = {{ padding: 16, textAlign: 'left' }}>
       <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Straight-line miles</Typography>
       {summary ? <Typography type = 'body1' style = {{ marginTop: 4 }}>{summary}</Typography> : ''}
 
@@ -180,7 +180,8 @@ const Travel = (
           locations = {locations}
         />
       ))}
-    </TitledPaper>
+    </Paper>
+    </div>
   );
 };
 
