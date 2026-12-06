@@ -16,7 +16,7 @@ import ClassSpan from '@/components/generic/ClassSpan';
 import { Objector } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { Chip, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
-import { Basketball, Football } from '@srating-io/types';
+import { Basketball, Football, General } from '@srating-io/types';
 
 
 /**
@@ -51,17 +51,43 @@ const ClientSkeleton = () => {
   );
 };
 
-const Client = ({ player_statistic_rankings, players, player_team_seasons }) => {
+/**
+ * Both teams' players in one table per position. The game matchup reuses it, so the compare page's
+ * redux values are only the fallback for what a caller does not pass.
+ */
+const Client = (
+  {
+    player_statistic_rankings,
+    players,
+    player_team_seasons,
+    teams: teamsProp,
+    hideLowerBench: hideLowerBenchProp,
+    topPlayersOnly: topPlayersOnlyProp,
+    sessionStorageKey: sessionStorageKeyProp,
+  }:
+  {
+    player_statistic_rankings: Basketball.PlayerStatisticRankings | Football.PlayerStatisticRankings;
+    players: General.Players;
+    player_team_seasons: General.PlayerTeamSeasons;
+    teams?: General.Teams;
+    hideLowerBench?: boolean;
+    topPlayersOnly?: boolean;
+    sessionStorageKey?: string;
+  },
+) => {
   // console.time('Player.Client')
   // console.time('Player.Client.logic')
   const organization_id = useAppSelector((state) => state.organizationReducer.organization_id);
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
   const path = Organization.getPath({ organizations, organization_id });
-  const sessionStorageKey = `${path}.COMPARE.PLAYER`;
+  const sessionStorageKey = sessionStorageKeyProp || `${path}.COMPARE.PLAYER`;
   const [view, setView] = useState<string>('overview');
-  const teams = useAppSelector((state) => state.compareReducer.teams);
-  const hideLowerBench = useAppSelector((state) => state.compareReducer.hideLowerBench);
-  const topPlayersOnly = useAppSelector((state) => state.compareReducer.topPlayersOnly);
+  const compareTeams = useAppSelector((state) => state.compareReducer.teams);
+  const compareHideLowerBench = useAppSelector((state) => state.compareReducer.hideLowerBench);
+  const compareTopPlayersOnly = useAppSelector((state) => state.compareReducer.topPlayersOnly);
+  const teams = teamsProp || compareTeams;
+  const hideLowerBench = hideLowerBenchProp ?? compareHideLowerBench;
+  const topPlayersOnly = topPlayersOnlyProp ?? compareTopPlayersOnly;
 
   const navigation = useNavigation();
 
@@ -116,7 +142,8 @@ const Client = ({ player_statistic_rankings, players, player_team_seasons }) => 
   }
 
   for (const player_statistic_ranking_id in player_statistic_rankings) {
-    const row = player_statistic_rankings[player_statistic_ranking_id];
+    // height rides along on the row so the table can show and sort it
+    const row: (Basketball.PlayerStatisticRanking | Football.PlayerStatisticRanking) & { height?: General.Player['height'] } = player_statistic_rankings[player_statistic_ranking_id];
 
     if (!(row.team_id in team_id_x_stats)) {
       team_id_x_stats[row.team_id] = [];

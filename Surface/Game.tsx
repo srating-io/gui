@@ -22,6 +22,10 @@ import PlaybyplayServer from '@/components/generic/Game/Contents/Playbyplay/Serv
 import MatchupClientWrapper from '@/components/generic/Game/Contents/Matchup/ClientWrapper';
 import MatchupClient from '@/components/generic/Game/Contents/Matchup/Client';
 
+import MatchupPlayerClientWrapper from '@/components/generic/Game/Contents/Matchup/Player/ClientWrapper';
+import { ClientSkeleton as MatchupPlayerClientSkeleton } from '@/components/generic/Game/Contents/Matchup/Player/Client';
+import MatchupPlayerServer from '@/components/generic/Game/Contents/Matchup/Player/Server';
+
 import StatCompareClientWrapper from '@/components/generic/Game/Contents/StatCompare/ClientWrapper';
 import { ClientSkeleton as StatCompareClientSkeleton } from '@/components/generic/Game/Contents/StatCompare/Client';
 import StatCompareServer from '@/components/generic/Game/Contents/StatCompare/Server';
@@ -222,6 +226,10 @@ class Game extends Surface {
       if (currentView === 'trends') {
         currentSubView = 'stat_compare';
       }
+
+      if (currentView === 'matchup') {
+        currentSubView = 'team';
+      }
     }
 
     const getContent = () => {
@@ -248,6 +256,14 @@ class Game extends Surface {
               <PlaybyplayServer game = {game} />
             </Suspense>
           </PlaybyplayClientWrapper>
+        );
+      } if (currentView === 'matchup' && currentSubView === 'player') {
+        return (
+          <MatchupPlayerClientWrapper>
+            <Suspense fallback = {<MatchupPlayerClientSkeleton />}>
+              <MatchupPlayerServer game = {game} />
+            </Suspense>
+          </MatchupPlayerClientWrapper>
         );
       } if (currentView === 'matchup') {
         return (

@@ -31,7 +31,7 @@ const NavBar = () => {
   });
 
   const view = useAppSelector((state) => state.gameReducer.view) || (Game.isInProgress() || Game.isFinal() ? 'game_details' : 'matchup');
-  const subview = useAppSelector((state) => state.gameReducer.subview) || (view === 'game_details' ? 'boxscore' : null) || (view === 'trends' ? 'stat_compare' : null);
+  const subview = useAppSelector((state) => state.gameReducer.subview) || (view === 'game_details' ? 'boxscore' : null) || (view === 'trends' ? 'stat_compare' : null) || (view === 'matchup' ? 'team' : null);
 
   let tabOrder = ['matchup', 'trends'];
   if (Game.isInProgress() || Game.isFinal()) {
@@ -58,6 +58,11 @@ const NavBar = () => {
       odds: 'Lines',
       momentum: 'Momentum',
     };
+  } else if (view === 'matchup') {
+    subTabOptions = {
+      team: 'Team',
+      player: 'Players',
+    };
   }
 
   let subTabOrder: string[] = [];
@@ -65,6 +70,8 @@ const NavBar = () => {
     subTabOrder = ['boxscore', 'charts', 'pbp'];
   } else if (view === 'trends') {
     subTabOrder = ['stat_compare', 'previous_matchups', 'odds', 'momentum'];
+  } else if (view === 'matchup') {
+    subTabOrder = ['team', 'player'];
   }
 
   const backgroundColor = theme.header.main;
