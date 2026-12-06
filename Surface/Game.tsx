@@ -26,6 +26,10 @@ import MatchupPlayerClientWrapper from '@/components/generic/Game/Contents/Match
 import { ClientSkeleton as MatchupPlayerClientSkeleton } from '@/components/generic/Game/Contents/Matchup/Player/Client';
 import MatchupPlayerServer from '@/components/generic/Game/Contents/Matchup/Player/Server';
 
+import MatchupInfoClientWrapper from '@/components/generic/Game/Contents/Matchup/Info/ClientWrapper';
+import { ClientSkeleton as MatchupInfoClientSkeleton } from '@/components/generic/Game/Contents/Matchup/Info/Client';
+import MatchupInfoServer from '@/components/generic/Game/Contents/Matchup/Info/Server';
+
 import StatCompareClientWrapper from '@/components/generic/Game/Contents/StatCompare/ClientWrapper';
 import { ClientSkeleton as StatCompareClientSkeleton } from '@/components/generic/Game/Contents/StatCompare/Client';
 import StatCompareServer from '@/components/generic/Game/Contents/StatCompare/Server';
@@ -264,6 +268,14 @@ class Game extends Surface {
               <MatchupPlayerServer game = {game} />
             </Suspense>
           </MatchupPlayerClientWrapper>
+        );
+      } if (currentView === 'matchup' && currentSubView === 'info') {
+        return (
+          <MatchupInfoClientWrapper>
+            <Suspense fallback = {<MatchupInfoClientSkeleton />}>
+              <MatchupInfoServer game = {game} />
+            </Suspense>
+          </MatchupInfoClientWrapper>
         );
       } if (currentView === 'matchup') {
         return (

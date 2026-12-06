@@ -62,6 +62,7 @@ const NavBar = () => {
     subTabOptions = {
       team: 'Team',
       player: 'Players',
+      info: 'Info',
     };
   }
 
@@ -71,7 +72,7 @@ const NavBar = () => {
   } else if (view === 'trends') {
     subTabOrder = ['stat_compare', 'previous_matchups', 'odds', 'momentum'];
   } else if (view === 'matchup') {
-    subTabOrder = ['team', 'player'];
+    subTabOrder = ['team', 'player', 'info'];
   }
 
   const backgroundColor = theme.header.main;
