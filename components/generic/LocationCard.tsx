@@ -51,7 +51,6 @@ const LocationCard = (
               {address.map((line) => <Typography key = {line} type = 'body2' style = {{ color: theme.text.secondary }}>{line}</Typography>)}
               <Columns numberOfColumns = {3} style = {{ marginTop: 12 }}>
                 {showCapacity ? <Slab label = 'Capacity' primary = {location.capacity ? location.capacity.toLocaleString() : '-'} /> : ''}
-                <Slab label = 'Year built' primary = {location.year_built || '-'} />
                 {children}
               </Columns>
               {
