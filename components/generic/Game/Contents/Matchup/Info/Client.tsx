@@ -107,22 +107,19 @@ const Client = (
   const homeVenuesApart = HelperLocation.getDistanceMiles(away.homeVenue, home.homeVenue);
   const travelSummary = getTravelSummary();
 
-  const getCapacityPercent = (): string | null => {
-    if (!venue || !venue.capacity || !game.attendance) {
-      return null;
-    }
+  const played = Game.isFinal();
 
-    return `${Math.round((game.attendance / venue.capacity) * 100)}%`;
+  const getAttendance = () => {
+    const attendance = game.attendance ? game.attendance.toLocaleString() : '-';
+    const capacity = venue && venue.capacity ? venue.capacity.toLocaleString() : '-';
+    return `${attendance} / ${capacity}`;
   };
-
-  const capacityPercent = getCapacityPercent();
 
   return (
     <div style = {{ padding: '10px 5px 20px 5px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <LocationCard title = 'Venue' location = {venue} style = {{ maxWidth, width: '100%', margin: 'auto' }}>
+      <LocationCard title = 'Venue' location = {venue} showCapacity = {!played} style = {{ maxWidth, width: '100%', margin: 'auto' }}>
+        {played ? <Slab label = 'Attendance / capacity' primary = {getAttendance()} /> : ''}
         <Slab label = 'Site' primary = {Game.isNeutralSite() ? 'Neutral' : `${home.name} home`} />
-        {game.attendance ? <Slab label = 'Attendance' primary = {game.attendance.toLocaleString()} /> : ''}
-        {capacityPercent ? <Slab label = 'Of capacity' primary = {capacityPercent} /> : ''}
         {Game.getNetwork() ? <Slab label = 'Network' primary = {Game.getNetwork() as string} /> : ''}
       </LocationCard>
 
