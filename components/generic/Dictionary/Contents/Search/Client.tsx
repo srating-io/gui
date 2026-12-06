@@ -46,6 +46,10 @@ const tables: Row[] = [
     description: 'List of fantasy payout rules',
   },
   {
+    name: 'location',
+    description: 'List of locations',
+  },
+  {
     name: 'organization',
     description: 'List of organizations',
   },
