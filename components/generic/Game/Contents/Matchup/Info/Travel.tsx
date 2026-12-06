@@ -84,7 +84,7 @@ const Travel = (
       return '-';
     }
 
-    return `${current.miles === 0 ? 'Same venue' : formatMiles(current.miles)} · ${travel.last_game_days_before}d`;
+    return `${current.miles === 0 ? 'Same venue' : formatMiles(current.miles)} · ${travel.last_game_days_before}d ago`;
   };
 
   const getSummary = (): string | null => {

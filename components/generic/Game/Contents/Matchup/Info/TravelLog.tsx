@@ -76,6 +76,10 @@ const TravelLog = (
       return last.at_home ? `Played at home ${when}` : `Played in ${getPlace(last.location_id)} again ${when}`;
     }
 
+    if (last.at_home) {
+      return `Traveled ${formatMiles(last.miles)} home from ${getPlace(last.from_location_id)} ${when}`;
+    }
+
     return `Traveled ${formatMiles(last.miles)} to ${getPlace(last.location_id)} ${when}`;
   };
 
@@ -84,7 +88,10 @@ const TravelLog = (
     return `${leg.is_current ? 'This game' : formatDay(leg.start_date)} · ${leg.at_home ? 'vs' : '@'} ${getOpponent(leg)} in ${getPlace(leg.location_id)} · ${miles}`;
   };
 
-  const getLeft = (leg: TravelLeg) => `${((TRAVEL_WINDOW_DAYS - leg.days_before) / TRAVEL_WINDOW_DAYS) * 100}%`;
+  const getLeft = (days_before: number) => `${((TRAVEL_WINDOW_DAYS - days_before) / TRAVEL_WINDOW_DAYS) * 100}%`;
+
+  // short trips still need enough bar to read, the dashed one most of all
+  const getBarHeight = (leg: TravelLeg) => Math.max(((leg.miles || 0) / (maxMiles || 1)) * PLOT_HEIGHT, leg.is_current ? 14 : 6);
 
   const getMark = (leg: TravelLeg) => {
     if (leg.miles === null) {
@@ -95,17 +102,29 @@ const TravelLog = (
       return <div style = {{ width: 6, height: 6, borderRadius: '50%', backgroundColor: theme.text.secondary }} />;
     }
 
-    const height = Math.max((leg.miles / (maxMiles || 1)) * PLOT_HEIGHT, 3);
+    if (leg.is_current) {
+      return (
+        <div style = {{
+          position: 'relative',
+          width: BAR_WIDTH + 2,
+          height: getBarHeight(leg),
+          borderRadius: '4px 4px 0px 0px',
+          border: `2px dashed ${barColor}`,
+          borderBottom: 'none',
+          boxSizing: 'border-box',
+          overflow: 'hidden',
+        }}>
+          <div style = {{ position: 'absolute', inset: 0, backgroundColor: barColor, opacity: 0.35 }} />
+        </div>
+      );
+    }
 
     return (
       <div style = {{
         width: BAR_WIDTH,
-        height,
+        height: getBarHeight(leg),
         borderRadius: '4px 4px 0px 0px',
-        backgroundColor: leg.is_current ? 'transparent' : barColor,
-        border: leg.is_current ? `2px dashed ${barColor}` : 'none',
-        borderBottom: 'none',
-        boxSizing: 'border-box',
+        backgroundColor: barColor,
       }} />
     );
   };
@@ -115,11 +134,9 @@ const TravelLog = (
       return null;
     }
 
-    const height = Math.max((leg.miles / (maxMiles || 1)) * PLOT_HEIGHT, 3);
-
     return (
       <Typography type = 'caption' style = {{
-        position: 'absolute', bottom: height + 2, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', color: theme.text.primary, lineHeight: '14px',
+        position: 'absolute', bottom: getBarHeight(leg) + 2, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', color: theme.text.primary, lineHeight: '14px',
       }}>
         {formatMiles(leg.miles)}
       </Typography>
@@ -144,7 +161,7 @@ const TravelLog = (
           <Tooltip key = {leg.game_id} text = {getTooltip(leg)} position = 'top'>
             <div style = {{
               position: 'absolute',
-              left: getLeft(leg),
+              left: getLeft(leg.days_before),
               bottom: 0,
               width: HIT_WIDTH,
               height: '100%',
@@ -163,10 +180,18 @@ const TravelLog = (
           </Tooltip>
         ))}
       </div>
-      <div style = {{ display: 'flex', justifyContent: 'space-between', margin: `2px ${HIT_WIDTH / 2}px 0px ${HIT_WIDTH / 2}px` }}>
-        <Typography type = 'caption' style = {{ color: theme.text.secondary, transform: 'translateX(-50%)' }}>{TRAVEL_WINDOW_DAYS}d ago</Typography>
-        <Typography type = 'caption' style = {{ color: theme.text.secondary }}>7d ago</Typography>
-        <Typography type = 'caption' style = {{ color: theme.text.secondary, transform: 'translateX(50%)' }}>{current ? 'This game' : 'Today'}</Typography>
+      <div style = {{ position: 'relative', height: 16, margin: `2px ${HIT_WIDTH / 2}px 0px ${HIT_WIDTH / 2}px` }}>
+        {[
+          { days: TRAVEL_WINDOW_DAYS, label: `${TRAVEL_WINDOW_DAYS}d ago`, shift: '0%' },
+          { days: TRAVEL_WINDOW_DAYS / 2, label: `${TRAVEL_WINDOW_DAYS / 2}d ago`, shift: '-50%' },
+          { days: 0, label: current ? 'This game' : 'Today', shift: '-100%' },
+        ].map((tick) => (
+          <Typography key = {tick.days} type = 'caption' style = {{
+            position: 'absolute', left: getLeft(tick.days), transform: `translateX(${tick.shift})`, whiteSpace: 'nowrap', color: theme.text.secondary, lineHeight: '16px',
+          }}>
+            {tick.label}
+          </Typography>
+        ))}
       </div>
     </div>
   );
