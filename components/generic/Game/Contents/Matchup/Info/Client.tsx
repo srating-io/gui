@@ -131,6 +131,7 @@ const Client = (
           <FlightIcon style = {{ color: theme.info.main, fontSize: 24, marginRight: 5 }} />
           <Typography type = 'subtitle2'>Travel</Typography>
         </div>
+        <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginBottom: 6 }}>Straight-line miles from each team&apos;s home venue</Typography>
         {sides.map((row) => (
           <div key = {row.side} style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0px' }}>
             <div style = {{ minWidth: 0 }}>
