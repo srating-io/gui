@@ -11,8 +11,7 @@ type InitialState = {
   division: General.Divisions,
   terminology: General.Terminologies,
   fantasy_payout_rule: Fantasy.FantasyPayoutRules,
-  // trimmed by dictionary.load to what labels a venue
-  location: {[location_id: string]: Pick<General.Location, 'location_id' | 'code' | 'name' | 'city' | 'state' | 'country_code'>},
+  location: General.Locations,
   organization_id_x_division_id_x_season_x_count: object,
   organization_id_x_division_id_x_season_x_conference_id_x_true: object,
   organization_id_x_division_id_x_ranking_seasons: object,
