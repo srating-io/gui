@@ -22,6 +22,17 @@ export type TravelRoute = {
 const HEIGHT = 300;
 const ALL = 'all';
 
+/** A team's line in the legend, ringed so a dark team color still shows on the dark paper. */
+export const RouteSwatch = ({ color }: { color: string }) => {
+  const theme = useTheme();
+
+  return (
+    <span style = {{
+      display: 'inline-block', width: 14, height: 4, borderRadius: 2, backgroundColor: color, marginRight: 6, boxShadow: `0 0 0 1px ${theme.grey[500]}`,
+    }} />
+  );
+};
+
 /**
  * Every team's trip to the venue on one map, a great circle per team in its color. A map load is
  * billed, so it is only made once the map scrolls into view and map_usage allows it; otherwise,
@@ -46,7 +57,7 @@ const TravelMap = (
   const mapElementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
   const boundsRef = useRef<typeof google.maps.LatLngBounds | null>(null);
-  const lineRefs = useRef<Record<string, google.maps.Polyline>>({});
+  const lineRefs = useRef<Record<string, google.maps.Polyline[]>>({});
   const startedRef = useRef(false);
 
   // nothing to draw without a route, and the embed pins a venue for free
@@ -66,7 +77,7 @@ const TravelMap = (
 
     for (const route of routes) {
       const visible = team_id === ALL || route.team_id === team_id;
-      lineRefs.current[route.team_id]?.setVisible(visible);
+      lineRefs.current[route.team_id]?.forEach((line) => line.setVisible(visible));
 
       if (visible) {
         bounds.extend({ lat: route.from.lat, lng: route.from.long });
@@ -108,19 +119,30 @@ const TravelMap = (
         path: SymbolPath.CIRCLE, scale: 6, fillColor, fillOpacity: 1, strokeColor, strokeWeight: 2,
       });
 
+      // a casing under each line keeps a dark team color readable on the dark map, and a light one on the light map
+      const casingColor = theme.mode === 'dark' ? '#ffffff' : '#212121';
+
       for (const route of routes) {
-        lineRefs.current[route.team_id] = new Polyline({
-          map,
-          path: [{ lat: route.from.lat, lng: route.from.long }, { lat: venue.lat, lng: venue.long }],
-          geodesic: true,
-          strokeColor: route.color,
-          strokeOpacity: 0.9,
-          strokeWeight: 3,
-          icons: [
-            { icon: dot(route.color, '#ffffff'), offset: '0%' },
-            { icon: dot('#ffffff', '#212121'), offset: '100%' },
-          ],
-        });
+        const path = [{ lat: route.from.lat, lng: route.from.long }, { lat: venue.lat, lng: venue.long }];
+
+        lineRefs.current[route.team_id] = [
+          new Polyline({
+            map, path, geodesic: true, strokeColor: casingColor, strokeOpacity: 0.6, strokeWeight: 7, clickable: false,
+          }),
+          new Polyline({
+            map,
+            path,
+            geodesic: true,
+            strokeColor: route.color,
+            strokeOpacity: 1,
+            strokeWeight: 3,
+            clickable: false,
+            icons: [
+              { icon: dot(route.color, '#ffffff'), offset: '0%' },
+              { icon: dot('#ffffff', '#212121'), offset: '100%' },
+            ],
+          }),
+        ];
       }
 
       mapRef.current = map;
@@ -203,7 +225,7 @@ const TravelMap = (
           <div style = {{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 8 }}>
             {routes.map((route) => (
               <div key = {route.team_id} style = {{ display: 'flex', alignItems: 'center' }}>
-                <span style = {{ display: 'inline-block', width: 12, height: 3, borderRadius: 2, backgroundColor: route.color, marginRight: 6 }} />
+                <RouteSwatch color = {route.color} />
                 <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
                   {route.name} · {formatMiles(route.miles)} from {HelperLocation.getCityState(route.from)}
                 </Typography>

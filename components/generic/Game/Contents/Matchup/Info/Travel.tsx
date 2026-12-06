@@ -10,7 +10,7 @@ import {
 } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
 import TravelLog, { formatMiles } from './TravelLog';
-import TravelMap, { TravelRoute } from './TravelMap';
+import TravelMap, { RouteSwatch, TravelRoute } from './TravelMap';
 import { TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS } from './travelData';
 
 const padding = 16;
@@ -156,7 +156,7 @@ const Travel = (
           {travels.map((t) => (
             <div key = {t.team_id}>
               <div style = {{ display: 'flex', alignItems: 'center' }}>
-                <span style = {{ display: 'inline-block', width: 12, height: 3, borderRadius: 2, backgroundColor: getColor(t.team_id), marginRight: 6 }} />
+                <RouteSwatch color = {getColor(t.team_id)} />
                 <Typography type = 'body1' style = {{ fontWeight: 600 }}>{getName(t.team_id)}</Typography>
               </div>
               <Typography type = 'h5'>{getTripMiles(t)}</Typography>
