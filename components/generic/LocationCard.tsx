@@ -55,8 +55,9 @@ const LocationCard = (
               </Columns>
               {
                 embedMap ?
-                  <div style = {{ marginTop: 12 }}>
-                    <MapEmbed src = {HelperLocation.getPlaceEmbedUrl(location)} title = {`Map of ${location.name || 'the venue'}`} />
+                  // the map runs to the paper's edges, so it cancels the padding on three sides
+                  <div style = {{ margin: `12px -${locationCardPadding}px -${locationCardPadding}px -${locationCardPadding}px` }}>
+                    <MapEmbed src = {HelperLocation.getPlaceEmbedUrl(location)} title = {`Map of ${location.name || 'the venue'}`} borderRadius = '0px 0px 4px 4px' />
                   </div> :
                   <Typography type = 'body2' style = {{ marginTop: 12, textAlign: 'right' }}>
                     <a href = {HelperLocation.getMapUrl(location)} target = '_blank' rel = 'noreferrer' style = {{ color: theme.link.primary }}>Open in maps</a>
