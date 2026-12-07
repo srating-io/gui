@@ -2,7 +2,9 @@
 
 import { Client } from '@/components/generic/Game/Contents/Matchup/Info/Client';
 import { useServerAPI } from '@/components/serverAPI';
-import { buildTeamTravel, getTravelGames, getVenueID } from './travelData';
+import {
+  buildTeamTravel, getTravelGames, getVenueID, getWindowLegs,
+} from './travelData';
 import { Game, General } from '@srating-io/types';
 
 const Server = async ({ game }: { game: Game.GameWithOddsAndTeams }) => {
@@ -45,7 +47,8 @@ const Server = async ({ game }: { game: Game.GameWithOddsAndTeams }) => {
   }
 
   const games = Object.values({ ...(homeGames || {}), ...(awayGames || {}) });
-  const travelGames = team_ids.flatMap((team_id) => getTravelGames(team_id, game, games));
+  // the whole season: the strips draw 14 days of it, the season chart and totals all of it
+  const travelGames = team_ids.flatMap((team_id) => getTravelGames(team_id, game, games, Infinity));
 
   const location_ids = [...new Set([
     ...Object.values(team_id_x_home_location_id),
@@ -68,9 +71,11 @@ const Server = async ({ game }: { game: Game.GameWithOddsAndTeams }) => {
     games,
     locations: locations || {},
     team_id_x_home_location_id,
+    window_days: Infinity,
   }));
 
-  const opponent_ids = [...new Set(travels.flatMap((t) => t.legs.map((leg) => leg.opponent_team_id)).filter((id) => id && !(id in game.teams)))];
+  // only the strips name opponents, so only their window needs the team rows
+  const opponent_ids = [...new Set(travels.flatMap((t) => getWindowLegs(t.legs).map((leg) => leg.opponent_team_id)).filter((id) => id && !(id in game.teams)))];
 
   const opponents: General.Teams = opponent_ids.length ?
     await useServerAPI({

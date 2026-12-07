@@ -9,11 +9,32 @@ import {
   Columns, Paper, Slab, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
+import { Color } from '@esmalley/ts-utils';
+import SeasonMiles from './SeasonMiles';
+import TravelCompare from './TravelCompare';
 import TravelLog, { formatMiles } from './TravelLog';
 import TravelMap, { RouteSwatch, TravelRoute } from './TravelMap';
-import { TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS } from './travelData';
+import {
+  getWindowLegs, TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS,
+} from './travelData';
+import { getTravelStats } from './travelStats';
 
 const padding = 16;
+
+/**
+ * A team color tinted toward the text color until it clears 3:1 against the surface, the contrast
+ * floor for graphics, so a navy team still reads as a line on the dark card and a gold one on light.
+ */
+export const getLegibleColor = (color: string, surface: string, dark: boolean): string => {
+  const surfaceRgb = Color.hexToRgb(surface);
+  let legible = color;
+
+  for (let step = 1; step <= 8 && Color.getContrastRatio(Color.hexToRgb(legible), surfaceRgb) < 3; step++) {
+    legible = dark ? Color.lighten(color, step / 10) : Color.darken(color, step / 10);
+  }
+
+  return legible;
+};
 
 const Travel = (
   {
@@ -67,13 +88,6 @@ const Travel = (
     return trip.from_location_id === travel.home_location_id ? `From home, ${place}` : `From their last game in ${place}`;
   };
 
-  const getRest = (travel: TeamTravel): string => {
-    if (travel.rest_days === null) {
-      return 'First game';
-    }
-    return `${travel.rest_days} day${travel.rest_days === 1 ? '' : 's'}`;
-  };
-
   // body clock goes with the team, so the change is from where the trip starts
   const getTimeZoneChange = (travel: TeamTravel): string => {
     const trip = getTrip(travel);
@@ -119,7 +133,7 @@ const Travel = (
   };
 
   const colors = Game.getColors();
-  const getColor = (team_id: string) => (team_id === game.home_team_id ? colors.homeColor : colors.awayColor);
+  const getColor = (team_id: string) => getLegibleColor(team_id === game.home_team_id ? colors.homeColor : colors.awayColor, theme.background.main, theme.mode === 'dark');
 
   // a trip worth a line: it covers some distance and we know where it starts
   const routes: TravelRoute[] = byMiles.flatMap((t) => {
@@ -142,7 +156,17 @@ const Travel = (
   };
 
   const summary = getSummary();
-  const maxMiles = Math.max(1, ...travels.flatMap((t) => t.legs.map((leg) => leg.miles || 0)));
+  // legs cover the season; the strips below only draw the window
+  const windowLegs = travels.map((t) => getWindowLegs(t.legs));
+  const maxMiles = Math.max(1, ...windowLegs.flat().map((leg) => leg.miles || 0));
+
+  const getSide = (team_id: string) => {
+    const travel = travels.find((t) => t.team_id === team_id);
+    return travel ? { name: getName(team_id), color: getColor(team_id), stats: getTravelStats(travel, locations) } : null;
+  };
+
+  const away = getSide(game.away_team_id);
+  const home = getSide(game.home_team_id);
 
   return (
     <div style = {style}>
@@ -161,19 +185,35 @@ const Travel = (
               </div>
               <Typography type = 'h5'>{getTripMiles(t)}</Typography>
               <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginBottom: 6 }}>{getOrigin(t)}</Typography>
-              <Slab label = 'Rest' primary = {getRest(t)} />
               <Slab label = 'Time zone' primary = {getTimeZoneChange(t)} />
             </div>
           ))}
         </Columns>
 
+        {away && home ? (
+          <>
+            <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Head to head</Typography>
+            <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>The bar leans to the fresher team</Typography>
+            <TravelCompare away = {away} home = {home} />
+          </>
+        ) : ''}
+
+        <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Season miles</Typography>
+        <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Running total, one step per trip</Typography>
+        <SeasonMiles
+          series = {travels.map((t) => ({ travel: t, name: getName(t.team_id), color: getColor(t.team_id) }))}
+          currentDate = {game.start_date}
+          locations = {locations}
+        />
+
         <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Recent travel, last {TRAVEL_WINDOW_DAYS} days</Typography>
         <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Miles into each game, dashed is this game</Typography>
-        {travels.map((t) => (
+        {travels.map((t, index) => (
           <TravelLog
             key = {t.team_id}
             name = {getName(t.team_id)}
-            legs = {t.legs}
+            color = {getColor(t.team_id)}
+            legs = {windowLegs[index]}
             maxMiles = {maxMiles}
             teams = {teams}
             locations = {locations}

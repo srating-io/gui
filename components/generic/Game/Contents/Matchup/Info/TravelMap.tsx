@@ -23,12 +23,12 @@ const HEIGHT = 300;
 const ALL = 'all';
 
 /** A team's line in the legend, ringed so a dark team color still shows on the dark paper. */
-export const RouteSwatch = ({ color }: { color: string }) => {
+export const RouteSwatch = ({ color, style }: { color: string; style?: React.CSSProperties }) => {
   const theme = useTheme();
 
   return (
     <span style = {{
-      display: 'inline-block', width: 14, height: 4, borderRadius: 2, backgroundColor: color, marginRight: 6, boxShadow: `0 0 0 1px ${theme.grey[500]}`,
+      display: 'inline-block', flexShrink: 0, width: 14, height: 4, borderRadius: 2, backgroundColor: color, marginRight: 6, boxShadow: `0 0 0 1px ${theme.grey[500]}`, ...style,
     }} />
   );
 };

@@ -5,6 +5,7 @@ import HelperLocation from '@/components/helpers/Location';
 import HelperTeam from '@/components/helpers/Team';
 import { Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
+import { RouteSwatch } from './TravelMap';
 import { TRAVEL_WINDOW_DAYS, TravelLeg } from './travelData';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -26,6 +27,7 @@ const HIT_WIDTH = 24;
 const TravelLog = (
   {
     name,
+    color,
     legs,
     maxMiles,
     teams,
@@ -33,6 +35,7 @@ const TravelLog = (
   }:
   {
     name: string;
+    color: string;
     legs: TravelLeg[];
     maxMiles: number;
     teams: General.Teams;
@@ -40,7 +43,8 @@ const TravelLog = (
   },
 ) => {
   const theme = useTheme();
-  const barColor = theme.info.main;
+  // the team's color, the same one its line and map route wear
+  const barColor = color;
   const axisColor = theme.mode === 'light' ? theme.grey[400] : theme.grey[700];
 
   const prior = legs.filter((leg) => !leg.is_current);
@@ -48,7 +52,8 @@ const TravelLog = (
   const current = legs.find((leg) => leg.is_current) || null;
   const last = priorGames.length ? priorGames[priorGames.length - 1] : null;
   const wentHomeAfterLast = Boolean(last && prior.some((leg) => leg.is_return && leg.days_before < last.days_before));
-  const priorMiles = prior.reduce((sum, leg) => sum + (leg.miles || 0), 0);
+  // the trip to this game included, the same total the head to head rows show
+  const windowMiles = legs.reduce((sum, leg) => sum + (leg.miles || 0), 0);
 
   // selective labels: this trip, and the longest one before it
   const longest = prior.reduce<TravelLeg | null>((best, leg) => ((leg.miles || 0) > (best?.miles || 0) ? leg : best), null);
@@ -164,9 +169,12 @@ const TravelLog = (
   return (
     <div style = {{ marginTop: 12 }}>
       <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
-        <Typography type = 'body1' style = {{ fontWeight: 600 }}>{name}</Typography>
+        <div style = {{ display: 'flex', alignItems: 'center' }}>
+          <RouteSwatch color = {color} />
+          <Typography type = 'body1' style = {{ fontWeight: 600 }}>{name}</Typography>
+        </div>
         <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-          {prior.length ? `${formatMiles(priorMiles)} in ${TRAVEL_WINDOW_DAYS} days` : ''}
+          {legs.length ? `${formatMiles(windowMiles)} in ${TRAVEL_WINDOW_DAYS} days` : ''}
         </Typography>
       </div>
       <Typography type = 'body2'>{getHeadline()}</Typography>

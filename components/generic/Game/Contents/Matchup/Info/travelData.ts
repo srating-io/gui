@@ -32,9 +32,9 @@ export type TeamTravel = {
   legs: TravelLeg[];
 };
 
-const dayNumber = (date: string) => Math.floor(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) / 86400000);
+export const dayNumber = (date: string) => Math.floor(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) / 86400000);
 
-const dayString = (day: number) => new Date(day * 86400000).toISOString().slice(0, 10);
+export const dayString = (day: number) => new Date(day * 86400000).toISOString().slice(0, 10);
 
 const isPlayable = (game: General.Game) => game.status !== 'cancelled' && game.status !== 'postponed';
 
@@ -47,9 +47,9 @@ const sortGames = (a: General.Game, b: General.Game) => {
 
 /**
  * The games a team's travel is drawn from: those inside the window plus the one just before it,
- * which is where the first trip in the window starts.
+ * which is where the first trip in the window starts. An Infinity window is the whole season.
  */
-export const getTravelGames = (team_id: string, current: General.Game, games: General.Game[]): General.Game[] => {
+export const getTravelGames = (team_id: string, current: General.Game, games: General.Game[], window_days: number = TRAVEL_WINDOW_DAYS): General.Game[] => {
   const currentDay = dayNumber(current.start_date);
 
   const prior = games
@@ -61,7 +61,7 @@ export const getTravelGames = (team_id: string, current: General.Game, games: Ge
     ))
     .sort(sortGames);
 
-  const firstInWindow = prior.findIndex((g) => currentDay - dayNumber(g.start_date) <= TRAVEL_WINDOW_DAYS);
+  const firstInWindow = prior.findIndex((g) => currentDay - dayNumber(g.start_date) <= window_days);
 
   if (firstInWindow === -1) {
     return [...prior.slice(-1), current];
@@ -93,6 +93,7 @@ export const buildTeamTravel = (
     games,
     locations,
     team_id_x_home_location_id,
+    window_days = TRAVEL_WINDOW_DAYS,
   }:
   {
     team_id: string;
@@ -100,11 +101,12 @@ export const buildTeamTravel = (
     games: General.Game[];
     locations: General.Locations;
     team_id_x_home_location_id: {[team_id: string]: string};
+    window_days?: number;
   },
 ): TeamTravel => {
   const home_location_id = team_id_x_home_location_id[team_id] || null;
   const currentDay = dayNumber(current.start_date);
-  const travelGames = getTravelGames(team_id, current, games);
+  const travelGames = getTravelGames(team_id, current, games, window_days);
 
   const getMiles = (from_location_id: string | null, to_location_id: string | null) => {
     if (from_location_id && from_location_id === to_location_id) {
@@ -123,11 +125,11 @@ export const buildTeamTravel = (
     const day = dayNumber(game.start_date);
     const location_id = getVenueID(game, team_id_x_home_location_id);
     // the game before the window only sets where the first trip starts
-    const isAnchor = i === 0 && travelGames.length > 1 && currentDay - day > TRAVEL_WINDOW_DAYS;
+    const isAnchor = i === 0 && travelGames.length > 1 && currentDay - day > window_days;
 
     if (previousDay !== null && day - previousDay > DAYS_TO_GO_HOME && home_location_id && from_location_id !== home_location_id) {
       // drawn the day after the road game, when the flight home would have been
-      if (from_location_id && currentDay - (previousDay + 1) <= TRAVEL_WINDOW_DAYS) {
+      if (from_location_id && currentDay - (previousDay + 1) <= window_days) {
         legs.push({
           game_id: `${previousGameID}-return`,
           start_date: dayString(previousDay + 1),
@@ -172,3 +174,6 @@ export const buildTeamTravel = (
     legs,
   };
 };
+
+/** The legs inside the last `days`, the current trip included. */
+export const getWindowLegs = (legs: TravelLeg[], days: number = TRAVEL_WINDOW_DAYS): TravelLeg[] => legs.filter((leg) => leg.days_before <= days);
