@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { useServerAPI } from '@/components/serverAPI';
 import Slug, { SlugType } from '@/components/helpers/Slug';
 import { getAbsoluteUrl } from '@/components/helpers/Site';
+import { getPostMetas } from '@/lib/blog';
 import {
   DEFAULT_CBB_ID,
   DEFAULT_CBB_SEASON,
@@ -163,6 +164,13 @@ export default async function sitemap(
   if (shard === SITE_SHARD) {
     return [
       { url: getAbsoluteUrl('/ai'), changeFrequency: 'monthly', priority: 0.7 },
+      { url: getAbsoluteUrl('/blog/all'), changeFrequency: 'weekly', priority: 0.5 },
+      ...getPostMetas().map((post) => ({
+        url: getAbsoluteUrl(`/blog/${post.id}`),
+        lastModified: new Date(post.updated || post.date),
+        changeFrequency: 'yearly' as const,
+        priority: 0.5,
+      })),
     ];
   }
 
