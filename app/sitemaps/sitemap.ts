@@ -171,6 +171,7 @@ export default async function sitemap(
         changeFrequency: 'yearly' as const,
         priority: 0.5,
       })),
+      { url: getAbsoluteUrl('/about'), changeFrequency: 'monthly', priority: 0.5 },
     ];
   }
 

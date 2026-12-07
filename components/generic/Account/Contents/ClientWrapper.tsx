@@ -3,6 +3,7 @@
 import { getNavHeaderHeight } from '../NavBar';
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
+import { footerHeight } from '@/components/generic/Footer';
 import Settings from './Settings';
 import Subscriptions from './Subscriptions';
 import { useAppSelector } from '@/redux/hooks';
@@ -28,7 +29,7 @@ const ClientSkeleton = () => {
   const theme = useTheme();
   const paddingTop = getNavHeaderHeight();
 
-  const heightToRemove = paddingTop + footerNavigationHeight + headerBarHeight + 132; // 132 is the <Footer
+  const heightToRemove = paddingTop + footerNavigationHeight + headerBarHeight + footerHeight;
   return (
     <Contents>
       <div style = {{

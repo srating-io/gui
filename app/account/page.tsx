@@ -46,7 +46,7 @@ export default async function Page({ searchParams }: Props) {
         <ContentsWrapper>
           <>
             <Client />
-            <div style = {{ padding: '20px 0px 0px 0px' }}><Footer /></div>
+            <Footer />
           </>
         </ContentsWrapper>
         <AccountLoader />

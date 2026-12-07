@@ -30,7 +30,7 @@ export default function Home() {
           </div>
         </main>
       </ContentsWrapper>
-      <div style = {{ padding: '20px 0px 0px 0px' }}><Footer /></div>
+      <Footer />
     </div>
   );
 }

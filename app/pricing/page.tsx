@@ -36,7 +36,7 @@ const Page = async ({ searchParams }: Props) => {
           <Pricing view = {view} />
         </div>
       </main>
-      <div style = {{ padding: '20px 0px 0px 0px' }}><Footer /></div>
+      <Footer />
     </div>
   );
 };

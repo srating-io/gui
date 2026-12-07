@@ -20,6 +20,7 @@ import PicksIcon from '@esmalley/react-material-icons/Insights';
 import ArticleIcon from '@esmalley/react-material-icons/Article';
 import QueryStatsIcon from '@esmalley/react-material-icons/QueryStats';
 import SmartToyIcon from '@esmalley/react-material-icons/SmartToy';
+import InfoIcon from '@esmalley/react-material-icons/Info';
 import { reset } from '@/redux/features/compare-slice';
 import { setLoading } from '@/redux/features/loading-slice';
 import Organization from '../helpers/Organization';
@@ -200,6 +201,12 @@ const Sidebar = (
         onClick: () => { window.open('https://github.com/srating-io/gui', '_blank'); },
         icon: <GitHubIcon style={iconStyle} />,
         text: 'Github',
+      })}
+
+      {getButtonContainer({
+        onClick: () => { onClick(); router.push('/about'); },
+        icon: <InfoIcon style={iconStyle} />,
+        text: 'About us',
       })}
 
       {getButtonContainer({

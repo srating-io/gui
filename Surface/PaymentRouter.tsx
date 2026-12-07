@@ -72,7 +72,7 @@ class PaymentRouter extends Surface {
         <ContentsWrapper>
           <>
             <ClientWrapper />
-            <div style = {{ padding: '20px 0px 0px 0px' }}><Footer /></div>
+            <Footer />
           </>
         </ContentsWrapper>
       </ReduxWrapper>

@@ -119,6 +119,18 @@ class StructuredData {
     };
   }
 
+  /** The company behind the site, so search can tie the pages to one publisher. */
+  public static organization(): object {
+    return {
+      '@type': 'Organization',
+      name: 'SRATING LLC',
+      url: getAbsoluteUrl('/'),
+      logo: getAbsoluteUrl('/logo512.png'),
+      email: 'contact@srating.io',
+      sameAs: ['https://github.com/srating-io'],
+    };
+  }
+
   /**
    * schema.org's EventStatusType for a game's status.
    *
