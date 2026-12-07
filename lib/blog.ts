@@ -79,6 +79,7 @@ export function getAllPosts(): BlogPost[] {
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- content is dropped, not read
 const toMeta = ({ content, ...meta }: BlogPost): BlogPostMeta => meta;
 
 export function getPost(id: string): BlogPost | null {
