@@ -5,7 +5,10 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import React, { useEffect, useRef } from 'react';
 import type { LngLatBoundsLike, Map as MaplibreMap } from 'maplibre-gl';
 import { useTheme } from '@esmalley/react-material-ui';
-import { ALL_ROUTES, MAP_HEIGHT, TravelMapProviderProps } from './types';
+import {
+  ALL_ROUTES, getMapBackground, getRouteCasingColor, MAP_HEIGHT, TravelMapProviderProps,
+} from './types';
+import useWhenVisible from './useWhenVisible';
 
 const UPSTREAM = 'https://tiles.openfreemap.org/';
 
@@ -70,7 +73,6 @@ const MapLibreMap = ({ venue, routes, selected, onUnavailable }: TravelMapProvid
   const mapRef = useRef<MaplibreMap | null>(null);
   // isStyleLoaded() goes false whenever tiles are loading, so the layers' existence is tracked here
   const layersRef = useRef(false);
-  const startedRef = useRef(false);
   const selectedRef = useRef(selected);
 
   const venuePoint: LngLat = [venue.long, venue.lat];
@@ -160,8 +162,7 @@ const MapLibreMap = ({ venue, routes, selected, onUnavailable }: TravelMapProvid
       map.on('error', fail);
 
       map.on('load', () => {
-        // a casing under each line keeps a dark team color readable on the dark map, a light one on light
-        const casing = dark ? '#ffffff' : '#212121';
+        const casing = getRouteCasingColor(dark);
 
         routes.forEach((route, index) => {
           map.addSource(`route-${index}`, {
@@ -223,23 +224,7 @@ const MapLibreMap = ({ venue, routes, selected, onUnavailable }: TravelMapProvid
     }
   };
 
-  useEffect(() => {
-    if (!containerRef.current) {
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting) && !startedRef.current) {
-        startedRef.current = true;
-        observer.disconnect();
-        build();
-      }
-    }, { rootMargin: '200px' });
-
-    observer.observe(containerRef.current);
-
-    return () => observer.disconnect();
-  }, []);
+  useWhenVisible(containerRef, build);
 
   useEffect(() => {
     selectedRef.current = selected;
@@ -257,7 +242,7 @@ const MapLibreMap = ({ venue, routes, selected, onUnavailable }: TravelMapProvid
       ref = {containerRef}
       role = 'img'
       aria-label = {`Trips to ${venue.name || 'the venue'}`}
-      style = {{ height: MAP_HEIGHT, backgroundColor: dark ? '#191a1a' : '#e5e5e5' }}
+      style = {{ height: MAP_HEIGHT, backgroundColor: getMapBackground(dark) }}
     />
   );
 };

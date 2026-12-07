@@ -22,3 +22,9 @@ export type TravelMapProviderProps = {
 export const ALL_ROUTES = 'all';
 
 export const MAP_HEIGHT = 300;
+
+/** The box a map draws into, before its tiles arrive. Close to both basemaps' land color. */
+export const getMapBackground = (dark: boolean) => (dark ? '#191a1a' : '#e5e5e5');
+
+/** The halo under each route, so a dark team color reads on the dark map and a light one on light. */
+export const getRouteCasingColor = (dark: boolean) => (dark ? '#ffffff' : '#212121');

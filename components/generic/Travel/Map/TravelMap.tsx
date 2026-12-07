@@ -9,7 +9,9 @@ import { General } from '@srating-io/types';
 import TeamSwatch from '../TeamSwatch';
 import GoogleMap from './GoogleMap';
 import MapLibreMap from './MapLibreMap';
-import { ALL_ROUTES, MAP_HEIGHT, TravelRoute } from './types';
+import {
+  ALL_ROUTES, getMapBackground, MAP_HEIGHT, TravelRoute,
+} from './types';
 
 export type { TravelRoute } from './types';
 
@@ -80,7 +82,7 @@ const TravelMap = (
       return <MapEmbed src = {getFallbackSrc()} title = {`Map of ${venue.name || 'the venue'}`} height = {MAP_HEIGHT} borderRadius = {0} />;
     }
 
-    return <div style = {{ height: MAP_HEIGHT, backgroundColor: theme.mode === 'dark' ? '#191a1a' : '#e5e5e5' }} />;
+    return <div style = {{ height: MAP_HEIGHT, backgroundColor: getMapBackground(theme.mode === 'dark') }} />;
   };
 
   const chips: { value: string; title: string }[] = routes.length > 1 ?

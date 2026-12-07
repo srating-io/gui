@@ -7,7 +7,10 @@ import GoogleMaps from '@/components/helpers/GoogleMaps';
 import { useClientAPI } from '@/components/clientAPI';
 import { useTheme } from '@esmalley/react-material-ui';
 import { MapUsage } from '@srating-io/types';
-import { ALL_ROUTES, MAP_HEIGHT, TravelMapProviderProps } from './types';
+import {
+  ALL_ROUTES, getMapBackground, getRouteCasingColor, MAP_HEIGHT, TravelMapProviderProps,
+} from './types';
+import useWhenVisible from './useWhenVisible';
 
 /**
  * The trips on google maps, for signed in visitors. A map load is billed, so one is only made once
@@ -22,7 +25,6 @@ const GoogleMap = ({ venue, routes, selected, onUnavailable }: TravelMapProvider
   const mapRef = useRef<google.maps.Map | null>(null);
   const boundsRef = useRef<typeof google.maps.LatLngBounds | null>(null);
   const lineRefs = useRef<Record<string, google.maps.Polyline[]>>({});
-  const startedRef = useRef(false);
   const selectedRef = useRef(selected);
 
   const fitTo = (team_id: string) => {
@@ -85,8 +87,7 @@ const GoogleMap = ({ venue, routes, selected, onUnavailable }: TravelMapProvider
         path: SymbolPath.CIRCLE, scale: 6, fillColor, fillOpacity: 1, strokeColor, strokeWeight: 2,
       });
 
-      // a casing under each line keeps a dark team color readable on the dark map, and a light one on the light map
-      const casingColor = theme.mode === 'dark' ? '#ffffff' : '#212121';
+      const casingColor = getRouteCasingColor(theme.mode === 'dark');
 
       for (const route of routes) {
         const path = [{ lat: route.from.lat, lng: route.from.long }, { lat: venue.lat, lng: venue.long }];
@@ -119,24 +120,8 @@ const GoogleMap = ({ venue, routes, selected, onUnavailable }: TravelMapProvider
     }
   };
 
-  useEffect(() => {
-    if (!containerRef.current) {
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      // once only, a second claim would count a load google never billed
-      if (entries.some((entry) => entry.isIntersecting) && !startedRef.current) {
-        startedRef.current = true;
-        observer.disconnect();
-        build();
-      }
-    }, { rootMargin: '200px' });
-
-    observer.observe(containerRef.current);
-
-    return () => observer.disconnect();
-  }, []);
+  // once only, a second claim would count a load google never billed
+  useWhenVisible(containerRef, build);
 
   useEffect(() => GoogleMaps.onAuthFailure(onUnavailable), []);
 
@@ -150,7 +135,7 @@ const GoogleMap = ({ venue, routes, selected, onUnavailable }: TravelMapProvider
       ref = {containerRef}
       role = 'img'
       aria-label = {`Trips to ${venue.name || 'the venue'}`}
-      style = {{ height: MAP_HEIGHT, backgroundColor: theme.grey[300] }}
+      style = {{ height: MAP_HEIGHT, backgroundColor: getMapBackground(theme.mode === 'dark') }}
     />
   );
 };
