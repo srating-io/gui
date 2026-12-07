@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useTheme } from '@esmalley/react-material-ui';
 
-import { getLegibleColor } from '@/components/generic/Travel/TeamSwatch';
+import { Color } from '@esmalley/ts-utils';
 import SeasonMiles from '@/components/generic/Travel/SeasonMiles';
 import HeadToHead from '@/components/generic/Travel/HeadToHead';
 import { getTravelStats } from '@/components/generic/Travel/stats';
@@ -23,13 +23,12 @@ const homeStats = getTravelStats(travelHomeTravel, travelLocations);
 const useSides = () => {
   const theme = useTheme();
   const surface = theme.background.main;
-  const dark = theme.mode === 'dark';
 
   // stable until the theme changes, so the memoized season chart is not redrawn for nothing
   return useMemo(() => ({
-    away: { name: travelAway.name, color: getLegibleColor(travelAway.color, surface, dark), travel: travelAwayTravel },
-    home: { name: travelHome.name, color: getLegibleColor(travelHome.color, surface, dark), travel: travelHomeTravel },
-  }), [surface, dark]);
+    away: { name: travelAway.name, color: Color.getLegibleColor(travelAway.color, surface), travel: travelAwayTravel },
+    home: { name: travelHome.name, color: Color.getLegibleColor(travelHome.color, surface), travel: travelHomeTravel },
+  }), [surface]);
 };
 
 export const TravelSeasonExample = () => {
