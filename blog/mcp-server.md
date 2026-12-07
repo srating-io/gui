@@ -5,12 +5,10 @@ coverImage: null
 date: '2026-11-23T12:00:00.000Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
-
-# srating.io in Claude, ChatGPT and Codex
 
 More and more people ask an AI assistant their sports questions instead of searching for them.
 So now the assistant can ask srating.io. I built an [MCP server](https://docs.srating.io/mcp) at

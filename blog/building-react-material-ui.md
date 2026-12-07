@@ -5,12 +5,10 @@ coverImage: null
 date: '2026-09-20T12:00:00.322Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
-
-# ux.srating.io
 
 All the MUI code I mentioned replacing back in v5.0 is finally gone. Everything on this site now
 runs on my own package, [@esmalley/react-material-ui](https://github.com/srating-io/react-material-ui),

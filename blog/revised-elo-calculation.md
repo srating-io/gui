@@ -1,16 +1,14 @@
 ---
-title: 'Elo Revised'
+title: 'srating.io Elo revised calculation'
 excerpt: 'How srating.io calculates ELO (revised)'
 coverImage: null
 date: '2023-10-23T12:00:00.322Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
-
-# srating.io Elo revised calculation
 
 ## Introduction
 In my first Elo post, I used chatGPT to generate a quick blog. I've decided it adds too much fluff or I'm not a great "prompt engineer".

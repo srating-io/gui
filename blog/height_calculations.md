@@ -5,12 +5,10 @@ coverImage: null
 date: '2026-03-09T12:00:00.322Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
-
-# Height scores: Measuring Roster Construction on srating.io
 
 To get a better look at how teams are built, I’ve added three new metrics to the platform. Here’s the breakdown of how they work and why I’m using them.
 

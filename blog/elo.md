@@ -1,16 +1,14 @@
 ---
-title: 'Elo calc'
+title: 'srating.io Elo calculation'
 excerpt: 'How to calculate Elo'
 coverImage: null
 date: '2023-06-10T12:00:00.322Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
-
-# srating.io ELO calculation
 
 ## Introduction
 Here is a short summary of how I do my Elo calculation. Elo is a metric to rank teams competitively, originally for chess.

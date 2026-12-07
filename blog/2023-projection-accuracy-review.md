@@ -1,16 +1,14 @@
 ---
-title: '2023 projection accuracy'
+title: '2023 Season Picks Statistical Review'
 excerpt: '2023 Season Projection Accuracy Review'
 coverImage: null
 date: '2023-10-24T12:00:00.322Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
-
-# 2023 Season Picks Statistical Review
 
 ## Introduction
 In this post, I'll go over the statistics of how my picks did for the 2023 season.

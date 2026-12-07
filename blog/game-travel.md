@@ -5,12 +5,10 @@ coverImage: null
 date: '2026-12-06T12:00:00.000Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
-
-# Travel: how far each team came to play
 
 A box score doesn't show what a team went through just to get to the game. One team slept in its
 own bed, and the other flew across the country two days ago. So every game page now has travel.

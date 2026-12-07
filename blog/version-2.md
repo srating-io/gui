@@ -1,16 +1,14 @@
 ---
-title: 'v2.1 - changes'
+title: 'Changes in version 2.1'
 excerpt: 'Changes in version 2.1, Typescript, nextjs app router, server side rendering'
 coverImage: null
 date: '2024-01-08T12:00:00.322Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
-
-# Changes in version 2.1
 
 I wanted to add a universal pin button, to keep track of the same game on the score screen, picks, home page, etc.
 

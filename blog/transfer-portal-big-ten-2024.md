@@ -1,16 +1,14 @@
 ---
-title: 'Big ten transfer portal'
+title: 'Big Ten Transfer Portal Analysis'
 excerpt: 'Big ten transfer portal analysis'
 coverImage: null
 date: '2024-05-30T12:00:00.322Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
-# Big Ten Transfer Portal Analysis
-
 With the transfer portal starting to wrap up, I decided to see what the impact might be in the Big Ten. (Some players are still undecided.)
 
 ## First, looking at who left:

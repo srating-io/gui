@@ -1,17 +1,16 @@
 ---
-title: 'v5.0 - Features'
+title: 'v5.0: New Features'
 excerpt: 'Version 5 new features'
 coverImage: null
 date: '2025-07-24T12:00:00.322Z'
 author:
   name: 'Evan S'
-  picture: '/public/static/images/evan.png'
+  picture: '/static/images/evan.png'
 ogImage:
   url: null
 ---
 
 
-# New Features
 - College football data back to 2000-2001 season
 - CFB prediction algorithm trained on 20,000 games
 - Ranking delta, view the ranking change compared to 1 day and 7 days ago
