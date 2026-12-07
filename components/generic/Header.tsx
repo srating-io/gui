@@ -265,7 +265,7 @@ const Header = () => {
     {
       value: 'notifications',
       selectable: true,
-      label: `View ${activeNotifications.length} notification${activeNotifications.length > 1 ? 's' : ''}`,
+      label: activeNotifications.length ? `Notifications (${activeNotifications.length})` : 'Notifications',
       onSelect: toggleViewNotifications,
       icon: <NotificationsIcon style = {{ fontSize: 20, color: (activeNotifications.length ? theme.red[700] : theme.text.primary) }} />,
     },
@@ -333,7 +333,7 @@ const Header = () => {
         }
         </div>
       <AccountHandler open = {accountOpen} closeHandler = {handleAccountClose} />
-      <Notifications open = {viewNotifications} closeHandler={toggleViewNotifications} />
+      <Notifications open = {viewNotifications} closeHandler={() => setViewNotifications(false)} />
     </div>
   );
 };
