@@ -11,7 +11,7 @@ import {
 import { Game, General } from '@srating-io/types';
 import SeasonMiles from './SeasonMiles';
 import HeadToHead from './HeadToHead';
-import RecentTravel, { formatMiles } from './RecentTravel';
+import RecentTravel from './RecentTravel';
 import TeamSwatch, { getLegibleColor } from './TeamSwatch';
 import TravelMap, { TravelRoute } from './Map/TravelMap';
 import {
@@ -107,14 +107,14 @@ const TravelCard = (
     }
 
     if (farther === closer) {
-      return farther === 0 ? null : `Both teams ${verb.replace(/s$/, '')} ${formatMiles(farther)}`;
+      return farther === 0 ? null : `Both teams ${verb.replace(/s$/, '')} ${HelperLocation.formatMiles(farther)}`;
     }
 
     if (closer === 0) {
-      return `${getName(first.team_id)} ${verb} ${formatMiles(farther)} to get here`;
+      return `${getName(first.team_id)} ${verb} ${HelperLocation.formatMiles(farther)} to get here`;
     }
 
-    return `${getName(first.team_id)} ${verb} ${formatMiles(farther - closer)} farther than ${getName(second.team_id)}`;
+    return `${getName(first.team_id)} ${verb} ${HelperLocation.formatMiles(farther - closer)} farther than ${getName(second.team_id)}`;
   };
 
   const colors = Game.getColors();
@@ -137,7 +137,7 @@ const TravelCard = (
       return '-';
     }
 
-    return trip.miles === 0 ? 'Home' : formatMiles(trip.miles);
+    return trip.miles === 0 ? 'Home' : HelperLocation.formatMiles(trip.miles);
   };
 
   const summary = getSummary();

@@ -9,13 +9,11 @@ import { getChartPalette } from '@/components/generic/Chart/palette';
 import HelperLocation from '@/components/helpers/Location';
 import { Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
+import { Dates } from '@esmalley/ts-utils';
 import TeamSwatch from './TeamSwatch';
-import { formatDay, formatMiles } from './RecentTravel';
 import {
   dayNumber, dayString, TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS,
 } from './legs';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export type SeasonMilesSeries = {
   travel: TeamTravel;
@@ -38,8 +36,7 @@ const formatAxisMiles = (miles: number) => (miles >= 1000 ? `${Math.round(miles 
  */
 const buildChart = (series: SeasonMilesSeries[], currentDay: number, locations: General.Locations) => {
   const getPlace = (location_id: string | null) => {
-    const location = location_id ? locations[location_id] : null;
-    return HelperLocation.getCityState(location) || (location && location.name) || 'unknown venue';
+    return HelperLocation.getPlaceName(location_id ? locations[location_id] : null);
   };
 
   const describeLeg = (leg: TravelLeg) => (leg.is_return ? `home from ${getPlace(leg.from_location_id)}` : `to ${getPlace(leg.location_id)}`);
@@ -76,7 +73,7 @@ const buildChart = (series: SeasonMilesSeries[], currentDay: number, locations: 
 
       if (legs) {
         totals[index] += legs.reduce((sum, leg) => sum + (leg.miles || 0), 0);
-        point[`trip_${index}`] = legs.map((leg) => `+${formatMiles(leg.miles || 0)} ${describeLeg(leg)}`).join(', ');
+        point[`trip_${index}`] = legs.map((leg) => `+${HelperLocation.formatMiles(leg.miles || 0)} ${describeLeg(leg)}`).join(', ');
       }
 
       point[`team_${index}`] = totals[index];
@@ -127,7 +124,7 @@ const SeasonMiles = (
 
   const formatTick = (day: number) => {
     const date = dayString(day);
-    return byMonth ? MONTHS[Number(date.slice(5, 7)) - 1] : formatDay(date);
+    return Dates.format(date, byMonth ? 'M' : 'M j');
   };
 
   const tickStyle = { fill: theme.text.secondary, fontSize: 12 };
@@ -139,14 +136,14 @@ const SeasonMiles = (
           <div key = {s.travel.team_id} style = {{ display: 'flex', alignItems: 'center' }}>
             <TeamSwatch color = {s.color} />
             <Typography type = 'body2' style = {{ color: theme.text.primary }}>
-              {s.name} <span style = {{ fontWeight: 600 }}>{formatMiles(totals[index])}</span>
+              {s.name} <span style = {{ fontWeight: 600 }}>{HelperLocation.formatMiles(totals[index])}</span>
             </Typography>
           </div>
         ))}
       </div>
       <div
         role = 'img'
-        aria-label = {`Season miles: ${series.map((s, index) => `${s.name} ${formatMiles(totals[index])}`).join(', ')}`}
+        aria-label = {`Season miles: ${series.map((s, index) => `${s.name} ${HelperLocation.formatMiles(totals[index])}`).join(', ')}`}
         style = {{ height: 200, marginTop: 8 }}
       >
         <ResponsiveContainer width = '100%' height = '100%'>
@@ -177,10 +174,10 @@ const SeasonMiles = (
               cursor = {{ stroke: theme.text.secondary, strokeWidth: 1 }}
               content = {
                 <ChartTooltip
-                  formatLabel = {(row) => formatDay(dayString((row as Point).day))}
+                  formatLabel = {(row) => Dates.format(dayString((row as Point).day), 'M j')}
                   formatValue = {(entry, row) => {
                     const trip = (row as Point)[`trip_${String(entry.dataKey).split('_')[1]}`];
-                    return `${formatMiles(entry.value)}${trip ? ` (${trip})` : ''}`;
+                    return `${HelperLocation.formatMiles(entry.value)}${trip ? ` (${trip})` : ''}`;
                   }}
                 />
               }

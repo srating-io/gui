@@ -188,6 +188,18 @@ class Location {
   }
 
   /**
+   * Where a venue is, for a sentence: its city and state, else its own name, else the fallback.
+   */
+  public static getPlaceName(location: (Pick<Address, 'city' | 'state' | 'country_code'> & { name?: string | null }) | null | undefined, fallback = 'unknown venue'): string {
+    return this.getCityState(location) || location?.name || fallback;
+  }
+
+  /** 1,234 mi */
+  public static formatMiles(miles: number): string {
+    return `${Math.round(miles).toLocaleString()} mi`;
+  }
+
+  /**
    * The street lines, then city, state and postal code, skipping whatever is missing.
    */
   public static getAddressLines(location: Address | null | undefined): string[] {

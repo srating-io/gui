@@ -7,7 +7,6 @@ import { useAppSelector } from '@/redux/hooks';
 import { Chip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
 import TeamSwatch from '../TeamSwatch';
-import { formatMiles } from '../RecentTravel';
 import GoogleMap from './GoogleMap';
 import MapLibreMap from './MapLibreMap';
 import { ALL_ROUTES, MAP_HEIGHT, TravelRoute } from './types';
@@ -135,7 +134,7 @@ const TravelMap = (
               <div key = {route.team_id} style = {{ display: 'flex', alignItems: 'center' }}>
                 <TeamSwatch color = {route.color} />
                 <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-                  {route.name} · {formatMiles(route.miles)} from {HelperLocation.getCityState(route.from)}
+                  {route.name} · {HelperLocation.formatMiles(route.miles)} from {HelperLocation.getCityState(route.from)}
                 </Typography>
               </div>
             ))}

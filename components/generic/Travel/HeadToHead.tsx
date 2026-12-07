@@ -4,7 +4,7 @@ import React from 'react';
 import CompareStatistic, { CompareStatisticRow } from '@/components/generic/CompareStatistic';
 import { Typography, useTheme } from '@esmalley/react-material-ui';
 import TeamSwatch from './TeamSwatch';
-import { formatMiles } from './RecentTravel';
+import HelperLocation from '@/components/helpers/Location';
 import { TravelStats } from './stats';
 
 type Side = {
@@ -26,13 +26,13 @@ const plural = (value: number, unit: string) => `${value} ${unit}${value === 1 ?
 
 const METRICS: Metric[] = [
   {
-    id: 'miles_7', label: 'Miles, 7d', tooltip: 'Miles traveled in the last 7 days, the trip to this game included', sort: 'lower', format: formatMiles,
+    id: 'miles_7', label: 'Miles, 7d', tooltip: 'Miles traveled in the last 7 days, the trip to this game included', sort: 'lower', format: HelperLocation.formatMiles,
   },
   {
-    id: 'miles_14', label: 'Miles, 14d', tooltip: 'Miles traveled in the last 14 days, the trip to this game included', sort: 'lower', format: formatMiles,
+    id: 'miles_14', label: 'Miles, 14d', tooltip: 'Miles traveled in the last 14 days, the trip to this game included', sort: 'lower', format: HelperLocation.formatMiles,
   },
   {
-    id: 'miles_season', label: 'Miles, season', tooltip: 'Miles traveled this season, through the trip to this game', sort: 'lower', format: formatMiles,
+    id: 'miles_season', label: 'Miles, season', tooltip: 'Miles traveled this season, through the trip to this game', sort: 'lower', format: HelperLocation.formatMiles,
   },
   {
     id: 'zone_hours_14', label: 'Time zones, 14d', tooltip: 'Hours of clock change crossed in the last 14 days, either direction', sort: 'lower', format: (value) => `${value} hr`,

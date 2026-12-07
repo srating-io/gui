@@ -5,15 +5,9 @@ import HelperLocation from '@/components/helpers/Location';
 import HelperTeam from '@/components/helpers/Team';
 import { Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
+import { Dates } from '@esmalley/ts-utils';
 import TeamSwatch from './TeamSwatch';
 import { TRAVEL_WINDOW_DAYS, TravelLeg } from './legs';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-// a YYYY-MM-DD string, read without a time zone so it never slips a day
-export const formatDay = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8, 10))}`;
-
-export const formatMiles = (miles: number) => `${Math.round(miles).toLocaleString()} mi`;
 
 const PLOT_HEIGHT = 64;
 const LABEL_HEIGHT = 16;
@@ -64,8 +58,7 @@ const RecentTravel = (
   };
 
   const getPlace = (location_id: string | null) => {
-    const location = location_id ? locations[location_id] : null;
-    return HelperLocation.getCityState(location) || (location && location.name) || 'unknown venue';
+    return HelperLocation.getPlaceName(location_id ? locations[location_id] : null);
   };
 
   const getHeadline = (): string => {
@@ -84,31 +77,31 @@ const RecentTravel = (
       const returned = prior.filter((leg) => leg.is_return && leg.days_before > last.days_before).pop();
 
       if (last.at_home && returned && returned.miles) {
-        return `Played at home ${when}, after ${formatMiles(returned.miles)} back from ${getPlace(returned.from_location_id)}`;
+        return `Played at home ${when}, after ${HelperLocation.formatMiles(returned.miles)} back from ${getPlace(returned.from_location_id)}`;
       }
 
       return last.at_home ? `Played at home ${when}` : `Played in ${getPlace(last.location_id)} again ${when}`;
     }
 
     if (last.at_home) {
-      return `Traveled ${formatMiles(last.miles)} home from ${getPlace(last.from_location_id)} ${when}`;
+      return `Traveled ${HelperLocation.formatMiles(last.miles)} home from ${getPlace(last.from_location_id)} ${when}`;
     }
 
     if (wentHomeAfterLast) {
       return `Played in ${getPlace(last.location_id)} ${when}, then went home`;
     }
 
-    return `Traveled ${formatMiles(last.miles)} to ${getPlace(last.location_id)} ${when}`;
+    return `Traveled ${HelperLocation.formatMiles(last.miles)} to ${getPlace(last.location_id)} ${when}`;
   };
 
   const getTooltip = (leg: TravelLeg) => {
-    const miles = leg.miles === null ? 'distance unknown' : `${formatMiles(leg.miles)} from ${getPlace(leg.from_location_id)}`;
+    const miles = leg.miles === null ? 'distance unknown' : `${HelperLocation.formatMiles(leg.miles)} from ${getPlace(leg.from_location_id)}`;
 
     if (leg.is_return) {
-      return `${formatDay(leg.start_date)} · Back home · ${miles}`;
+      return `${Dates.format(leg.start_date, 'M j')} · Back home · ${miles}`;
     }
 
-    return `${leg.is_current ? 'This game' : formatDay(leg.start_date)} · ${leg.at_home ? 'vs' : '@'} ${getOpponent(leg)} in ${getPlace(leg.location_id)} · ${miles}`;
+    return `${leg.is_current ? 'This game' : Dates.format(leg.start_date, 'M j')} · ${leg.at_home ? 'vs' : '@'} ${getOpponent(leg)} in ${getPlace(leg.location_id)} · ${miles}`;
   };
 
   const getLeft = (days_before: number) => `${((TRAVEL_WINDOW_DAYS - days_before) / TRAVEL_WINDOW_DAYS) * 100}%`;
@@ -161,7 +154,7 @@ const RecentTravel = (
       <Typography type = 'caption' style = {{
         position: 'absolute', bottom: getBarHeight(leg) + 2, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', color: theme.text.primary, lineHeight: '14px',
       }}>
-        {formatMiles(leg.miles)}
+        {HelperLocation.formatMiles(leg.miles)}
       </Typography>
     );
   };
@@ -174,7 +167,7 @@ const RecentTravel = (
           <Typography type = 'body1' style = {{ fontWeight: 600 }}>{name}</Typography>
         </div>
         <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-          {legs.length ? `${formatMiles(windowMiles)} in ${TRAVEL_WINDOW_DAYS} days` : ''}
+          {legs.length ? `${HelperLocation.formatMiles(windowMiles)} in ${TRAVEL_WINDOW_DAYS} days` : ''}
         </Typography>
       </div>
       <Typography type = 'body2'>{getHeadline()}</Typography>
