@@ -1,23 +1,15 @@
-
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-
 import Post from '@/components/generic/Blog/Post';
-import { getLastPost } from '@/lib/blog';
+import { getLastPost, getPostPageMetadata } from '@/lib/blog';
 
-export const metadata: Metadata = {
-  title: 'sRating | Blog',
-  description: 'Information about college basketball statistics and analysis',
-  openGraph: {
-    title: 'sRating.io Blog',
-    description: 'Information about college basketball statistics and analysis',
-  },
-  twitter: {
-    card: 'summary',
-    title: 'Information about college basketball statistics and analysis',
-  },
-};
+// /blog renders the latest post, so it takes that post's metadata and canonical rather than
+// indexing as a duplicate of it
+export async function generateMetadata(): Promise<Metadata> {
+  const post = getLastPost();
+  return post ? getPostPageMetadata(post) : { title: 'sRating | Blog' };
+}
 
 const Blog = async () => {
   const mainPost = getLastPost();
@@ -25,7 +17,6 @@ const Blog = async () => {
   if (!mainPost) {
     notFound();
   }
-
 
   return (
     <div>
@@ -37,5 +28,3 @@ const Blog = async () => {
 };
 
 export default Blog;
-
-

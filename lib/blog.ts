@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import type { Metadata } from 'next';
 
 const postsDirectory = path.join(process.cwd(), 'blog');
 
@@ -95,6 +96,41 @@ export function getPostMetas(): BlogPostMeta[] {
 export function getSidebarPosts(limit = SIDEBAR_LIMIT): { posts: BlogPostMeta[]; total: number } {
   const posts = getPostMetas();
   return { posts: posts.slice(0, limit), total: posts.length };
+}
+
+/** Every blog page lists the feed, since a page's `alternates` replaces rather than merges. */
+export const BLOG_FEED_ALTERNATE = {
+  'application/rss+xml': [{ url: '/blog/rss.xml', title: 'srating.io blog' }],
+};
+
+/**
+ * Page metadata for a post at `/blog/{id}`; /blog reuses it so the latest post has one canonical.
+ */
+export function getPostPageMetadata(post: BlogPostMeta): Metadata {
+  const url = `/blog/${post.id}`;
+
+  return {
+    title: `sRating | Blog | ${post.title}`,
+    description: post.excerpt,
+    alternates: {
+      canonical: url,
+      types: BLOG_FEED_ALTERNATE,
+    },
+    openGraph: {
+      type: 'article',
+      title: post.title,
+      description: post.excerpt,
+      url,
+      publishedTime: post.date,
+      modifiedTime: post.updated || post.date,
+      authors: [post.author.name],
+    },
+    twitter: {
+      card: 'summary',
+      title: post.title,
+      description: post.excerpt,
+    },
+  };
 }
 
 /**

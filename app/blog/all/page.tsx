@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 
 import Layout from '@/components/generic/Blog/Layout';
 import PostList from '@/components/generic/Blog/PostList';
-import { getPostMetas, getSidebarPosts } from '@/lib/blog';
+import { BLOG_FEED_ALTERNATE, getPostMetas, getSidebarPosts } from '@/lib/blog';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   description: 'Every srating.io blog post: college sports statistics, ratings and site updates.',
   alternates: {
     canonical: '/blog/all',
+    types: BLOG_FEED_ALTERNATE,
   },
 };
 

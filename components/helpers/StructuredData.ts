@@ -80,6 +80,36 @@ class StructuredData {
     };
   }
 
+  /**
+   * A blog post. The dates must match the byline and the sitemap's lastmod, or Google trusts none of them.
+   */
+  public static blogPosting(
+    { title, excerpt, path, date, updated, author }:
+    { title: string; excerpt: string; path: string; date: string; updated?: string; author: { name: string; picture: string } },
+  ): object {
+    const url = getAbsoluteUrl(path);
+
+    return {
+      '@type': 'BlogPosting',
+      headline: title,
+      description: excerpt,
+      url,
+      mainEntityOfPage: url,
+      datePublished: date,
+      dateModified: updated || date,
+      author: {
+        '@type': 'Person',
+        name: author.name,
+        ...(author.picture ? { image: getAbsoluteUrl(author.picture) } : {}),
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'srating.io',
+        url: getAbsoluteUrl('/'),
+      },
+    };
+  }
+
   public static conference({ name, sport, path }: { name: string; sport: string; path: string }): object {
     return {
       '@type': 'SportsOrganization',

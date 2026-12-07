@@ -6,6 +6,8 @@ import { compiler } from 'markdown-to-jsx';
 import Header from './Header';
 import Layout from './Layout';
 import PostNav from './PostNav';
+import StructuredData from '@/components/generic/StructuredData';
+import HelperStructuredData from '@/components/helpers/StructuredData';
 import { getAdjacentPosts, getSidebarPosts } from '@/lib/blog';
 import type { BlogPost } from '@/lib/blog';
 import { Typography } from '@esmalley/react-material-ui';
@@ -76,6 +78,15 @@ const Post = async ({ post }: { post: BlogPost }) => {
 
   return (
     <Layout sidebarPosts = {sidebar.posts} total = {sidebar.total} activeId = {post.id}>
+      <StructuredData
+        data = {HelperStructuredData.graph([
+          HelperStructuredData.blogPosting({ ...meta, path: `/blog/${post.id}` }),
+          HelperStructuredData.breadcrumbs([
+            { name: 'Blog', path: '/blog/all' },
+            { name: post.title, path: `/blog/${post.id}` },
+          ]),
+        ])}
+      />
       <article>
         <Header post = {meta} />
         {markdown}

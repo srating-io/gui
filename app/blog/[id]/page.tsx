@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 
 import Post from '@/components/generic/Blog/Post';
 
-import { getPost } from '@/lib/blog';
+import { getPost, getPostPageMetadata } from '@/lib/blog';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,22 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const post = getPost(id);
 
-  if (!post) {
-    return {};
-  }
-
-  return {
-    title: `sRating | Blog | ${post.title}`,
-    description: post.excerpt,
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-    },
-    twitter: {
-      card: 'summary',
-      title: post.title,
-    },
-  };
+  return post ? getPostPageMetadata(post) : {};
 }
 
 const Blog = async ({ params }: Props) => {
