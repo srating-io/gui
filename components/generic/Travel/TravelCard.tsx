@@ -9,10 +9,11 @@ import {
   Columns, Paper, Slab, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
+import { Color } from '@esmalley/ts-utils';
 import SeasonMiles from './SeasonMiles';
 import HeadToHead from './HeadToHead';
 import RecentTravel from './RecentTravel';
-import TeamSwatch, { getLegibleColor } from './TeamSwatch';
+import TeamSwatch from './TeamSwatch';
 import TravelMap, { TravelRoute } from './Map/TravelMap';
 import {
   getWindowLegs, TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS,
@@ -116,7 +117,8 @@ const TravelCard = (
   };
 
   const colors = Game.getColors();
-  const getColor = (team_id: string) => getLegibleColor(team_id === game.home_team_id ? colors.homeColor : colors.awayColor, theme.background.main, theme.mode === 'dark');
+  // a navy team on the dark card, or a gold one on light, is tinted until it reads as a line
+  const getColor = (team_id: string) => Color.getLegibleColor(team_id === game.home_team_id ? colors.homeColor : colors.awayColor, theme.background.main);
 
   // a trip worth a line: it covers some distance and we know where it starts
   const routes: TravelRoute[] = byMiles.flatMap((t) => {

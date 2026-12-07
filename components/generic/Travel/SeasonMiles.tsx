@@ -18,7 +18,7 @@ import {
 export type SeasonMilesSeries = {
   travel: TeamTravel;
   name: string;
-  // already legible against the surface, see getLegibleColor
+  // already legible against the surface, see Color.getLegibleColor
   color: string;
 };
 
