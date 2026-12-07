@@ -1,5 +1,6 @@
 
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
 
 import Post from '@/components/generic/Blog/Post';
@@ -20,6 +21,11 @@ export const metadata: Metadata = {
 
 const Blog = async () => {
   const mainPost = getLastPost();
+
+  if (!mainPost) {
+    notFound();
+  }
+
   const { posts: sidebarPosts } = getSidebarPosts(10);
 
   return (

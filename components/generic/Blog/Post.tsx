@@ -3,7 +3,9 @@
 
 import { compiler } from 'markdown-to-jsx';
 
+import Header from './Header';
 import Layout from './Layout';
+import type { BlogPost, BlogPostMeta } from '@/lib/blog';
 import { Typography } from '@esmalley/react-material-ui';
 
 const options = {
@@ -65,12 +67,16 @@ const options = {
   wrapper: null,
 };
 
-const Post = async ({ post, sidebarPosts }) => {
-  const markdown = compiler(post.content, options);
+const Post = async ({ post, sidebarPosts }: { post: BlogPost; sidebarPosts: BlogPostMeta[] }) => {
+  const { content, ...meta } = post;
+  const markdown = compiler(content, options);
 
   return (
     <Layout sidebarPosts = {sidebarPosts} activeId = {post.id}>
-      {markdown}
+      <article>
+        <Header post = {meta} />
+        {markdown}
+      </article>
     </Layout>
   );
 };
