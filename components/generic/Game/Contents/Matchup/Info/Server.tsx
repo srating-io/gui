@@ -48,7 +48,7 @@ const Server = async ({ game }: { game: Game.GameWithOddsAndTeams }) => {
 
   const games = Object.values({ ...(homeGames || {}), ...(awayGames || {}) });
   // the whole season: the strips draw 14 days of it, the season chart and totals all of it
-  const travelGames = team_ids.flatMap((team_id) => getTravelGames(team_id, game, games, Infinity));
+  const travelGames = team_ids.flatMap((team_id) => getTravelGames(team_id, game, games));
 
   const location_ids = [...new Set([
     ...Object.values(team_id_x_home_location_id),
@@ -71,7 +71,6 @@ const Server = async ({ game }: { game: Game.GameWithOddsAndTeams }) => {
     games,
     locations: locations || {},
     team_id_x_home_location_id,
-    window_days: Infinity,
   }));
 
   // only the strips name opponents, so only their window needs the team rows
