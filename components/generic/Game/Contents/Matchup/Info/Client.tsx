@@ -77,13 +77,13 @@ const Client = (
 
   return (
     <div style = {{ padding: '10px 5px 20px 5px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <TravelCard game = {game} travels = {travels} teams = {teams} locations = {locations} style = {{ maxWidth, width: '100%', margin: 'auto' }} />
       <LocationCard title = 'Venue' location = {venue} showCapacity = {!played} style = {{ maxWidth, width: '100%', margin: 'auto' }}>
         {played ? getAttendance() : ''}
         <Slab label = 'Site' primary = {getSite()} />
         {Game.getNetwork() ? <Slab label = 'Network' primary = {Game.getNetwork() as string} /> : ''}
       </LocationCard>
 
-      <TravelCard game = {game} travels = {travels} teams = {teams} locations = {locations} style = {{ maxWidth, width: '100%', margin: 'auto' }} />
     </div>
   );
 };
