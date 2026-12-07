@@ -175,6 +175,20 @@ const Travel = (
           ))}
         </Columns>
 
+        <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Recent travel, last {TRAVEL_WINDOW_DAYS} days</Typography>
+        <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Miles into each game, dashed is this game</Typography>
+        {travels.map((t, index) => (
+          <TravelLog
+            key = {t.team_id}
+            name = {getName(t.team_id)}
+            color = {getColor(t.team_id)}
+            legs = {windowLegs[index]}
+            maxMiles = {maxMiles}
+            teams = {teams}
+            locations = {locations}
+          />
+        ))}
+
         {away && home ? (
           <>
             <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Head to head</Typography>
@@ -190,20 +204,6 @@ const Travel = (
           currentDate = {game.start_date}
           locations = {locations}
         />
-
-        <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Recent travel, last {TRAVEL_WINDOW_DAYS} days</Typography>
-        <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Miles into each game, dashed is this game</Typography>
-        {travels.map((t, index) => (
-          <TravelLog
-            key = {t.team_id}
-            name = {getName(t.team_id)}
-            color = {getColor(t.team_id)}
-            legs = {windowLegs[index]}
-            maxMiles = {maxMiles}
-            teams = {teams}
-            locations = {locations}
-          />
-        ))}
       </Paper>
     </div>
   );
