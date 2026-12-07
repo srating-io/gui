@@ -1,9 +1,10 @@
 'use client';
 
-import { Tooltip, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 
 import RankSpan from '@/components/generic/RankSpan';
 import { getChartPalette } from './palette';
+import React from 'react';
 
 export type RankStripRow = {
   /** Stable key, normally the column name. */
@@ -49,13 +50,7 @@ const ChartRankStrip = (
 ) => {
   const theme = useTheme();
   const palette = getChartPalette(theme);
-  const { width } = useWindowDimensions();
-
-  // the track is what has to survive a narrow screen, so the two text columns give up their room
-  // first rather than squeezing the strip down to a stub
-  const narrow = width <= 500;
-  const labelWidth = narrow ? 62 : 96;
-  const valueWidth = narrow ? 88 : 110;
+  const valueWidth = 100;
 
   // without a denominator there is no track to place anything on
   if (max <= 1) {
@@ -79,13 +74,12 @@ const ChartRankStrip = (
     );
 
     return (
-      <div key = {row.key} style = {{ display: 'flex', alignItems: 'center', padding: '5px 0px' }}>
-        <div style = {{ width: labelWidth, flexShrink: 0, textAlign: 'right', paddingRight: 10, overflow: 'hidden' }}>
+      <React.Fragment key={row.key}>
+        <div style = {{ textAlign: 'right', paddingRight: 10, overflow: 'hidden' }}>
           {row.tooltip ? <Tooltip position = 'top' text = {row.tooltip}>{label}</Tooltip> : label}
         </div>
         <div style = {{
           position: 'relative',
-          flex: 1,
           // the row is the hit target, not the marker: a 13px dot is too small to hover reliably
           height: MARKER + 11,
           minWidth: 80,
@@ -127,22 +121,36 @@ const ChartRankStrip = (
           }} />
         </div>
         <div style = {{
-          width: valueWidth, flexShrink: 0, paddingLeft: 10, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center',
+          paddingLeft: 10, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center',
         }}>
           <Typography type = 'caption'>{row.value}</Typography>
           <RankSpan rank = {row.rank} max = {max} useOrdinal = {true} />
         </div>
-      </div>
+      </React.Fragment>
     );
   };
 
   return (
-    <div style = {{ padding: '0px 5px' }}>
-      <div style = {{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <Typography type = 'body1'>{title || 'Where they rank'}</Typography>
-        <Typography type = 'caption' style = {{ color: theme.text.secondary }}>worse ← of {max} → better</Typography>
+    <div style={{ padding: '0px 5px' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        {title ? <Typography type="body1">{title}</Typography> : <div />}
+        <Typography type="caption" style={{ color: theme.text.secondary }}>
+          worse ← of {max} → better
+        </Typography>
       </div>
-      {usable.map((row) => getRow(row))}
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `minmax(0, auto) minmax(80px, 1fr) ${valueWidth}px`,
+          alignItems: 'center',
+          rowGap: 10,
+          paddingTop: 5,
+          paddingBottom: 5,
+        }}
+      >
+        {usable.map((row) => getRow(row))}
+      </div>
     </div>
   );
 };

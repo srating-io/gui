@@ -3,6 +3,7 @@
 import { Tooltip, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
 import { getChartPalette } from './palette';
+import React from 'react';
 
 export type DivergingBar = {
   key: string;
@@ -52,8 +53,8 @@ const ChartDivergingBars = (
   const { width } = useWindowDimensions();
 
   const narrow = width <= 500;
-  const labelWidth = narrow ? 76 : 116;
-  const detailWidth = narrow ? 86 : 112;
+  const maxLabelWidth = narrow ? 96 : 148;
+  const rowGap = narrow ? 6 : 6;
 
   // strengths down to weaknesses, so the column reads top to bottom as the team's shape
   const usable = [...bars]
@@ -91,11 +92,11 @@ const ChartDivergingBars = (
     );
 
     return (
-      <div key = {bar.key} style = {{ display: 'flex', alignItems: 'center', padding: '3px 0px' }}>
-        <div style = {{ width: labelWidth, flexShrink: 0, textAlign: 'right', paddingRight: 10, overflow: 'hidden' }}>
+      <React.Fragment key={bar.key}>
+        <div style = {{ maxWidth: maxLabelWidth, textAlign: 'right', paddingRight: 10, overflow: 'hidden' }}>
           {bar.tooltip ? <Tooltip position = 'top' text = {bar.tooltip}>{label}</Tooltip> : label}
         </div>
-        <div style = {{ position: 'relative', flex: 1, height: 16, minWidth: 90 }}>
+        <div style = {{ position: 'relative', height: 16, minWidth: 90 }}>
           {/* the centre is the league's middle, and it is drawn because every bar's meaning is
               its distance from it */}
           <div style = {{
@@ -114,18 +115,18 @@ const ChartDivergingBars = (
           }} />
         </div>
         <div style = {{
-          width: detailWidth, flexShrink: 0, paddingLeft: 10, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center',
+          paddingLeft: 10, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center',
         }}>
           <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{bar.detail}</Typography>
         </div>
-      </div>
+      </React.Fragment>
     );
   };
 
   return (
     <div style = {{ padding: '0px 5px' }}>
       <div style = {{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <Typography type = 'body1'>{title || 'What stands out'}</Typography>
+        {title ? <Typography type = 'body1'>{title}</Typography> : <div />}
         <div style = {{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style = {{
             width: 10, height: 10, borderRadius: 2, backgroundColor: palette.diverging(1), display: 'inline-block',
@@ -137,7 +138,20 @@ const ChartDivergingBars = (
           <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{positiveLabel}</Typography>
         </div>
       </div>
-      {ordered.map((bar) => getBar(bar))}
+      <div
+        style={{
+          display: 'grid',
+          // first column fits the widest label (capped via maxWidth on the cell), middle bar track
+          // takes remaining space, last column fits the widest detail cell
+          gridTemplateColumns: 'minmax(0, auto) minmax(90px, 1fr) auto',
+          alignItems: 'center',
+          rowGap,
+          paddingTop: 3,
+          paddingBottom: 3,
+        }}
+      >
+        {ordered.map((bar) => getBar(bar))}
+      </div>
     </div>
   );
 };

@@ -5,7 +5,7 @@ import { useAppSelector } from '@/redux/hooks';
 import { ChartDivergingBars, ChartDumbbell, ChartRankStrip, DivergingBar, DumbbellRow, RankStripRow } from '@/components/generic/Chart';
 import Organization from '@/components/helpers/Organization';
 import TableColumns from '@/components/helpers/TableColumns';
-import { Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Columns, Paper, Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Basketball, Football } from '@srating-io/types';
 
 
@@ -334,40 +334,44 @@ const Team = ({ organization_id, division_id, season, teamStats }: { organizatio
 
   return (
     <div style = {{ padding: '0px 5px' }}>
-      {
-        stripRows.length && maxTeams > 1 ?
-          <>
-            <ChartRankStrip rows = {stripRows} max = {maxTeams} />
-            <hr />
-          </> :
-          ''
-      }
-      {
-        standoutBars.length ?
-          <>
-            {/* twelve is about what fits without scrolling and comfortably more than anyone can
-                hold in mind at once; past that the list stops being a summary and becomes the
-                grid again */}
-            <ChartDivergingBars bars = {standoutBars} limit = {12} />
-            <hr />
-          </> :
-          ''
-      }
-      {
-        splitRows.length ?
-          <>
-            <ChartDumbbell
-              rows = {splitRows}
-              domain = {[0, 100]}
-              fromLabel = 'home / conference'
-              toLabel = 'road / non-conference'
-              title = 'Same team, different week'
-              unit = ''
-            />
-            <hr />
-          </> :
-          ''
-      }
+      <Columns numberOfColumns={3} breakPoint={1000}>
+        {
+          stripRows.length && maxTeams > 1 ?
+            <div>
+              <Paper title = {'Where they rank'} style = {{ padding: 10 }}>
+                <ChartRankStrip rows = {stripRows} max = {maxTeams} title = {'Metric'} />
+              </Paper>
+            </div>
+            :
+            ''
+        }
+        {
+          standoutBars.length ?
+            <div>
+              <Paper title = {'What stands out'} style = {{ padding: 10 }}>
+                <ChartDivergingBars bars = {standoutBars} limit = {12} title = {'Metric'} />
+              </Paper>
+            </div>
+            :
+            ''
+        }
+        {
+          splitRows.length ?
+            <div>
+              <Paper title = {'Same team, different week'} style = {{ padding: 10 }}>
+                <ChartDumbbell
+                  rows = {splitRows}
+                  domain = {[0, 100]}
+                  fromLabel = 'home / conference'
+                  toLabel = 'road / non-conference'
+                  unit = ''
+                />
+              </Paper>
+            </div>
+            :
+            ''
+        }
+      </Columns>
       {sections.map(({ name, columns }, sectionIndex) => {
         return (
           <div key = {sectionIndex}>
