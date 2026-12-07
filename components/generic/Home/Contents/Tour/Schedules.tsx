@@ -7,8 +7,10 @@ import {
 } from '@/components/generic/Chart';
 import GameFlow from '@/components/generic/Game/Contents/Charts/GameFlow';
 
+import { TravelCompareExample, TravelSeasonExample } from './examples/TravelExample';
 import Panel from './Panel';
 import Section from './Section';
+import { travelAway, travelHome } from './data/travel';
 import { gameFlowAway, gameFlowHome, gameFlowRows, gameFlowTitle, marketLineRows } from './data/game';
 import { divergingBars, dumbbellRows, LEAGUE_SIZE, rankStripRows, SEASON, sequenceCells, TEAM_NAME } from './data/team';
 import { trendRows } from './data/trends';
@@ -63,6 +65,7 @@ const Schedules = ({ path }: { path: string }) => {
         'Home and road splits',
         'The whole season plotted',
         'Live scores and game pages',
+        'Travel, rest and time zones for every game',
       ]}
       icon = {<EventIcon style = {{ fontSize: 22, color: theme.secondary.main }} />}
       href = {`/${path}/ranking`}
@@ -109,6 +112,23 @@ const Schedules = ({ path }: { path: string }) => {
           toLabel = 'road / non-conference'
           title = 'Same team, different week'
         />
+      </Panel>
+
+      <Panel
+        span = {1}
+        reserve = {260}
+        caption = {`Who has carried more travel? ${travelAway.name} reached Chicago on December 4 with 10,083 miles behind them, 5,423 of them in the last two weeks, against 3,040 for ${travelHome.name}. ${travelHome.name} won by 22.`}
+      >
+        <TravelSeasonExample />
+      </Panel>
+
+      {/* the compare rows size their value columns for a full card, so they need two columns of room */}
+      <Panel
+        span = {2}
+        reserve = {300}
+        caption = 'Who comes in fresher? The same game head to head: a week, a fortnight and a season of miles, time zones, games and rest, with the bar leaning to the fresher side.'
+      >
+        <TravelCompareExample />
       </Panel>
 
       {/* <Panel
