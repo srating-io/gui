@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceArea,
 } from 'recharts';
@@ -32,6 +32,69 @@ type Point = {
 const formatAxisMiles = (miles: number) => (miles >= 1000 ? `${Math.round(miles / 100) / 10}k` : String(miles));
 
 /**
+ * One point per day, not one per trip. With points only on trip days the hover snaps across gaps
+ * of a week or more, which is most of what made this chart feel choppy; a season is at most a few
+ * hundred days, which recharts draws without effort.
+ */
+const buildChart = (series: SeasonMilesSeries[], currentDay: number, locations: General.Locations) => {
+  const getPlace = (location_id: string | null) => {
+    const location = location_id ? locations[location_id] : null;
+    return HelperLocation.getCityState(location) || (location && location.name) || 'unknown venue';
+  };
+
+  const describeLeg = (leg: TravelLeg) => (leg.is_return ? `home from ${getPlace(leg.from_location_id)}` : `to ${getPlace(leg.location_id)}`);
+
+  // each team's legs by the day they were traveled
+  const legsByDay = series.map((s) => {
+    const byDay = new Map<number, TravelLeg[]>();
+
+    for (const leg of s.travel.legs) {
+      if (leg.miles) {
+        const day = currentDay - leg.days_before;
+        byDay.set(day, [...(byDay.get(day) || []), leg]);
+      }
+    }
+
+    return byDay;
+  });
+
+  const legDays = legsByDay.flatMap((byDay) => [...byDay.keys()]);
+
+  if (!legDays.length) {
+    return null;
+  }
+
+  const startDay = Math.min(...legDays, currentDay - TRAVEL_WINDOW_DAYS) - 1;
+  const totals = series.map(() => 0);
+  const points: Point[] = [];
+
+  for (let day = startDay; day <= currentDay; day++) {
+    const point: Point = { day };
+
+    legsByDay.forEach((byDay, index) => {
+      const legs = byDay.get(day);
+
+      if (legs) {
+        totals[index] += legs.reduce((sum, leg) => sum + (leg.miles || 0), 0);
+        point[`trip_${index}`] = legs.map((leg) => `+${formatMiles(leg.miles || 0)} ${describeLeg(leg)}`).join(', ');
+      }
+
+      point[`team_${index}`] = totals[index];
+    });
+
+    points.push(point);
+  }
+
+  // month starts read better than evenly spaced days; a short span falls back to its two ends
+  const monthTicks = points.map((p) => p.day).filter((day) => dayString(day).endsWith('-01'));
+  const byMonth = monthTicks.length >= 2;
+
+  return {
+    points, totals, startDay, byMonth, ticks: byMonth ? monthTicks : [startDay, currentDay],
+  };
+};
+
+/**
  * Each team's miles added up over the season, as a step at every trip, on one shared scale. Where
  * the strip charts below show what each trip was, this shows who has carried more travel and when
  * it piled up. The shaded band is the window those strips cover.
@@ -52,46 +115,19 @@ const SeasonMiles = (
   const palette = getChartPalette(theme);
 
   const currentDay = dayNumber(currentDate);
+  const chart = useMemo(() => buildChart(series, currentDay, locations), [series, currentDay, locations]);
 
-  const getPlace = (location_id: string | null) => {
-    const location = location_id ? locations[location_id] : null;
-    return HelperLocation.getCityState(location) || (location && location.name) || 'unknown venue';
-  };
-
-  const describeLeg = (leg: TravelLeg) => (leg.is_return ? `home from ${getPlace(leg.from_location_id)}` : `to ${getPlace(leg.location_id)}`);
-
-  const legDays = series.flatMap((s) => s.travel.legs.filter((leg) => leg.miles).map((leg) => currentDay - leg.days_before));
-
-  if (!legDays.length) {
+  if (!chart) {
     return null;
   }
 
-  const startDay = Math.min(...legDays, currentDay - TRAVEL_WINDOW_DAYS) - 1;
-  const days = [...new Set([startDay, ...legDays, currentDay])].sort((a, b) => a - b);
+  const {
+    points, totals, startDay, ticks, byMonth,
+  } = chart;
 
-  const totals = series.map(() => 0);
-  const points: Point[] = days.map((day) => {
-    const point: Point = { day };
-
-    series.forEach((s, index) => {
-      const legs = s.travel.legs.filter((leg) => leg.miles && currentDay - leg.days_before === day);
-      totals[index] += legs.reduce((sum, leg) => sum + (leg.miles || 0), 0);
-      point[`team_${index}`] = totals[index];
-
-      if (legs.length) {
-        point[`trip_${index}`] = legs.map((leg) => `+${formatMiles(leg.miles || 0)} ${describeLeg(leg)}`).join(', ');
-      }
-    });
-
-    return point;
-  });
-
-  // month starts read better than evenly spaced days; a short span falls back to its two ends
-  const monthTicks = Array.from({ length: currentDay - startDay + 1 }, (_, i) => startDay + i).filter((day) => dayString(day).endsWith('-01'));
-  const ticks = monthTicks.length >= 2 ? monthTicks : [startDay, currentDay];
   const formatTick = (day: number) => {
     const date = dayString(day);
-    return monthTicks.length >= 2 ? MONTHS[Number(date.slice(5, 7)) - 1] : formatDay(date);
+    return byMonth ? MONTHS[Number(date.slice(5, 7)) - 1] : formatDay(date);
   };
 
   const tickStyle = { fill: theme.text.secondary, fontSize: 12 };
@@ -136,6 +172,8 @@ const SeasonMiles = (
             />
             <YAxis tickFormatter = {formatAxisMiles} tick = {tickStyle} tickLine = {false} axisLine = {false} width = {36} />
             <Tooltip
+              // recharts tweens the box 400ms to each new spot by default, which reads as lag
+              isAnimationActive = {false}
               cursor = {{ stroke: theme.text.secondary, strokeWidth: 1 }}
               content = {
                 <ChartTooltip
@@ -167,4 +205,5 @@ const SeasonMiles = (
   );
 };
 
-export default SeasonMiles;
+// the card re-renders for its map and chips; this chart only needs to when its data does
+export default memo(SeasonMiles);

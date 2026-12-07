@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import HelperGame from '@/components/helpers/Game';
 import HelperLocation from '@/components/helpers/Location';
 import HelperTeam from '@/components/helpers/Team';
@@ -145,9 +145,21 @@ const Travel = (
   const windowLegs = travels.map((t) => getWindowLegs(t.legs));
   const maxMiles = Math.max(1, ...windowLegs.flat().map((leg) => leg.miles || 0));
 
+  // keyed on the data, so the time zone math and the season chart only redo when it changes
+  const stats = useMemo(() => travels.map((t) => getTravelStats(t, locations)), [travels, locations]);
+
+  const names = travels.map((t) => getName(t.team_id)).join('|');
+  const travelColors = travels.map((t) => getColor(t.team_id)).join('|');
+
+  const seasonSeries = useMemo(() => {
+    const nameList = names.split('|');
+    const colorList = travelColors.split('|');
+    return travels.map((t, index) => ({ travel: t, name: nameList[index], color: colorList[index] }));
+  }, [travels, names, travelColors]);
+
   const getSide = (team_id: string) => {
-    const travel = travels.find((t) => t.team_id === team_id);
-    return travel ? { name: getName(team_id), color: getColor(team_id), stats: getTravelStats(travel, locations) } : null;
+    const index = travels.findIndex((t) => t.team_id === team_id);
+    return index === -1 ? null : { name: getName(team_id), color: getColor(team_id), stats: stats[index] };
   };
 
   const away = getSide(game.away_team_id);
@@ -199,11 +211,7 @@ const Travel = (
 
         <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Season miles</Typography>
         <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Running total, one step per trip</Typography>
-        <SeasonMiles
-          series = {travels.map((t) => ({ travel: t, name: getName(t.team_id), color: getColor(t.team_id) }))}
-          currentDate = {game.start_date}
-          locations = {locations}
-        />
+        <SeasonMiles series = {seasonSeries} currentDate = {game.start_date} locations = {locations} />
       </Paper>
     </div>
   );
