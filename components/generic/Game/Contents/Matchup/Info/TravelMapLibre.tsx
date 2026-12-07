@@ -3,10 +3,8 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import React, { useEffect, useRef } from 'react';
-import type { LngLatBoundsLike, Map as MaplibreMap, Marker } from 'maplibre-gl';
-import HelperLocation from '@/components/helpers/Location';
+import type { LngLatBoundsLike, Map as MaplibreMap } from 'maplibre-gl';
 import { useTheme } from '@esmalley/react-material-ui';
-import { formatMiles } from './TravelLog';
 import { ALL_ROUTES, MAP_HEIGHT, TravelMapProviderProps } from './travelMapShared';
 
 const UPSTREAM = 'https://tiles.openfreemap.org/';
@@ -58,32 +56,9 @@ const getBounds = (points: LngLat[]): LngLatBoundsLike => {
 };
 
 /**
- * A popup's body. Built as DOM rather than html so a venue or city name can never be read as markup,
- * and colored inline because the popup is always white while the page text may be light.
- */
-const getPopupContent = (title: string, lines: string[]): HTMLElement => {
-  const content = document.createElement('div');
-  content.style.color = '#212121';
-  content.style.font = '13px/1.4 Roboto, Arial, sans-serif';
-
-  const heading = document.createElement('div');
-  heading.style.fontWeight = '600';
-  heading.textContent = title;
-  content.appendChild(heading);
-
-  for (const line of lines) {
-    const row = document.createElement('div');
-    row.textContent = line;
-    content.appendChild(row);
-  }
-
-  return content;
-};
-
-/**
  * The trips on MapLibre over OpenFreeMap tiles: free, keyless, and fetched through our own `/tiles`
  * route, which caches them, so a reload costs nothing upstream. Each trip is a great circle in the
- * team's color with a pin where it started, and the venue has a pin of its own; a pin opens a popup.
+ * team's color with a dot where it started, ending at the venue's white dot.
  *
  * MapLibre is a large bundle, so it is only loaded once the map scrolls into view.
  */
@@ -93,7 +68,6 @@ const TravelMapLibre = ({ venue, routes, selected, onUnavailable }: TravelMapPro
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MaplibreMap | null>(null);
-  const markersRef = useRef<Marker[]>([]);
   // isStyleLoaded() goes false whenever tiles are loading, so the layers' existence is tracked here
   const layersRef = useRef(false);
   const startedRef = useRef(false);
@@ -114,16 +88,8 @@ const TravelMapLibre = ({ venue, routes, selected, onUnavailable }: TravelMapPro
     routes.forEach((route, index) => {
       const visible = team_id === ALL_ROUTES || route.team_id === team_id;
 
-      for (const layer of [`route-casing-${index}`, `route-line-${index}`]) {
+      for (const layer of [`route-casing-${index}`, `route-line-${index}`, `route-origin-${index}`]) {
         map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
-      }
-
-      const marker = markersRef.current[index];
-      if (marker) {
-        marker.getElement().style.display = visible ? '' : 'none';
-        if (!visible) {
-          marker.getPopup()?.remove();
-        }
       }
 
       if (visible) {
@@ -219,33 +185,35 @@ const TravelMapLibre = ({ venue, routes, selected, onUnavailable }: TravelMapPro
           });
         });
 
-        // pins are DOM elements over the canvas, so they stay crisp and take a click like google's do
-        const place = (location: TravelMapProviderProps['venue']) => HelperLocation.getCityState(location) || location.name || '';
-
-        markersRef.current = routes.map((route) => {
-          const where = place(route.from);
-          const marker = new maplibregl.Marker({ color: route.color, scale: 0.8 })
-            .setLngLat([route.from.long, route.from.lat])
-            .setPopup(new maplibregl.Popup({ offset: 24, closeButton: false }).setDOMContent(
-              getPopupContent(route.name, [`From ${where}`, `${formatMiles(route.miles)} to ${venue.name || 'the venue'}`]),
-            ))
-            .addTo(map);
-
-          marker.getElement().title = `${route.name} · ${where}`;
-          marker.getElement().setAttribute('aria-label', `${route.name}, from ${where}`);
-
-          return marker;
+        // a dot where each trip started, in the team's color
+        routes.forEach((route, index) => {
+          map.addSource(`origin-${index}`, {
+            type: 'geojson',
+            data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [route.from.long, route.from.lat] } },
+          });
+          map.addLayer({
+            id: `route-origin-${index}`,
+            type: 'circle',
+            source: `origin-${index}`,
+            paint: {
+              'circle-radius': 6, 'circle-color': route.color, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2,
+            },
+          });
         });
 
-        const venueMarker = new maplibregl.Marker({ color: dark ? '#e0e0e0' : '#424242' })
-          .setLngLat(venuePoint)
-          .setPopup(new maplibregl.Popup({ offset: 28, closeButton: false }).setDOMContent(
-            getPopupContent(venue.name || 'Venue', [place(venue)].filter(Boolean)),
-          ))
-          .addTo(map);
-
-        venueMarker.getElement().title = venue.name || 'Venue';
-        venueMarker.getElement().setAttribute('aria-label', `Venue, ${venue.name || place(venue)}`);
+        // the venue last, so both routes end under it
+        map.addSource('venue', {
+          type: 'geojson',
+          data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: venuePoint } },
+        });
+        map.addLayer({
+          id: 'venue',
+          type: 'circle',
+          source: 'venue',
+          paint: {
+            'circle-radius': 7, 'circle-color': '#ffffff', 'circle-stroke-color': '#212121', 'circle-stroke-width': 2,
+          },
+        });
 
         layersRef.current = true;
         fitTo(selectedRef.current, false);
@@ -287,9 +255,8 @@ const TravelMapLibre = ({ venue, routes, selected, onUnavailable }: TravelMapPro
   return (
     <div
       ref = {containerRef}
-      // a region, not an img: the pins inside are buttons a reader should reach
-      role = 'region'
-      aria-label = {`Map of trips to ${venue.name || 'the venue'}`}
+      role = 'img'
+      aria-label = {`Trips to ${venue.name || 'the venue'}`}
       style = {{ height: MAP_HEIGHT, backgroundColor: dark ? '#191a1a' : '#e5e5e5' }}
     />
   );
