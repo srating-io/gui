@@ -4,10 +4,6 @@ type Point = Pick<General.Location, 'lat' | 'long'>;
 type Address = Pick<General.Location, 'line_one' | 'line_two' | 'city' | 'state' | 'postal_code' | 'country_code'>;
 type Place = Point & Pick<General.Location, 'state' | 'country_code'>;
 
-const EARTH_RADIUS_MILES = 3958.8;
-
-const toRadians = (degrees: number) => degrees * (Math.PI / 180);
-
 // building an Intl.DateTimeFormat is far costlier than using one, and travel asks per leg
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -152,24 +148,9 @@ const getSplitStateTimeZone = (state: string, lat: number, long: number): string
 };
 
 /**
- * Formatting and geometry over a venue row. Static and store-free so a server component can use it too.
+ * Formatting and time zones over a venue row. Static and store-free so a server component can use it too.
  */
 class Location {
-  /**
-   * Great-circle distance in miles. Null when either point is missing, so an unknown venue never reads as 0 miles.
-   */
-  public static getDistanceMiles(a: Point | null | undefined, b: Point | null | undefined): number | null {
-    if (!a || !b || a.lat === null || a.long === null || b.lat === null || b.long === null) {
-      return null;
-    }
-
-    const dLat = toRadians(b.lat - a.lat);
-    const dLong = toRadians(b.long - a.long);
-    const h = (Math.sin(dLat / 2) ** 2) + (Math.cos(toRadians(a.lat)) * Math.cos(toRadians(b.lat)) * (Math.sin(dLong / 2) ** 2));
-
-    return 2 * EARTH_RADIUS_MILES * Math.asin(Math.sqrt(h));
-  }
-
   /**
    * West Lafayette, IN -- the country is only added outside the US.
    */
