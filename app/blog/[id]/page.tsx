@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 
 import Post from '@/components/generic/Blog/Post';
 
-import { getPost, getSidebarPosts } from '@/lib/blog';
+import { getPost } from '@/lib/blog';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,12 +42,10 @@ const Blog = async ({ params }: Props) => {
     notFound();
   }
 
-  const { posts: sidebarPosts } = getSidebarPosts(10);
-
   return (
     <div>
       <div style = {{ padding: 20 }}>
-        <Post post = {post} sidebarPosts = {sidebarPosts} />
+        <Post post = {post} />
       </div>
     </div>
   );

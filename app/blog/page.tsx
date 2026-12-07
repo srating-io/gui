@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 
 
 import Post from '@/components/generic/Blog/Post';
-import { getLastPost, getSidebarPosts } from '@/lib/blog';
+import { getLastPost } from '@/lib/blog';
 
 export const metadata: Metadata = {
   title: 'sRating | Blog',
@@ -26,12 +26,11 @@ const Blog = async () => {
     notFound();
   }
 
-  const { posts: sidebarPosts } = getSidebarPosts(10);
 
   return (
     <div>
       <div style = {{ padding: 20 }}>
-        <Post post = {mainPost} sidebarPosts = {sidebarPosts} />
+        <Post post = {mainPost} />
       </div>
     </div>
   );

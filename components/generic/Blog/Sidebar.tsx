@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Dates } from '@esmalley/ts-utils';
 import { MenuItem, MenuList, Typography, useTheme } from '@esmalley/react-material-ui';
 
+import type { BlogPostMeta } from '@/lib/blog';
+
 
 /**
  * The post list. Rendered as-is by both the desktop rail and the mobile drawer
@@ -13,11 +15,13 @@ import { MenuItem, MenuList, Typography, useTheme } from '@esmalley/react-materi
 const Sidebar = (
   {
     sidebarPosts,
+    total,
     activeId,
     onNavigate,
   }:
   {
-    sidebarPosts;
+    sidebarPosts: BlogPostMeta[];
+    total: number;
     activeId?: string;
     onNavigate?: () => void;
   },
@@ -59,6 +63,22 @@ const Sidebar = (
           </MenuItem>
         );
       })}
+      {
+        // capped so the rail never outgrows the viewport; the rest live on /blog/all
+        total > sidebarPosts.length ?
+          <MenuItem style = {{ padding: 0, minHeight: 0, borderRadius: 6 }}>
+            <Link
+              href = '/blog/all'
+              onClick = {onNavigate}
+              style = {{ display: 'block', width: '100%', padding: '6px 10px', textDecoration: 'none' }}
+            >
+              <Typography type = 'body2' style = {{ color: theme.link.primary }}>
+                All posts ({total}) →
+              </Typography>
+            </Link>
+          </MenuItem> :
+          ''
+      }
     </MenuList>
   );
 };

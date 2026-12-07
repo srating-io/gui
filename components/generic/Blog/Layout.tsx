@@ -6,6 +6,7 @@ import ChevronLeftIcon from '@esmalley/react-material-icons/ChevronLeft';
 import FormatListBulletedIcon from '@esmalley/react-material-icons/FormatListBulleted';
 
 import Sidebar from './Sidebar';
+import type { BlogPostMeta } from '@/lib/blog';
 import { headerBarHeight } from '@/components/generic/Header';
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { IconButton, Tooltip, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
@@ -28,11 +29,13 @@ const getWindowWidth = () => {
 const Layout = (
   {
     sidebarPosts,
+    total,
     activeId,
     children,
   }:
   {
-    sidebarPosts;
+    sidebarPosts: BlogPostMeta[];
+    total: number;
     activeId?: string;
     children: React.ReactNode;
   },
@@ -123,7 +126,7 @@ const Layout = (
           </div> :
             toggle
         }
-        {open ? <Sidebar sidebarPosts = {sidebarPosts} activeId = {activeId} onNavigate = {handleNavigate} /> : ''}
+        {open ? <Sidebar sidebarPosts = {sidebarPosts} total = {total} activeId = {activeId} onNavigate = {handleNavigate} /> : ''}
       </nav>
       <div style = {{ flex: 1, minWidth: 0, width: '100%' }}>
         {children}
