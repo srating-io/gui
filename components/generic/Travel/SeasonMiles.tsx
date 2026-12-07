@@ -9,11 +9,11 @@ import { getChartPalette } from '@/components/generic/Chart/palette';
 import HelperLocation from '@/components/helpers/Location';
 import { Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
-import RouteSwatch from './RouteSwatch';
-import { formatDay, formatMiles } from './TravelLog';
+import TeamSwatch from './TeamSwatch';
+import { formatDay, formatMiles } from './RecentTravel';
 import {
   dayNumber, dayString, TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS,
-} from './travelData';
+} from './legs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -137,7 +137,7 @@ const SeasonMiles = (
       <div style = {{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', marginTop: 4 }}>
         {series.map((s, index) => (
           <div key = {s.travel.team_id} style = {{ display: 'flex', alignItems: 'center' }}>
-            <RouteSwatch color = {s.color} />
+            <TeamSwatch color = {s.color} />
             <Typography type = 'body2' style = {{ color: theme.text.primary }}>
               {s.name} <span style = {{ fontWeight: 600 }}>{formatMiles(totals[index])}</span>
             </Typography>

@@ -7,14 +7,14 @@ import GoogleMaps from '@/components/helpers/GoogleMaps';
 import { useClientAPI } from '@/components/clientAPI';
 import { useTheme } from '@esmalley/react-material-ui';
 import { MapUsage } from '@srating-io/types';
-import { ALL_ROUTES, MAP_HEIGHT, TravelMapProviderProps } from './travelMapShared';
+import { ALL_ROUTES, MAP_HEIGHT, TravelMapProviderProps } from './types';
 
 /**
  * The trips on google maps, for signed in visitors. A map load is billed, so one is only made once
  * the map scrolls into view and map_usage allows it; when it does not, or google turns the key away,
  * TravelMap falls back to the free MapLibre map.
  */
-const TravelMapGoogle = ({ venue, routes, selected, onUnavailable }: TravelMapProviderProps) => {
+const GoogleMap = ({ venue, routes, selected, onUnavailable }: TravelMapProviderProps) => {
   const theme = useTheme();
   const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
 
@@ -155,4 +155,4 @@ const TravelMapGoogle = ({ venue, routes, selected, onUnavailable }: TravelMapPr
   );
 };
 
-export default TravelMapGoogle;
+export default GoogleMap;

@@ -7,7 +7,7 @@ import {
 } from '@/components/generic/Chart';
 import GameFlow from '@/components/generic/Game/Contents/Charts/GameFlow';
 
-import { TravelCompareExample, TravelSeasonExample } from './examples/TravelExample';
+import { HeadToHeadExample, TravelSeasonExample } from './examples/TravelExample';
 import Panel from './Panel';
 import Section from './Section';
 import { travelAway, travelHome } from './data/travel';
@@ -128,7 +128,7 @@ const Schedules = ({ path }: { path: string }) => {
         reserve = {300}
         caption = 'Who comes in fresher? The same game head to head: a week, a fortnight and a season of miles, time zones, games and rest, with the bar leaning to the fresher side.'
       >
-        <TravelCompareExample />
+        <HeadToHeadExample />
       </Panel>
 
       {/* <Panel

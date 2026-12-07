@@ -3,10 +3,10 @@
 import { useMemo } from 'react';
 import { useTheme } from '@esmalley/react-material-ui';
 
-import { getLegibleColor } from '@/components/generic/Game/Contents/Matchup/Info/RouteSwatch';
-import SeasonMiles from '@/components/generic/Game/Contents/Matchup/Info/SeasonMiles';
-import TravelCompare from '@/components/generic/Game/Contents/Matchup/Info/TravelCompare';
-import { getTravelStats } from '@/components/generic/Game/Contents/Matchup/Info/travelStats';
+import { getLegibleColor } from '@/components/generic/Travel/TeamSwatch';
+import SeasonMiles from '@/components/generic/Travel/SeasonMiles';
+import HeadToHead from '@/components/generic/Travel/HeadToHead';
+import { getTravelStats } from '@/components/generic/Travel/stats';
 
 import {
   TRAVEL_GAME_DATE, travelAway, travelAwayTravel, travelHome, travelHomeTravel, travelLocations,
@@ -39,11 +39,11 @@ export const TravelSeasonExample = () => {
   return <SeasonMiles series = {series} currentDate = {TRAVEL_GAME_DATE} locations = {travelLocations} />;
 };
 
-export const TravelCompareExample = () => {
+export const HeadToHeadExample = () => {
   const { away, home } = useSides();
 
   return (
-    <TravelCompare
+    <HeadToHead
       away = {{ name: away.name, color: away.color, stats: awayStats }}
       home = {{ name: home.name, color: home.color, stats: homeStats }}
     />

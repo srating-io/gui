@@ -20,7 +20,7 @@ export const getLegibleColor = (color: string, surface: string, dark: boolean): 
 };
 
 /** A team's line in a legend, ringed so a dark team color still shows on the dark paper. */
-const RouteSwatch = ({ color, style }: { color: string; style?: React.CSSProperties }) => {
+const TeamSwatch = ({ color, style }: { color: string; style?: React.CSSProperties }) => {
   const theme = useTheme();
 
   return (
@@ -30,4 +30,4 @@ const RouteSwatch = ({ color, style }: { color: string; style?: React.CSSPropert
   );
 };
 
-export default RouteSwatch;
+export default TeamSwatch;

@@ -6,13 +6,13 @@ import MapEmbed from '@/components/generic/MapEmbed';
 import { useAppSelector } from '@/redux/hooks';
 import { Chip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
-import RouteSwatch from './RouteSwatch';
-import { formatMiles } from './TravelLog';
-import TravelMapGoogle from './TravelMapGoogle';
-import TravelMapLibre from './TravelMapLibre';
-import { ALL_ROUTES, MAP_HEIGHT, TravelRoute } from './travelMapShared';
+import TeamSwatch from '../TeamSwatch';
+import { formatMiles } from '../RecentTravel';
+import GoogleMap from './GoogleMap';
+import MapLibreMap from './MapLibreMap';
+import { ALL_ROUTES, MAP_HEIGHT, TravelRoute } from './types';
 
-export type { TravelRoute } from './travelMapShared';
+export type { TravelRoute } from './types';
 
 type Provider = 'google' | 'maplibre' | 'embed';
 
@@ -70,11 +70,11 @@ const TravelMap = (
 
   const getMap = () => {
     if (provider === 'google') {
-      return <TravelMapGoogle venue = {venue} routes = {routes} selected = {selected} onUnavailable = {handleUnavailable} />;
+      return <GoogleMap venue = {venue} routes = {routes} selected = {selected} onUnavailable = {handleUnavailable} />;
     }
 
     if (provider === 'maplibre') {
-      return <TravelMapLibre venue = {venue} routes = {routes} selected = {selected} onUnavailable = {handleUnavailable} />;
+      return <MapLibreMap venue = {venue} routes = {routes} selected = {selected} onUnavailable = {handleUnavailable} />;
     }
 
     if (provider === 'embed') {
@@ -133,7 +133,7 @@ const TravelMap = (
           <div style = {{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 8 }}>
             {routes.map((route) => (
               <div key = {route.team_id} style = {{ display: 'flex', alignItems: 'center' }}>
-                <RouteSwatch color = {route.color} />
+                <TeamSwatch color = {route.color} />
                 <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
                   {route.name} · {formatMiles(route.miles)} from {HelperLocation.getCityState(route.from)}
                 </Typography>

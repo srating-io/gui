@@ -8,8 +8,8 @@ import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
 import { LinearProgress, Slab, useTheme } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
-import Travel from './Travel';
-import { TeamTravel } from './travelData';
+import TravelCard from '@/components/generic/Travel/TravelCard';
+import { TeamTravel } from '@/components/generic/Travel/legs';
 
 const maxWidth = 600;
 
@@ -83,7 +83,7 @@ const Client = (
         {Game.getNetwork() ? <Slab label = 'Network' primary = {Game.getNetwork() as string} /> : ''}
       </LocationCard>
 
-      <Travel game = {game} travels = {travels} teams = {teams} locations = {locations} style = {{ maxWidth, width: '100%', margin: 'auto' }} />
+      <TravelCard game = {game} travels = {travels} teams = {teams} locations = {locations} style = {{ maxWidth, width: '100%', margin: 'auto' }} />
     </div>
   );
 };

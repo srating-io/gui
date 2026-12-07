@@ -5,8 +5,8 @@ import HelperLocation from '@/components/helpers/Location';
 import HelperTeam from '@/components/helpers/Team';
 import { Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
-import RouteSwatch from './RouteSwatch';
-import { TRAVEL_WINDOW_DAYS, TravelLeg } from './travelData';
+import TeamSwatch from './TeamSwatch';
+import { TRAVEL_WINDOW_DAYS, TravelLeg } from './legs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -22,9 +22,9 @@ const HIT_WIDTH = 24;
 
 /**
  * One team's trips over the window, one bar per game at its date, height = miles from the previous
- * venue. Every TravelLog on a page shares `maxMiles`, so the bars compare across teams.
+ * venue. Every RecentTravel on a page shares `maxMiles`, so the bars compare across teams.
  */
-const TravelLog = (
+const RecentTravel = (
   {
     name,
     color,
@@ -170,7 +170,7 @@ const TravelLog = (
     <div style = {{ marginTop: 12 }}>
       <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
         <div style = {{ display: 'flex', alignItems: 'center' }}>
-          <RouteSwatch color = {color} />
+          <TeamSwatch color = {color} />
           <Typography type = 'body1' style = {{ fontWeight: 600 }}>{name}</Typography>
         </div>
         <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
@@ -223,4 +223,4 @@ const TravelLog = (
   );
 };
 
-export default TravelLog;
+export default RecentTravel;

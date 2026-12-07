@@ -2,7 +2,7 @@
  * OpenFreeMap through our own origin, with our own cache in front of it.
  *
  * The travel map asks for its style, tiles, fonts and sprites here instead of from OpenFreeMap
- * directly (see `transformRequest` in TravelMap). Two layers keep repeat views off the upstream:
+ * directly (see `transformRequest` in Travel/Map/MapLibreMap). Two layers keep repeat views off the upstream:
  *
  *   - this process keeps every response in a byte-capped LRU, so one visitor's tiles serve the
  *     next, and a short OpenFreeMap outage only costs the views that need a tile nobody has seen;

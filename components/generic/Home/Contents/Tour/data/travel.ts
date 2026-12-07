@@ -1,6 +1,6 @@
 import { General } from '@srating-io/types';
 
-import { TeamTravel } from '@/components/generic/Game/Contents/Matchup/Info/travelData';
+import { TeamTravel } from '@/components/generic/Travel/legs';
 
 /**
  * One real game's travel, for the landing page tour: Connecticut at Illinois in the United Center,

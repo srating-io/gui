@@ -5,7 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import React, { useEffect, useRef } from 'react';
 import type { LngLatBoundsLike, Map as MaplibreMap } from 'maplibre-gl';
 import { useTheme } from '@esmalley/react-material-ui';
-import { ALL_ROUTES, MAP_HEIGHT, TravelMapProviderProps } from './travelMapShared';
+import { ALL_ROUTES, MAP_HEIGHT, TravelMapProviderProps } from './types';
 
 const UPSTREAM = 'https://tiles.openfreemap.org/';
 
@@ -62,7 +62,7 @@ const getBounds = (points: LngLat[]): LngLatBoundsLike => {
  *
  * MapLibre is a large bundle, so it is only loaded once the map scrolls into view.
  */
-const TravelMapLibre = ({ venue, routes, selected, onUnavailable }: TravelMapProviderProps) => {
+const MapLibreMap = ({ venue, routes, selected, onUnavailable }: TravelMapProviderProps) => {
   const theme = useTheme();
   const dark = theme.mode === 'dark';
 
@@ -262,4 +262,4 @@ const TravelMapLibre = ({ venue, routes, selected, onUnavailable }: TravelMapPro
   );
 };
 
-export default TravelMapLibre;
+export default MapLibreMap;

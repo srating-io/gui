@@ -4,7 +4,7 @@ import { Client } from '@/components/generic/Game/Contents/Matchup/Info/Client';
 import { useServerAPI } from '@/components/serverAPI';
 import {
   buildTeamTravel, getTravelGames, getVenueID, getWindowLegs,
-} from './travelData';
+} from '@/components/generic/Travel/legs';
 import { Game, General } from '@srating-io/types';
 
 const Server = async ({ game }: { game: Game.GameWithOddsAndTeams }) => {

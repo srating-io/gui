@@ -1,6 +1,6 @@
 import HelperLocation from '@/components/helpers/Location';
 import { General } from '@srating-io/types';
-import { getWindowLegs, TeamTravel, TravelLeg } from './travelData';
+import { getWindowLegs, TeamTravel, TravelLeg } from './legs';
 
 /**
  * What one team's travel adds up to coming into a game. Mileage windows include the trip to this

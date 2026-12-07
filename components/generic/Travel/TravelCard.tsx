@@ -10,18 +10,18 @@ import {
 } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
 import SeasonMiles from './SeasonMiles';
-import TravelCompare from './TravelCompare';
-import TravelLog, { formatMiles } from './TravelLog';
-import RouteSwatch, { getLegibleColor } from './RouteSwatch';
-import TravelMap, { TravelRoute } from './TravelMap';
+import HeadToHead from './HeadToHead';
+import RecentTravel, { formatMiles } from './RecentTravel';
+import TeamSwatch, { getLegibleColor } from './TeamSwatch';
+import TravelMap, { TravelRoute } from './Map/TravelMap';
 import {
   getWindowLegs, TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS,
-} from './travelData';
-import { getTravelStats } from './travelStats';
+} from './legs';
+import { getTravelStats } from './stats';
 
 const padding = 16;
 
-const Travel = (
+const TravelCard = (
   {
     game,
     travels,
@@ -177,7 +177,7 @@ const Travel = (
           {travels.map((t) => (
             <div key = {t.team_id}>
               <div style = {{ display: 'flex', alignItems: 'center' }}>
-                <RouteSwatch color = {getColor(t.team_id)} />
+                <TeamSwatch color = {getColor(t.team_id)} />
                 <Typography type = 'body1' style = {{ fontWeight: 600 }}>{getName(t.team_id)}</Typography>
               </div>
               <Typography type = 'h5'>{getTripMiles(t)}</Typography>
@@ -190,7 +190,7 @@ const Travel = (
         <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Recent travel, last {TRAVEL_WINDOW_DAYS} days</Typography>
         <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>Miles into each game, dashed is this game</Typography>
         {travels.map((t, index) => (
-          <TravelLog
+          <RecentTravel
             key = {t.team_id}
             name = {getName(t.team_id)}
             color = {getColor(t.team_id)}
@@ -205,7 +205,7 @@ const Travel = (
           <>
             <Typography type = 'subtitle2' style = {{ marginTop: 16 }}>Head to head</Typography>
             <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>The bar leans to the fresher team</Typography>
-            <TravelCompare away = {away} home = {home} />
+            <HeadToHead away = {away} home = {home} />
           </>
         ) : ''}
 
@@ -217,4 +217,4 @@ const Travel = (
   );
 };
 
-export default Travel;
+export default TravelCard;

@@ -3,9 +3,9 @@
 import React from 'react';
 import CompareStatistic, { CompareStatisticRow } from '@/components/generic/CompareStatistic';
 import { Typography, useTheme } from '@esmalley/react-material-ui';
-import RouteSwatch from './RouteSwatch';
-import { formatMiles } from './TravelLog';
-import { TravelStats } from './travelStats';
+import TeamSwatch from './TeamSwatch';
+import { formatMiles } from './RecentTravel';
+import { TravelStats } from './stats';
 
 type Side = {
   name: string;
@@ -52,7 +52,7 @@ const METRICS: Metric[] = [
  * The two teams' travel side by side, in the same rows the team matchup uses: away on the left,
  * home on the right, and the bar leans to whoever comes in fresher.
  */
-const TravelCompare = ({ away, home }: { away: Side; home: Side }) => {
+const HeadToHead = ({ away, home }: { away: Side; home: Side }) => {
   const theme = useTheme();
 
   const rows: CompareStatisticRow[] = METRICS.map((metric) => {
@@ -86,7 +86,7 @@ const TravelCompare = ({ away, home }: { away: Side; home: Side }) => {
       <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0px 5px' }}>
         {[away, home].map((side, index) => (
           <div key = {side.stats.team_id} style = {{ display: 'flex', alignItems: 'center', flexDirection: index ? 'row-reverse' : 'row' }}>
-            <RouteSwatch color = {side.color} style = {index ? { marginRight: 0, marginLeft: 6 } : undefined} />
+            <TeamSwatch color = {side.color} style = {index ? { marginRight: 0, marginLeft: 6 } : undefined} />
             <Typography type = 'body2' style = {{ fontWeight: 600, color: theme.text.primary }}>{side.name}</Typography>
           </div>
         ))}
@@ -96,4 +96,4 @@ const TravelCompare = ({ away, home }: { away: Side; home: Side }) => {
   );
 };
 
-export default TravelCompare;
+export default HeadToHead;
