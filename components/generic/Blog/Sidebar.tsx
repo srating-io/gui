@@ -50,10 +50,10 @@ const Sidebar = (
                   whiteSpace: 'nowrap',
                 }}
               >
-                {post.metadata.title}
+                {post.title}
               </Typography>
               <Typography type = 'caption' style = {{ display: 'block', fontSize: 11, lineHeight: 1.3, color: theme.text.secondary }}>
-                {Dates.format(Dates.parse(post.metadata.date), "M j 'y")}
+                {Dates.format(Dates.parse(post.date), "M j 'y")}
               </Typography>
             </Link>
           </MenuItem>

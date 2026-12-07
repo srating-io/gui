@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 const Blog = async () => {
   const mainPost = getLastPost();
-  const sidebarPosts = getSidebarPosts();
+  const { posts: sidebarPosts } = getSidebarPosts(10);
 
   return (
     <div>

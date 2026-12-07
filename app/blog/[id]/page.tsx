@@ -4,7 +4,7 @@ import { Metadata, ResolvingMetadata } from 'next';
 
 import Post from '@/components/generic/Blog/Post';
 
-import { getAllPostIds, getPostData, getSidebarPosts } from '@/lib/blog';
+import { getAllPosts, getPost, getSidebarPosts } from '@/lib/blog';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,8 +19,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const parameters = await params;
   const blogData = await getData(parameters);
-  const data = blogData.post;
-  const { metadata } = data;
+  const metadata = blogData.post;
 
   return {
     title: `sRating | Blog | ${metadata.title}`,
@@ -50,7 +49,7 @@ const Blog = async ({ params }: Props) => {
 };
 
 export async function generateStaticParams() {
-  const paths = getAllPostIds();
+  const paths = getAllPosts().map((post) => ({ params: { id: post.id } }));
   return [{
     paths,
     fallback: false,
@@ -58,8 +57,8 @@ export async function generateStaticParams() {
 }
 
 async function getData(params) {
-  const postData = getPostData(params.id);
-  const sidebarPosts = getSidebarPosts();
+  const postData = getPost(params.id) || { id: params.id, title: 'Unknown', excerpt: '', content: '404' };
+  const { posts: sidebarPosts } = getSidebarPosts(10);
   return {
     post: postData,
     sidebarPosts,

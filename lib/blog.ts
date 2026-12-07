@@ -4,134 +4,112 @@ import matter from 'gray-matter';
 
 const postsDirectory = path.join(process.cwd(), 'blog');
 
-export function getSortedPostsData() {
-  // Get file names under /posts
-  const fileNames = fs.readdirSync(postsDirectory);
+/** How many posts the sidebar lists before handing off to the all posts page. */
+export const SIDEBAR_LIMIT = 8;
 
-  const allPostsData: any = fileNames.map((fileName) => {
-    // Remove ".md" from file name to get id
-    const id = fileName.replace(/\.md$/, '');
+/** A typical silent reading speed; posts here are short, so this only needs to be roughly right. */
+const WORDS_PER_MINUTE = 230;
 
-    // Read markdown file as string
-    const fullPath = path.join(postsDirectory, fileName);
-    const fileContents = fs.readFileSync(fullPath, 'utf8');
+export type BlogAuthor = {
+  name: string;
+  picture: string;
+};
 
-    // Use gray-matter to parse the post metadata section
-    const matterResult = matter(fileContents);
-
-    // Combine the data with the id
-    return {
-      id,
-      ...matterResult.data,
-    };
-  });
-  // Sort posts by date
-  return allPostsData.sort((a, b) => {
-    if (a.date < b.date) {
-      return 1;
-    }
-    return -1;
-  });
-}
-
-export function getAllPostIds() {
-  const fileNames = fs.readdirSync(postsDirectory);
-  return fileNames.map((fileName) => {
-    return {
-      params: {
-        id: fileName.replace(/\.md$/, ''),
-      },
-    };
-  });
-}
-
-type PostData = {
+export type BlogPostMeta = {
   id: string;
-  metadata: {
-    title: string;
-    excerpt: string;
-    date: string;
-  };
-  content?: string;
-}
+  title: string;
+  excerpt: string;
+  /** ISO string, the publish date. */
+  date: string;
+  /** ISO string, set in frontmatter only when a post is substantially revised. */
+  updated?: string;
+  author: BlogAuthor;
+  readingMinutes: number;
+};
 
-export function getPostData(id: string): any {
-  const fullPath = path.join(postsDirectory, `${id}.md`);
-  if (fs.existsSync(fullPath)) {
-    const fileContents = fs.readFileSync(fullPath, 'utf8');
+export type BlogPost = BlogPostMeta & {
+  content: string;
+};
 
-    // Use gray-matter to parse the post metadata section
-    const matterResult = matter(fileContents);
-
-    return {
-      id,
-      metadata: matterResult.data,
-      content: matterResult.content,
-    };
+// gray-matter parses unquoted yaml dates into Date objects, quoted ones stay strings
+const toIso = (value: unknown): string | undefined => {
+  if (value instanceof Date) {
+    return value.toISOString();
   }
+  return (typeof value === 'string' && value ? value : undefined);
+};
+
+const readPost = (fileName: string): BlogPost | null => {
+  const id = fileName.replace(/\.md$/, '');
+  const { data, content } = matter(fs.readFileSync(path.join(postsDirectory, fileName), 'utf8'));
+
+  const date = toIso(data.date);
+
+  // a post without a date is a draft: it has nowhere to sort to
+  if (!date) {
+    return null;
+  }
+
+  const words = content.split(/\s+/).filter(Boolean).length;
 
   return {
     id,
-    metadata: { title: 'Unknown' },
-    content: '404',
+    title: data.title || id,
+    excerpt: data.excerpt || '',
+    date,
+    updated: toIso(data.updated),
+    author: {
+      name: data.author?.name || 'srating.io',
+      picture: data.author?.picture || '',
+    },
+    readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+    content,
   };
-}
-
+};
 
 /**
- * Get the last post by date
- * @return {Object} postData {id: foo, metadata: {...}, content: bar}
+ * Every published post, newest first.
  */
-export function getLastPost() {
-  const posts = getAllPostIds();
-
-  let lastPost: null | PostData = null;
-
-  for (let i = 0; i < posts.length; i++) {
-    const post = posts[i];
-    const postData = getPostData(post.params.id) as PostData;
-
-    if (!postData || !postData.metadata || !postData.metadata.date) {
-      continue;
-    }
-
-    if (
-      !lastPost ||
-      (
-        postData.metadata &&
-        postData.metadata.date &&
-        postData.metadata.date > lastPost.metadata.date
-      )
-    ) {
-      lastPost = postData;
-    }
-  }
-
-  return lastPost;
+export function getAllPosts(): BlogPost[] {
+  return fs.readdirSync(postsDirectory)
+    .filter((fileName) => fileName.endsWith('.md'))
+    .map(readPost)
+    .filter((post): post is BlogPost => post !== null)
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
-export function getSidebarPosts() {
-  const posts = getAllPostIds();
+const toMeta = ({ content, ...meta }: BlogPost): BlogPostMeta => meta;
 
-  const lastTenPosts: PostData[] = [];
-
-  for (let i = 0; i < posts.length; i++) {
-    const post = posts[i];
-    const postData = getPostData(post.params.id) as PostData;
-
-    if (!postData || !postData.metadata || !postData.metadata.date) {
-      continue;
-    }
-
-    delete postData.content;
-
-    lastTenPosts.push(postData);
-  }
-
-  const sortedPosts = lastTenPosts.sort((a, b) => {
-    return a.metadata.date > b.metadata.date ? -1 : 1;
-  });
-
-  return sortedPosts.splice(0, 10);
+export function getPost(id: string): BlogPost | null {
+  return getAllPosts().find((post) => post.id === id) || null;
 }
 
+export function getLastPost(): BlogPost | null {
+  return getAllPosts()[0] || null;
+}
+
+export function getPostMetas(): BlogPostMeta[] {
+  return getAllPosts().map(toMeta);
+}
+
+export function getSidebarPosts(limit = SIDEBAR_LIMIT): { posts: BlogPostMeta[]; total: number } {
+  const posts = getPostMetas();
+  return { posts: posts.slice(0, limit), total: posts.length };
+}
+
+/**
+ * The posts either side of `id` in publish order, for the links at the foot of a post.
+ */
+export function getAdjacentPosts(id: string): { newer: BlogPostMeta | null; older: BlogPostMeta | null } {
+  const posts = getPostMetas();
+  const index = posts.findIndex((post) => post.id === id);
+
+  if (index === -1) {
+    return { newer: null, older: null };
+  }
+
+  return {
+    newer: posts[index - 1] || null,
+    older: posts[index + 1] || null,
+  };
+}
