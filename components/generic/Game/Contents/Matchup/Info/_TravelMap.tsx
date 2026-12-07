@@ -3,7 +3,7 @@
 /// <reference types="google.maps" />
 
 import React, { useEffect, useRef, useState } from 'react';
-import GoogleMaps from '@/components/helpers/GoogleMaps';
+import GoogleMaps from '@/components/helpers/_GoogleMaps';
 import HelperLocation from '@/components/helpers/Location';
 import MapEmbed from '@/components/generic/MapEmbed';
 import { useClientAPI } from '@/components/clientAPI';
@@ -24,6 +24,9 @@ const HEIGHT = 300;
 const ALL = 'all';
 
 /**
+ * @deprecated Replaced by the MapLibre `TravelMap`, which draws on free OpenFreeMap tiles where
+ * this bills every map load. Kept, unused, in case google comes back; nothing imports it.
+ *
  * Every team's trip to the venue on one map, a great circle per team in its color. A map load is
  * billed, so it is only made once the map scrolls into view and map_usage allows it; otherwise,
  * or when google turns the key away, it falls back to the free embed, which draws one trip at a time.

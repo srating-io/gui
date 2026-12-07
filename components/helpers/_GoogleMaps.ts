@@ -1,5 +1,10 @@
 /// <reference types="google.maps" />
 
+/**
+ * @deprecated Only the deprecated `_TravelMap` loads the google maps javascript api; the travel map
+ * is MapLibre now. The free embed iframes do not need this.
+ */
+
 declare global {
   interface Window {
     gm_authFailure?: () => void;
