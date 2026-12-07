@@ -17,6 +17,7 @@
     "cross-env": "^10.0.0",
     "gray-matter": "^4.0.3",
     "html-loader": "^5.1.0",
+    "maplibre-gl": "6.19.0",
     "markdown-loader": "^8.0.0",
     "markdown-to-jsx": "^7.3.2",
     "memory-cache": "^0.2.0",
