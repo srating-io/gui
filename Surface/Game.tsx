@@ -91,16 +91,31 @@ const getGameData = cache(async (organization_id: string, game_id: string) => {
     notFound();
   }
 
-  const coach_team_seasons: General.CoachTeamSeasons = await useServerAPI({
-    class: 'coach_team_season',
-    function: 'read',
-    arguments: {
-      organization_id,
-      team_id: [game.away_team_id, game.home_team_id],
-      season: game.season,
-    },
-    cache: 60 * 60 * 12,
-  });
+  const [coach_team_seasons, venue]: [General.CoachTeamSeasons, General.Location | null] = await Promise.all([
+    useServerAPI({
+      class: 'coach_team_season',
+      function: 'read',
+      arguments: {
+        organization_id,
+        team_id: [game.away_team_id, game.home_team_id],
+        season: game.season,
+      },
+      cache: 60 * 60 * 12,
+    }),
+    game.location_id ?
+      useServerAPI({
+        class: 'location',
+        function: 'get',
+        arguments: {
+          location_id: game.location_id,
+        },
+        cache: 60 * 60 * 24,
+      }) :
+      null,
+  ]);
+
+  // get answers an empty object when the row is gone
+  const location = venue && venue.location_id ? venue : null;
 
   const coaches: General.Coaches = await useServerAPI({
     class: 'coach',
@@ -111,7 +126,7 @@ const getGameData = cache(async (organization_id: string, game_id: string) => {
     cache: 60 * 60 * 12,
   });
 
-  return { game, coach_team_seasons, coaches };
+  return { game, coach_team_seasons, coaches, location };
 });
 
 class Game extends Surface {
@@ -163,7 +178,7 @@ class Game extends Surface {
    * SportsEvent. The one schema here a search engine shows as a result card rather than a link, so
    * the scores are only attached once the game is final.
    */
-  getStructuredData({ game }: { game: GameAPI.GameWithOddsAndTeams }) {
+  getStructuredData({ game, location }: { game: GameAPI.GameWithOddsAndTeams; location: General.Location | null }) {
     const sport = this.getSport() || '';
     const sportText = Organization.getSportText({ organization_id: this.getOrganizationID() });
     const Helper = new HelperGame({ game });
@@ -184,6 +199,7 @@ class Game extends Surface {
         homePath: home ? this.getEntityPath('team', Slug.forRow('team', home) || home.team_id) : null,
         sport: sportText,
         path,
+        location,
       }),
       HelperStructuredData.breadcrumbs([
         { name: sportText, path: `/${sport}/games` },
@@ -204,7 +220,7 @@ class Game extends Surface {
     const resolved = await this.requireEntity<General.Game>('game', segment);
     const game_id = resolved.game_id;
 
-    const { game, coach_team_seasons, coaches } = await this.getData({ game_id });
+    const { game, coach_team_seasons, coaches, location } = await this.getData({ game_id });
 
     if (!game || !game.game_id) {
       return notFound();
@@ -321,7 +337,7 @@ class Game extends Surface {
 
     return (
       <>
-        <StructuredData data = {this.getStructuredData({ game })} />
+        <StructuredData data = {this.getStructuredData({ game, location })} />
         <ReduxWrapper game = {game} coach_team_seasons = {coach_team_seasons} coaches = {coaches} view = {currentView} subview = {currentSubView}>
           <Suspense key = {`${game_id}_statsloader`} fallback = {<StatsLoaderSkeleton />}>
             <StatsLoaderServer game_ids = {[game_id]} coach_ids = {Object.keys(coaches)} organization_id = {organization_id} division_id = {division_id} season = {season} />

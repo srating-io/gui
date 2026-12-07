@@ -110,11 +110,53 @@ class StructuredData {
   }
 
   /**
+   * A venue. Null without a name or any address part, since a bare point gives a rich result
+   * nothing to show.
+   */
+  public static place(location: General.Location | null | undefined): object | null {
+    if (!location || !location.location_id) {
+      return null;
+    }
+
+    const streetAddress = [location.line_one, location.line_two].filter(Boolean).join(', ');
+
+    const addressParts = {
+      ...(streetAddress ? { streetAddress } : {}),
+      ...(location.city ? { addressLocality: location.city } : {}),
+      ...(location.state ? { addressRegion: location.state } : {}),
+      ...(location.postal_code ? { postalCode: location.postal_code } : {}),
+      ...(location.country_code ? { addressCountry: location.country_code.toUpperCase() } : {}),
+    };
+
+    const hasAddress = Object.keys(addressParts).length > 0;
+
+    if (!location.name && !hasAddress) {
+      return null;
+    }
+
+    // mysql decimals can arrive as strings
+    const latitude = Number(location.lat);
+    const longitude = Number(location.long);
+
+    return {
+      '@type': 'StadiumOrArena',
+      ...(location.name ? { name: location.name } : {}),
+      ...(hasAddress ? { address: { '@type': 'PostalAddress', ...addressParts } } : {}),
+      ...(Number.isFinite(latitude) && Number.isFinite(longitude) ? {
+        geo: { '@type': 'GeoCoordinates', latitude, longitude },
+      } : {}),
+      ...(location.capacity ? { maximumAttendeeCapacity: location.capacity } : {}),
+    };
+  }
+
+  /**
    * A game. The scores go on only once the game is final -- publishing a running score as the
    * result is how a stale number ends up quoted back as the final one.
    */
   public static game(
-    { game, awayName, homeName, awayPath, homePath, sport, path }:
+    {
+      game, awayName, homeName, awayPath, homePath, sport, path, location,
+    }:
     {
       game: General.Game;
       awayName: string;
@@ -123,9 +165,11 @@ class StructuredData {
       homePath?: string | null;
       sport: string;
       path: string;
+      location?: General.Location | null;
     },
   ): object {
     const final = game.status === 'final';
+    const place = StructuredData.place(location);
 
     const team = (name: string, teamPath?: string | null) => ({
       '@type': 'SportsTeam',
@@ -139,6 +183,7 @@ class StructuredData {
       sport,
       url: getAbsoluteUrl(path),
       ...(game.start_datetime ? { startDate: game.start_datetime } : {}),
+      ...(place ? { location: place } : {}),
       eventStatus: StructuredData.eventStatus(game.status),
       awayTeam: team(awayName, awayPath),
       homeTeam: team(homeName, homePath),
