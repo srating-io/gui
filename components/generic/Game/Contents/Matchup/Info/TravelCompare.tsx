@@ -3,7 +3,7 @@
 import React from 'react';
 import CompareStatistic, { CompareStatisticRow } from '@/components/generic/CompareStatistic';
 import { Typography, useTheme } from '@esmalley/react-material-ui';
-import { RouteSwatch } from './TravelMap';
+import RouteSwatch from './RouteSwatch';
 import { formatMiles } from './TravelLog';
 import { TravelStats } from './travelStats';
 

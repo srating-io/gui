@@ -9,6 +9,7 @@ import MapEmbed from '@/components/generic/MapEmbed';
 import { useClientAPI } from '@/components/clientAPI';
 import { Chip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General, MapUsage } from '@srating-io/types';
+import RouteSwatch from './RouteSwatch';
 import { formatMiles } from './TravelLog';
 
 export type TravelRoute = {
@@ -21,17 +22,6 @@ export type TravelRoute = {
 
 const HEIGHT = 300;
 const ALL = 'all';
-
-/** A team's line in the legend, ringed so a dark team color still shows on the dark paper. */
-export const RouteSwatch = ({ color, style }: { color: string; style?: React.CSSProperties }) => {
-  const theme = useTheme();
-
-  return (
-    <span style = {{
-      display: 'inline-block', flexShrink: 0, width: 14, height: 4, borderRadius: 2, backgroundColor: color, marginRight: 6, boxShadow: `0 0 0 1px ${theme.grey[500]}`, ...style,
-    }} />
-  );
-};
 
 /**
  * Every team's trip to the venue on one map, a great circle per team in its color. A map load is

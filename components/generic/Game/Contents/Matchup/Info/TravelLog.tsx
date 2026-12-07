@@ -5,7 +5,7 @@ import HelperLocation from '@/components/helpers/Location';
 import HelperTeam from '@/components/helpers/Team';
 import { Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
-import { RouteSwatch } from './TravelMap';
+import RouteSwatch from './RouteSwatch';
 import { TRAVEL_WINDOW_DAYS, TravelLeg } from './travelData';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

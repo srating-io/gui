@@ -9,7 +9,7 @@ import { getChartPalette } from '@/components/generic/Chart/palette';
 import HelperLocation from '@/components/helpers/Location';
 import { Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
-import { RouteSwatch } from './TravelMap';
+import RouteSwatch from './RouteSwatch';
 import { formatDay, formatMiles } from './TravelLog';
 import {
   dayNumber, dayString, TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS,

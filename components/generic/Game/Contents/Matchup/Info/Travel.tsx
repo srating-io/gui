@@ -9,32 +9,17 @@ import {
   Columns, Paper, Slab, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
-import { Color } from '@esmalley/ts-utils';
 import SeasonMiles from './SeasonMiles';
 import TravelCompare from './TravelCompare';
 import TravelLog, { formatMiles } from './TravelLog';
-import TravelMap, { RouteSwatch, TravelRoute } from './TravelMap';
+import RouteSwatch, { getLegibleColor } from './RouteSwatch';
+import TravelMap, { TravelRoute } from './TravelMap';
 import {
   getWindowLegs, TeamTravel, TravelLeg, TRAVEL_WINDOW_DAYS,
 } from './travelData';
 import { getTravelStats } from './travelStats';
 
 const padding = 16;
-
-/**
- * A team color tinted toward the text color until it clears 3:1 against the surface, the contrast
- * floor for graphics, so a navy team still reads as a line on the dark card and a gold one on light.
- */
-export const getLegibleColor = (color: string, surface: string, dark: boolean): string => {
-  const surfaceRgb = Color.hexToRgb(surface);
-  let legible = color;
-
-  for (let step = 1; step <= 8 && Color.getContrastRatio(Color.hexToRgb(legible), surfaceRgb) < 3; step++) {
-    legible = dark ? Color.lighten(color, step / 10) : Color.darken(color, step / 10);
-  }
-
-  return legible;
-};
 
 const Travel = (
   {
