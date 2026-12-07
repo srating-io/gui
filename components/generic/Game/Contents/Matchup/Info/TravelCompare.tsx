@@ -26,19 +26,19 @@ const plural = (value: number, unit: string) => `${value} ${unit}${value === 1 ?
 
 const METRICS: Metric[] = [
   {
-    id: 'miles_7', label: 'Miles, 7 days', tooltip: 'Miles traveled in the last 7 days, the trip to this game included', sort: 'lower', format: formatMiles,
+    id: 'miles_7', label: 'Miles, 7d', tooltip: 'Miles traveled in the last 7 days, the trip to this game included', sort: 'lower', format: formatMiles,
   },
   {
-    id: 'miles_14', label: 'Miles, 14 days', tooltip: 'Miles traveled in the last 14 days, the trip to this game included', sort: 'lower', format: formatMiles,
+    id: 'miles_14', label: 'Miles, 14d', tooltip: 'Miles traveled in the last 14 days, the trip to this game included', sort: 'lower', format: formatMiles,
   },
   {
     id: 'miles_season', label: 'Miles, season', tooltip: 'Miles traveled this season, through the trip to this game', sort: 'lower', format: formatMiles,
   },
   {
-    id: 'zone_hours_14', label: 'Time zones, 14 days', tooltip: 'Hours of clock change crossed in the last 14 days, either direction', sort: 'lower', format: (value) => `${value} hr`,
+    id: 'zone_hours_14', label: 'Time zones, 14d', tooltip: 'Hours of clock change crossed in the last 14 days, either direction', sort: 'lower', format: (value) => `${value} hr`,
   },
   {
-    id: 'games_14', label: 'Games, 14 days', tooltip: 'Games played in the 14 days before this one', sort: 'lower', format: (value) => String(value),
+    id: 'games_14', label: 'Games, 14d', tooltip: 'Games played in the 14 days before this one', sort: 'lower', format: (value) => String(value),
   },
   {
     id: 'rest_days', label: 'Rest', tooltip: 'Days since their last game', sort: 'higher', format: (value) => plural(value, 'day'),
