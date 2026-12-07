@@ -272,6 +272,32 @@ class Location {
   }
 
   /**
+   * Hours the clock moves going from one place to another on a date: +1 heading east a zone, -3
+   * coast to coast westward. Null when either place's time zone is unknown.
+   */
+  public static getOffsetChangeHours(from: Place | null | undefined, to: Place | null | undefined, date: Date): number | null {
+    const fromZone = this.getTimeZone(from);
+    const toZone = this.getTimeZone(to);
+
+    if (!fromZone || !toZone) {
+      return null;
+    }
+
+    if (fromZone === toZone) {
+      return 0;
+    }
+
+    const fromOffset = this.getUtcOffsetMinutes(fromZone, date);
+    const toOffset = this.getUtcOffsetMinutes(toZone, date);
+
+    if (fromOffset === null || toOffset === null) {
+      return null;
+    }
+
+    return (toOffset - fromOffset) / 60;
+  }
+
+  /**
    * EST, CDT... falling back to GMT-4 style outside the US.
    */
   public static getTimeZoneAbbreviation(timeZone: string, date: Date): string {

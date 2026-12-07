@@ -77,21 +77,19 @@ const TravelCard = (
   const getTimeZoneChange = (travel: TeamTravel): string => {
     const trip = getTrip(travel);
     const origin = trip && trip.from_location_id ? locations[trip.from_location_id] : null;
-    const originZone = HelperLocation.getTimeZone(origin);
-    const venueZone = HelperLocation.getTimeZone(venue);
+    const hours = HelperLocation.getOffsetChangeHours(origin, venue, gameDate);
 
-    if (!originZone || !venueZone) {
+    if (hours === null) {
       return '-';
     }
 
-    const originOffset = HelperLocation.getUtcOffsetMinutes(originZone, gameDate);
-    const venueOffset = HelperLocation.getUtcOffsetMinutes(venueZone, gameDate);
-
-    if (originOffset === null || venueOffset === null || originOffset === venueOffset) {
+    if (hours === 0) {
       return 'No change';
     }
 
-    const hours = (venueOffset - originOffset) / 60;
+    // both zones are known here, or the change above would have been null
+    const originZone = HelperLocation.getTimeZone(origin) as string;
+    const venueZone = HelperLocation.getTimeZone(venue) as string;
 
     return `${hours > 0 ? '+' : ''}${hours} hr (${HelperLocation.getTimeZoneAbbreviation(originZone, gameDate)} → ${HelperLocation.getTimeZoneAbbreviation(venueZone, gameDate)})`;
   };

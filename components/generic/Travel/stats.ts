@@ -25,22 +25,10 @@ const getLegDate = (leg: TravelLeg) => new Date(`${leg.start_date}T12:00:00Z`);
 
 /** Hours of clock change on one leg, either direction. */
 export const getZoneHours = (leg: TravelLeg, locations: General.Locations): number => {
-  const fromZone = HelperLocation.getTimeZone(leg.from_location_id ? locations[leg.from_location_id] : null);
-  const toZone = HelperLocation.getTimeZone(leg.location_id ? locations[leg.location_id] : null);
+  const from = leg.from_location_id ? locations[leg.from_location_id] : null;
+  const to = leg.location_id ? locations[leg.location_id] : null;
 
-  if (!fromZone || !toZone || fromZone === toZone) {
-    return 0;
-  }
-
-  const date = getLegDate(leg);
-  const fromOffset = HelperLocation.getUtcOffsetMinutes(fromZone, date);
-  const toOffset = HelperLocation.getUtcOffsetMinutes(toZone, date);
-
-  if (fromOffset === null || toOffset === null) {
-    return 0;
-  }
-
-  return Math.abs(toOffset - fromOffset) / 60;
+  return Math.abs(HelperLocation.getOffsetChangeHours(from, to, getLegDate(leg)) || 0);
 };
 
 export const getTravelStats = (travel: TeamTravel, locations: General.Locations): TravelStats => {
