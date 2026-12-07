@@ -4,7 +4,7 @@ import { General } from '@srating-io/types';
 export const TRAVEL_WINDOW_DAYS = 14;
 
 // a team with more days than this between a road game and its next one went home in between
-const DAYS_TO_GO_HOME = 3;
+const DAYS_TO_GO_HOME = 2;
 
 /**
  * One trip into a game's venue: from the previous game's venue when the games were close together,
