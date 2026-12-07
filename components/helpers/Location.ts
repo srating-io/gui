@@ -8,6 +8,21 @@ const EARTH_RADIUS_MILES = 3958.8;
 
 const toRadians = (degrees: number) => degrees * (Math.PI / 180);
 
+// building an Intl.DateTimeFormat is far costlier than using one, and travel asks per leg
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+const getFormatter = (timeZone: string, timeZoneName: 'short' | 'shortOffset'): Intl.DateTimeFormat => {
+  const key = `${timeZone}|${timeZoneName}`;
+  let formatter = formatters.get(key);
+
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName });
+    formatters.set(key, formatter);
+  }
+
+  return formatter;
+};
+
 const EASTERN = 'America/New_York';
 const CENTRAL = 'America/Chicago';
 const MOUNTAIN = 'America/Denver';
@@ -222,7 +237,7 @@ class Location {
    */
   public static getUtcOffsetMinutes(timeZone: string, date: Date): number | null {
     try {
-      const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'shortOffset' })
+      const part = getFormatter(timeZone, 'shortOffset')
         .formatToParts(date)
         .find((p) => p.type === 'timeZoneName');
 
@@ -249,7 +264,7 @@ class Location {
    */
   public static getTimeZoneAbbreviation(timeZone: string, date: Date): string {
     try {
-      return new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' })
+      return getFormatter(timeZone, 'short')
         .formatToParts(date)
         .find((p) => p.type === 'timeZoneName')?.value || timeZone;
     } catch {
