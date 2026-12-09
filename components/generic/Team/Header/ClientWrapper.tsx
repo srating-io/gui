@@ -3,6 +3,7 @@
 import React from 'react';
 import AdditionalOptions from '@/components/generic/Team/Header/AdditionalOptions';
 import BackButton from '@/components/generic/BackButton';
+import { TechnicalDetail } from '@/components/generic/TechnicalDetails';
 import { useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
 
@@ -32,7 +33,7 @@ const getMarginTop = () => {
 
 export { getHeaderHeight, getMarginTop };
 
-const ClientWrapper = ({ children }) => {
+const ClientWrapper = ({ children, details }: { children: React.ReactNode; details: TechnicalDetail[]; }) => {
   const theme = useTheme();
 
   const titleStyle: React.CSSProperties = {
@@ -57,7 +58,7 @@ const ClientWrapper = ({ children }) => {
           <div style = {{
             display: 'flex', justifyContent: 'end', position: 'relative', alignItems: 'baseline',
           }}>
-            <AdditionalOptions />
+            <AdditionalOptions details = {details} />
           </div>
         </div>
       </div>

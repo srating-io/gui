@@ -250,7 +250,15 @@ class Player extends Surface {
       <>
         <StructuredData data = {this.getStructuredData({ player, team })} />
         <ReduxWrapper player = {player} player_team_season = {player_team_season} player_team_seasons = {player_team_seasons} team = {team} teams = {teams} season = {+viewSeason} view = {view} >
-          <HeaderClientWrapper>
+          <HeaderClientWrapper details = {[
+            { label: 'player_id', value: player_id },
+            { label: 'player_team_season_id', value: player_team_season_id },
+            { label: 'team_id', value: team.team_id },
+            { label: 'organization_id', value: organization_id },
+            { label: 'division_id', value: division_id },
+            { label: 'season', value: viewSeason },
+            { label: 'slug', value: player.slug },
+          ]}>
             <Suspense fallback = {<HeaderClientSkeleton />}>
               <HeaderServer organization_id={organization_id} division_id={division_id} player_id = {player_id} team_id={team.team_id} player_team_season_id = {player_team_season_id} season = {viewSeason} player = {player} team = {team} teams = {teams} player_team_season = {player_team_season} player_team_seasons = {player_team_seasons} />
             </Suspense>

@@ -205,7 +205,12 @@ class Coach extends Surface {
       <>
         <StructuredData data = {this.getStructuredData({ coach: data.coach })} />
         <ReduxWrapper coach = {data.coach} coach_team_seasons = {data.coach_team_seasons} teams = {data.teams} statistic_rankings = {data.statistic_rankings} view = {view}>
-          <HeaderClientWrapper>
+          <HeaderClientWrapper details = {[
+            { label: 'coach_id', value: coach_id },
+            { label: 'organization_id', value: organization_id },
+            { label: 'division_id', value: division_id },
+            { label: 'slug', value: coach.slug },
+          ]}>
             <Suspense fallback = {<HeaderClientSkeleon />}>
               <HeaderServer organization_id={organization_id} division_id={division_id} coach_id = {coach_id} season = {season} coach = {data.coach} coach_team_seasons = {data.coach_team_seasons} teams = {data.teams} statistic_rankings = {data.statistic_rankings} />
             </Suspense>
