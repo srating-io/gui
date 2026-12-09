@@ -16,3 +16,23 @@ export const dayString = (day: number) => new Date(day * 86400000).toISOString()
 
 /** The legs inside the last `days`, the current trip included. */
 export const getWindowLegs = (legs: TravelLeg[], days: number = TRAVEL_WINDOW_DAYS): TravelLeg[] => legs.filter((leg) => leg.days_before <= days);
+
+/** How far ahead the schedule's upcoming travel looks, and how much of the past it keeps for context. */
+export const UPCOMING_WINDOW_DAYS = 21;
+export const UPCOMING_LOOKBACK_DAYS = 7;
+
+/**
+ * A trip still to make, from team.getTravel's season legs, whose days_before counts back from
+ * today. A game today is still to come until it is final.
+ */
+export const isUpcoming = (leg: TravelLeg, final_game_ids: Set<string>): boolean => {
+  if (leg.days_before === 0) {
+    return !leg.is_return && !final_game_ids.has(leg.game_id);
+  }
+  return leg.days_before < 0;
+};
+
+/** The legs from `lookback` days ago through `ahead` days from now. */
+export const getUpcomingWindowLegs = (legs: TravelLeg[], lookback: number = UPCOMING_LOOKBACK_DAYS, ahead: number = UPCOMING_WINDOW_DAYS): TravelLeg[] => {
+  return legs.filter((leg) => leg.days_before <= lookback && leg.days_before >= -ahead);
+};
