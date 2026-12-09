@@ -20,7 +20,7 @@ const EntityOptions = (
     setAnchor(null);
   };
 
-  const id = details.length ? details[0].value : null;
+  // const id = details.length ? details[0].value : null;
 
   const menuOptions: MenuOption[] = [
     ...options.map((option) => ({
@@ -33,16 +33,16 @@ const EntityOptions = (
         }
       },
     })),
-    {
-      value: 'copy-id',
-      label: 'Copy id',
-      selectable: true,
-      disabled: id === null || id === undefined || id === '',
-      onSelect: () => {
-        handleClose();
-        copyText(id as string | number);
-      },
-    },
+    // {
+    //   value: 'copy-id',
+    //   label: 'Copy id',
+    //   selectable: true,
+    //   disabled: id === null || id === undefined || id === '',
+    //   onSelect: () => {
+    //     handleClose();
+    //     copyText(id as string | number);
+    //   },
+    // },
     {
       value: 'technical-details',
       label: 'Technical details',
