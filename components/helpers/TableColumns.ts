@@ -203,6 +203,17 @@ class TableColumns {
           default: 100,
         },
       },
+      // team only: coach rating is higher-is-better on another scale, player rating ranks within position
+      rating: {
+        id: 'rating',
+        numeric: true,
+        getLabel: () => 'Rtg',
+        getTooltip: () => 'srating.io rating, a weighted sum of ranks that sets Rk. Lower is better',
+        sort: 'lower',
+        organization_ids: [Organization.getCBBID(), Organization.getNBAID(), Organization.getCFBID()],
+        getViews: () => (career ? [] : ['team']),
+        graphable: false,
+      },
       elo: {
         id: 'elo',
         numeric: true,
@@ -4106,7 +4117,7 @@ class TableColumns {
     if (organization_id === Organization.getCBBID() || organization_id === Organization.getNBAID()) {
       if (columnView === 'composite') {
         if (view === 'team') {
-          return ['rank', 'name', 'rank_delta_combo', 'record', 'conf_record', 'elo', 'adjusted_efficiency_rating', 'elo_sos', 'offensive_rating', 'defensive_rating', 'opponent_efficiency_rating', 'streak', 'conference_code'];
+          return ['rank', 'name', 'rank_delta_combo', 'record', 'conf_record', 'rating', 'elo', 'adjusted_efficiency_rating', 'elo_sos', 'offensive_rating', 'defensive_rating', 'opponent_efficiency_rating', 'streak', 'conference_code'];
         }
         if (view === 'player') {
           if (career) {
@@ -4169,7 +4180,7 @@ class TableColumns {
     if (organization_id === Organization.getCFBID()) {
       if (columnView === 'composite') {
         if (view === 'team') {
-          return ['rank', 'name', 'rank_delta_combo', 'record', 'conf_record', 'elo', 'passing_rating_college', 'yards_per_play', 'points_per_play', 'points', 'opponent_points', 'elo_sos', 'conference_code'];
+          return ['rank', 'name', 'rank_delta_combo', 'record', 'conf_record', 'rating', 'elo', 'passing_rating_college', 'yards_per_play', 'points_per_play', 'points', 'opponent_points', 'elo_sos', 'conference_code'];
         }
         if (
           (view === 'player' || view === 'roster') &&
