@@ -11,7 +11,7 @@ import { isUpcoming, TravelLeg } from '@/components/generic/Travel/legs';
 import {
   Paper, Table, Tbody, Td, Thead, Tr, Typography, useTheme,
 } from '@esmalley/react-material-ui';
-import { Dates } from '@esmalley/ts-utils';
+import { Dates, Objector } from '@esmalley/ts-utils';
 import type { ScheduleTravel } from './Client';
 
 const padding = 16;
@@ -26,6 +26,7 @@ const Travel = (
     color,
     final_game_ids,
     game_id_x_site,
+    onGameClick,
   }:
   {
     travel: ScheduleTravel | null;
@@ -33,6 +34,7 @@ const Travel = (
     final_game_ids: Set<string>;
     /** From the schedule, since a home game played off campus is not at the home venue. */
     game_id_x_site: {[game_id: string]: 'home' | 'away' | 'neutral'};
+    onGameClick: (game_id: string) => void;
   },
 ) => {
   const theme = useTheme();
@@ -87,6 +89,16 @@ const Travel = (
 
   const cellStyle: React.CSSProperties = { padding: '6px', whiteSpace: 'nowrap' };
 
+  // same hover as the schedule's table view
+  const clickableStyle = {
+    '&:hover td': {
+      backgroundColor: theme.mode === 'light' ? theme.info.light : theme.info.dark,
+    },
+    '&:hover': {
+      cursor: 'pointer',
+    },
+  };
+
   return (
     <div>
       {hasUpcoming ? (
@@ -105,7 +117,8 @@ const Travel = (
         <SeasonMiles series = {series} currentDate = {travel.reference_date} locations = {locations} />
       </Paper>
 
-      <Paper title = 'Trip log' style = {{ padding, textAlign: 'left', overflowX: 'auto' }}>
+      <div style = {{ textAlign: 'left', overflowX: 'auto' }}>
+        <Typography type = 'h6'>Trip log</Typography>
         <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginBottom: 8 }}>
           Every trip in order. A trip home is assumed after a road game followed by more than two days off
         </Typography>
@@ -136,7 +149,11 @@ const Travel = (
               }
 
               return (
-                <Tr key = {leg.game_id} style = {{ backgroundColor: tdColor, color: muted, fontStyle: upcoming ? 'italic' : undefined }}>
+                <Tr
+                  key = {leg.game_id}
+                  style = {Objector.extender({}, leg.is_return ? {} : clickableStyle, { backgroundColor: tdColor, color: muted, fontStyle: upcoming ? 'italic' : undefined })}
+                  onClick = {leg.is_return ? undefined : () => onGameClick(leg.game_id)}
+                >
                   <Td style = {cellStyle}>{Dates.format(leg.start_date, 'M j')}</Td>
                   <Td style = {cellStyle}>{getMatchup(leg)}</Td>
                   <Td style = {cellStyle}>{leg.location_id ? getLegPlace(leg.location_id, locations) : 'Not announced'}</Td>
@@ -150,7 +167,7 @@ const Travel = (
           </Tbody>
         </Table>
         <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginTop: 8 }}>Italic rows are still to come</Typography>
-      </Paper>
+      </div>
     </div>
   );
 };

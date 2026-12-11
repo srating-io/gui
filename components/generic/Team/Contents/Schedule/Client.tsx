@@ -116,17 +116,6 @@ const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPredictio
     return sites;
   }, [games, team_id]);
 
-  if (subview === 'travel') {
-    const travelTeam = travel ? travel.teams[team_id] : null;
-    const travelColor = Color.getLegibleColor(travelTeam ? new HelperTeam({ team: travelTeam }).getPrimaryColor() : theme.info.main, theme.background.main);
-
-    return (
-      <Contents>
-        <Travel travel = {travel} color = {travelColor} final_game_ids = {final_game_ids} game_id_x_site = {game_id_x_site} />
-      </Contents>
-    );
-  }
-
   const getGameHref = (game: ScheduleGameWithPrediction) => {
     return Url.game({ sport: Organization.getPath({ organizations, organization_id: game.organization_id }), game });
   };
@@ -142,6 +131,23 @@ const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPredictio
 
     navigation.game(getGameHref(game));
   };
+
+  if (subview === 'travel') {
+    const travelTeam = travel ? travel.teams[team_id] : null;
+    const travelColor = Color.getLegibleColor(travelTeam ? new HelperTeam({ team: travelTeam }).getPrimaryColor() : theme.info.main, theme.background.main);
+
+    return (
+      <Contents>
+        <Travel
+          travel = {travel}
+          color = {travelColor}
+          final_game_ids = {final_game_ids}
+          game_id_x_site = {game_id_x_site}
+          onGameClick = {(game_id) => (games[game_id] ? handleGameClick(games[game_id]) : null)}
+        />
+      </Contents>
+    );
+  }
 
   /**
    * The season as one line: how strong each opponent was, and what happened.
