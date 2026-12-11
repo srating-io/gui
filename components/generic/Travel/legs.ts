@@ -19,7 +19,7 @@ export const getWindowLegs = (legs: TravelLeg[], days: number = TRAVEL_WINDOW_DA
 
 /** How far ahead the schedule's upcoming travel looks, and how much of the past it keeps for context. */
 export const UPCOMING_WINDOW_DAYS = 21;
-export const UPCOMING_LOOKBACK_DAYS = 7;
+export const UPCOMING_LOOKBACK_DAYS = 14;
 
 /**
  * A trip still to make, from team.getTravel's season legs, whose days_before counts back from

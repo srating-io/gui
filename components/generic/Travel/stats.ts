@@ -77,7 +77,8 @@ export const getScheduleTravelRows = (travel: TeamTravel, locations: General.Loc
 export type UpcomingStats = {
   games: number;
   away_games: number;
-  miles_14: number;
+  /** Miles already traveled in the last 14 days, the load the team carries into what is next. */
+  miles_last_14: number;
   miles: number;
   zone_changes: number;
   back_to_backs: number;
@@ -97,7 +98,7 @@ export const getUpcomingStats = (travel: TeamTravel, locations: General.Location
     games: games.length,
     // a neutral game not placed yet is still away from home
     away_games: games.filter((leg) => !leg.at_home).length,
-    miles_14: sumMiles(upcoming.filter((leg) => leg.days_before >= -14)),
+    miles_last_14: sumMiles(travel.legs.filter((leg) => !isUpcoming(leg, final_game_ids) && leg.days_before >= 0 && leg.days_before <= 14)),
     miles: sumMiles(upcoming),
     zone_changes: upcoming.filter((leg) => getZoneHours(leg, locations) > 0).length,
     back_to_backs: rests.filter((rest) => rest <= 1).length,

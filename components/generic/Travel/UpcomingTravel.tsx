@@ -100,7 +100,7 @@ const UpcomingTravel = (
         </Typography>
 
         <Columns numberOfColumns = {4} breakPoint = {500} style = {{ marginTop: 12 }}>
-          <Slab label = 'Next 14 days' primary = {HelperLocation.formatMiles(stats.miles_14)} />
+          <Slab label = 'Last 14 days' primary = {HelperLocation.formatMiles(stats.miles_last_14)} />
           <Slab label = {`Next ${UPCOMING_WINDOW_DAYS} days`} primary = {HelperLocation.formatMiles(stats.miles)} />
           <Slab label = 'Shortest rest' primary = {getRest()} />
           <Slab label = 'Longest trip' primary = {getLongest()} />
