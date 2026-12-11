@@ -132,9 +132,18 @@ const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPredictio
     navigation.game(getGameHref(game));
   };
 
+  const handleScoutClick = (game: ScheduleGameWithPrediction) => {
+    if (scrollRef && scrollRef.current) {
+      dispatch(setDataKey({ key: 'scrollTop', value: scrollRef.current.scrollTop }));
+    }
+
+    navigation.game(Url.scouting({ sport: Organization.getPath({ organizations, organization_id: game.organization_id }), game, team_id }));
+  };
+
   if (subview === 'travel') {
     const travelTeam = travel ? travel.teams[team_id] : null;
     const travelColor = Color.getLegibleColor(travelTeam ? new HelperTeam({ team: travelTeam }).getPrimaryColor() : theme.info.main, theme.background.main);
+    const isCBB = sorted_games.length > 0 && sorted_games[0].organization_id === Organization.getCBBID();
 
     return (
       <Contents>
@@ -144,6 +153,7 @@ const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPredictio
           final_game_ids = {final_game_ids}
           game_id_x_site = {game_id_x_site}
           onGameClick = {(game_id) => (games[game_id] ? handleGameClick(games[game_id]) : null)}
+          onScoutClick = {isCBB ? (game_id) => (games[game_id] ? handleScoutClick(games[game_id]) : null) : null}
         />
       </Contents>
     );

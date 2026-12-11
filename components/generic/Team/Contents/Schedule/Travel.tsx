@@ -9,8 +9,9 @@ import { getLegPlace } from '@/components/generic/Travel/TravelStrip';
 import { getScheduleTravelRows } from '@/components/generic/Travel/stats';
 import { isUpcoming, TravelLeg } from '@/components/generic/Travel/legs';
 import {
-  Paper, Table, Tbody, Td, Thead, Tr, Typography, useTheme,
+  IconButton, Paper, Table, Tbody, Td, Thead, Tooltip, Tr, Typography, useTheme,
 } from '@esmalley/react-material-ui';
+import ContentPasteSearchIcon from '@esmalley/react-material-icons/ContentPasteSearch';
 import { Dates, Objector } from '@esmalley/ts-utils';
 import type { ScheduleTravel } from './Client';
 
@@ -27,6 +28,7 @@ const Travel = (
     final_game_ids,
     game_id_x_site,
     onGameClick,
+    onScoutClick,
   }:
   {
     travel: ScheduleTravel | null;
@@ -35,6 +37,8 @@ const Travel = (
     /** From the schedule, since a home game played off campus is not at the home venue. */
     game_id_x_site: {[game_id: string]: 'home' | 'away' | 'neutral'};
     onGameClick: (game_id: string) => void;
+    /** Only where a scouting report exists; null hides the column. */
+    onScoutClick: ((game_id: string) => void) | null;
   },
 ) => {
   const theme = useTheme();
@@ -125,7 +129,7 @@ const Travel = (
         <Table>
           <Thead>
             <Tr>
-              {['Date', 'Opponent', 'Venue', 'From', 'Miles', 'Rest', 'TZ'].map((label) => <Td key = {label} style = {headStyle}>{label}</Td>)}
+              {['Date', 'Opponent', 'Venue', 'From', 'Miles', 'Rest', 'TZ', ...(onScoutClick ? [''] : [])].map((label) => <Td key = {label} style = {headStyle}>{label}</Td>)}
             </Tr>
           </Thead>
           <Tbody>
@@ -161,6 +165,19 @@ const Travel = (
                   <Td style = {cellStyle}>{leg.miles === null ? '-' : HelperLocation.formatMiles(leg.miles)}</Td>
                   <Td style = {{ ...cellStyle, color: rest !== null && rest <= 1 ? theme.warning.main : undefined }}>{rest === null ? '-' : `${rest}d`}</Td>
                   <Td style = {cellStyle}>{zoneText}</Td>
+                  {onScoutClick ? (
+                    <Td style = {{ ...cellStyle, padding: '0px 6px' }}>
+                      {upcoming && !leg.is_return ? (
+                        <Tooltip text = 'Scouting report' position = 'top'>
+                          <IconButton
+                            value = 'scout'
+                            onClick = {(e) => { e.stopPropagation(); onScoutClick(leg.game_id); }}
+                            icon = {<ContentPasteSearchIcon style = {{ fontSize: 20 }} color = 'primary' />}
+                          />
+                        </Tooltip>
+                      ) : ''}
+                    </Td>
+                  ) : ''}
                 </Tr>
               );
             })}
