@@ -40,7 +40,7 @@ const SubNavBar = ({ view }) => {
   if (view === 'schedule') {
     tabOrder = ['schedule', 'travel'];
     tabOptions = {
-      schedule: 'Schedule',
+      schedule: 'Games',
       travel: 'Travel',
     };
   } else if (view === 'stats') {
