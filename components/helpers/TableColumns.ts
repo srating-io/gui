@@ -208,7 +208,7 @@ class TableColumns {
         id: 'rating',
         numeric: true,
         getLabel: () => 'Rtg',
-        getTooltip: () => 'srating.io rating, a weighted sum of ranks that sets Rk. Lower is better',
+        getTooltip: () => 'srating.io ranking algorithm, the is the value that makes "rank", lower is better.',
         sort: 'lower',
         organization_ids: [Organization.getCBBID(), Organization.getNBAID(), Organization.getCFBID()],
         getViews: () => (career ? [] : ['team']),
@@ -4117,7 +4117,7 @@ class TableColumns {
     if (organization_id === Organization.getCBBID() || organization_id === Organization.getNBAID()) {
       if (columnView === 'composite') {
         if (view === 'team') {
-          return ['rank', 'name', 'rank_delta_combo', 'record', 'conf_record', 'rating', 'elo', 'adjusted_efficiency_rating', 'elo_sos', 'offensive_rating', 'defensive_rating', 'opponent_efficiency_rating', 'streak', 'conference_code'];
+          return ['rank', 'name', 'rank_delta_combo', 'record', 'conf_record', 'elo', 'adjusted_efficiency_rating', 'elo_sos', 'offensive_rating', 'defensive_rating', 'opponent_efficiency_rating', 'streak', 'rating', 'conference_code'];
         }
         if (view === 'player') {
           if (career) {
