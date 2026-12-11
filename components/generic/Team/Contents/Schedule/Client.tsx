@@ -3,9 +3,9 @@
 import React, { useMemo } from 'react';
 
 import Tile from '@/components/generic/Team/Contents/Schedule/Tile';
-import UpcomingTravel from '@/components/generic/Travel/UpcomingTravel';
-import { getScheduleTravelRows, getUpcomingStats } from '@/components/generic/Travel/stats';
 import HelperTeam from '@/components/helpers/Team';
+import { useSearchParams } from 'next/navigation';
+import Travel from './Travel';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import Differentials from './Differentials';
 import { useScrollContext } from '@/contexts/scrollContext';
@@ -60,6 +60,8 @@ export type ScheduleTravel = Extract<Team.getTravelResults, { travel: unknown }>
 
 const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPrediction, team_id: string, travel: ScheduleTravel | null}) => {
   const theme = useTheme();
+  const searchParams = useSearchParams();
+  const subview = searchParams?.get('subview') || 'schedule';
   const predictions = useAppSelector((state) => state.teamReducer.schedulePredictions);
   const scheduleView = useAppSelector((state) => state.teamReducer.scheduleView);
   const showScheduleDifferentials = useAppSelector((state) => state.teamReducer.showScheduleDifferentials);
@@ -102,11 +104,28 @@ const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPredictio
 
   // travel is cached for an hour, so whether today's game is over comes from the fresher schedule
   const final_game_ids = useMemo(() => new Set(Object.values(games || {}).filter((game) => game.status === 'final').map((game) => game.game_id)), [games]);
-  const travelRows = useMemo(() => (travel ? getScheduleTravelRows(travel.travel, travel.locations) : null), [travel]);
-  const hasUpcomingTravel = useMemo(() => Boolean(travel && getUpcomingStats(travel.travel, travel.locations, final_game_ids).games), [travel, final_game_ids]);
+  const game_id_x_site = useMemo(() => {
+    const sites: {[game_id: string]: 'home' | 'away' | 'neutral'} = {};
+    for (const game of Object.values(games || {})) {
+      if (game.neutral_site) {
+        sites[game.game_id] = 'neutral';
+      } else {
+        sites[game.game_id] = game.home_team_id === team_id ? 'home' : 'away';
+      }
+    }
+    return sites;
+  }, [games, team_id]);
 
-  const travelTeam = travel ? travel.teams[team_id] : null;
-  const travelColor = Color.getLegibleColor(travelTeam ? new HelperTeam({ team: travelTeam }).getPrimaryColor() : theme.info.main, theme.background.main);
+  if (subview === 'travel') {
+    const travelTeam = travel ? travel.teams[team_id] : null;
+    const travelColor = Color.getLegibleColor(travelTeam ? new HelperTeam({ team: travelTeam }).getPrimaryColor() : theme.info.main, theme.background.main);
+
+    return (
+      <Contents>
+        <Travel travel = {travel} color = {travelColor} final_game_ids = {final_game_ids} game_id_x_site = {game_id_x_site} />
+      </Contents>
+    );
+  }
 
   const getGameHref = (game: ScheduleGameWithPrediction) => {
     return Url.game({ sport: Organization.getPath({ organizations, organization_id: game.organization_id }), game });
@@ -240,21 +259,11 @@ const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPredictio
       }
     }
   } else if (scheduleView === 'table') {
-    gameContainers.push(<TableView key = 'table' sorted_games = {sorted_games} team_id = {team_id} travelRows = {travelRows} locations = {travel ? travel.locations : {}} />);
+    gameContainers.push(<TableView key = 'table' sorted_games = {sorted_games} team_id = {team_id} />);
   }
 
   return (
     <Contents>
-      {travel && hasUpcomingTravel ? (
-        <UpcomingTravel
-          color = {travelColor}
-          travel = {travel.travel}
-          teams = {travel.teams}
-          locations = {travel.locations}
-          final_game_ids = {final_game_ids}
-          style = {{ marginBottom: 16 }}
-        />
-      ) : ''}
       <div style = {{ marginBottom: 16 }}>
         <ChartSequenceStrip
           cells = {getStripCells()}

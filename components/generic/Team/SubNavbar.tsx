@@ -6,7 +6,7 @@ import { getNavHeaderHeight } from './NavBar';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import LegendToggleIcon from '@esmalley/react-material-icons/LegendToggle';
 import HistoryIcon from '@esmalley/react-material-icons/History';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { setDataKey } from '@/redux/features/team-slice';
 import AdditionalOptions from './Contents/Schedule/AdditionalOptions';
 import { Style } from '@esmalley/ts-utils';
@@ -28,13 +28,22 @@ const SubNavBar = ({ view }) => {
   const showScheduleDifferentials = useAppSelector((state) => state.teamReducer.showScheduleDifferentials);
   const showScheduleHistoricalRankRecord = useAppSelector((state) => state.teamReducer.showScheduleHistoricalRankRecord);
   const statsCharts = useAppSelector((state) => state.teamReducer.statsCharts);
-  const subview = useAppSelector((state) => state.teamReducer.subview) || (view === 'stats' ? 'team' : 'stats');
+  const defaultSubview = { schedule: 'schedule', stats: 'team' }[view] || 'stats';
+  // the url, not the slice: the server render has no slice value, so reading it there mismatches on hydration
+  const searchParams = useSearchParams();
+  const subview = searchParams?.get('subview') || defaultSubview;
 
 
   let tabOrder: string[] = [];
   let tabOptions = {};
 
-  if (view === 'stats') {
+  if (view === 'schedule') {
+    tabOrder = ['schedule', 'travel'];
+    tabOptions = {
+      schedule: 'Schedule',
+      travel: 'Travel',
+    };
+  } else if (view === 'stats') {
     tabOrder = ['team', 'player', 'info'];
     tabOptions = {
       team: 'Team',
@@ -73,7 +82,8 @@ const SubNavBar = ({ view }) => {
   const middleButtons: React.JSX.Element[] = [];
   const rightButtons: React.JSX.Element[] = [];
 
-  if (view === 'schedule') {
+  // the chart toggles and the table switch only act on the schedule itself
+  if (view === 'schedule' && subview === 'schedule') {
     if (scheduleView === 'default') {
       leftButtons.push(
         <Tooltip key = {'toggle-all-historical-charts-tooltip'} text = {'Toggle all historical charts'}>
@@ -98,7 +108,9 @@ const SubNavBar = ({ view }) => {
     }
 
     rightButtons.push(<AdditionalOptions key = {'additional-options'} />);
-  } else if (tabOrder.length) {
+  }
+
+  if (tabOrder.length) {
     const tabs: React.JSX.Element[] = [];
 
     const handleTabClick = (e, value) => {
