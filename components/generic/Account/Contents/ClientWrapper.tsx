@@ -8,6 +8,7 @@ import Settings from './Settings';
 import Subscriptions from './Subscriptions';
 import { useAppSelector } from '@/redux/hooks';
 import Fantasy from './Fantasy';
+import Favorites from './Favorites';
 import { LinearProgress, useTheme } from '@esmalley/react-material-ui';
 
 
@@ -56,6 +57,7 @@ const Client = () => {
   return (
     <Contents>
       {view === 'subscriptions' ? <Subscriptions /> : ''}
+      {view === 'favorites' ? <Favorites /> : ''}
       {view === 'fantasy' ? <Fantasy /> : ''}
       {view === 'settings' ? <Settings /> : ''}
     </Contents>
