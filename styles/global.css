@@ -87,6 +87,36 @@ a:hover {
   background-color: transparent;
 }
 
+/* A page with a #scouting-report prints only the report: the app scrolls inside a fixed-height
+   container, so that has to grow for the report to run onto more than one sheet. */
+@media print {
+  body:has(#scouting-report) * {
+    visibility: hidden;
+  }
+
+  body:has(#scouting-report) .overlay_scroller {
+    height: auto;
+    overflow: visible;
+  }
+
+  #scouting-report,
+  #scouting-report * {
+    visibility: visible;
+  }
+
+  #scouting-report {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none !important;
+  }
+
+  #scouting-report .no-print {
+    display: none !important;
+  }
+}
+
 /* https://stackoverflow.com/questions/61083813/how-to-avoid-internal-autofill-selected-style-to-be-applied */
 input:-webkit-autofill,
 input:-webkit-autofill:focus {

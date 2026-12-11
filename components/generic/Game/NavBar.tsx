@@ -3,6 +3,7 @@
 import { getHeaderHeight, getMarginTop } from './Header/ClientWrapper';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import HelperGame from '@/components/helpers/Game';
+import Organization from '@/components/helpers/Organization';
 import { setDataKey } from '@/redux/features/game-slice';
 import { startTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -62,6 +63,7 @@ const NavBar = () => {
     subTabOptions = {
       team: 'Team',
       player: 'Players',
+      scouting: 'Scouting',
       info: 'Info',
     };
   }
@@ -72,7 +74,8 @@ const NavBar = () => {
   } else if (view === 'trends') {
     subTabOrder = ['stat_compare', 'previous_matchups', 'odds', 'momentum'];
   } else if (view === 'matchup') {
-    subTabOrder = ['team', 'player', 'info'];
+    // the scouting report reads basketball stats, and is tuned to the college game
+    subTabOrder = game.organization_id === Organization.getCBBID() ? ['team', 'player', 'scouting', 'info'] : ['team', 'player', 'info'];
   }
 
   const backgroundColor = theme.header.main;
