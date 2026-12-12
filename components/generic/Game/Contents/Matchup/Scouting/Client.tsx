@@ -7,8 +7,9 @@ import PrintIcon from '@esmalley/react-material-icons/Print';
 import {
   Button, Chip, Columns, Paper, Skeleton, Table, Tbody, Td, Thead, Tr, Typography, useTheme,
 } from '@esmalley/react-material-ui';
-import { Dates, Objector } from '@esmalley/ts-utils';
+import { Color, Dates, Objector } from '@esmalley/ts-utils';
 import { Game, Team } from '@srating-io/types';
+import HelperGeneral from '@/components/helpers/General';
 import HelperTeam from '@/components/helpers/Team';
 import Organization from '@/components/helpers/Organization';
 import Url from '@/components/helpers/Url';
@@ -255,7 +256,18 @@ const ScoutingReport = (
                       style = {Objector.extender({}, clickableStyle, { backgroundColor: getStripe(index) })}
                       onClick = {() => navigation.player(Url.player({ sport, player: { slug: player.slug, player_id: player.player_id } }))}
                     >
-                      <Td style = {cellStyle}>{[player.first_name, player.last_name].filter(Boolean).join(' ') || 'Unknown'}</Td>
+                      <Td style = {cellStyle}>
+                        {player.rank ? (
+                          // the same superscript rank the box score puts before a name, best to worst
+                          <span style = {{
+                            verticalAlign: 'super',
+                            fontSize: 10,
+                            marginRight: 4,
+                            color: player.rank_max ? Color.lerpColor(HelperGeneral.getBestColor(), HelperGeneral.getWorstColor(), player.rank / player.rank_max) : undefined,
+                          }}>{player.rank}</span>
+                        ) : ''}
+                        {[player.first_name, player.last_name].filter(Boolean).join(' ') || 'Unknown'}
+                      </Td>
                       <Td style = {cellStyle}>{player.games}</Td>
                       <Td style = {cellStyle}>{player.mpg.toFixed(1)}</Td>
                       <Td style = {cellStyle}>{player.mpg_last3.toFixed(1)}</Td>
