@@ -1,68 +1,61 @@
 import type { Team } from '@srating-io/types';
 
 /**
- * Labels and formats for the scouting report's metrics, and the edges read off them. The api
- * (team.getScoutingReport) computes and ranks every metric; a rank of 1 is always the better side,
- * or the most of something that has no better side.
+ * Wording for the scouting report (team.getScoutingReport): the keys to a team's wins, the factor
+ * rows for its games against teams like the other side, and the edges read off league ranks.
  */
 
-export type ScoutMetricMeta = {
-  id: string;
-  label: string;
-  tooltip: string;
-  sort?: 'higher' | 'lower';
-  format: (value: number) => string;
-};
-
 const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
+const count = (value: number) => String(Math.round(value));
 const fixed = (value: number) => value.toFixed(1);
 
-// weighted_height_average is in inches
-const inches = (value: number) => `${Math.floor(value / 12)}'${(value % 12).toFixed(1)}"`;
+/**
+ * Each key metric's two sides, finishing "{record} when {team} ..." for the side at or past the
+ * threshold (`above`) and the side short of it (`below`).
+ */
+export const KEY_PHRASES: {[metric: string]: { above: (t: number) => string; below: (t: number) => string }} = {
+  efg: { above: (t) => `shoots an eFG% of ${pct(t)} or better`, below: (t) => `shoots an eFG% under ${pct(t)}` },
+  three_made: { above: (t) => `makes ${count(t)} or more threes`, below: (t) => `makes fewer than ${count(t)} threes` },
+  three_pct: { above: (t) => `shoots ${pct(t)} or better from three`, below: (t) => `shoots under ${pct(t)} from three` },
+  tov_pct: { above: (t) => `turns it over on ${pct(t)} or more of possessions`, below: (t) => `turns it over on less than ${pct(t)} of possessions` },
+  orb_pct: { above: (t) => `rebounds ${pct(t)} or more of its misses`, below: (t) => `rebounds less than ${pct(t)} of its misses` },
+  ftr: { above: (t) => `gets to the line at a ${pct(t)} FT rate or better`, below: (t) => `gets to the line at under a ${pct(t)} FT rate` },
+  opp_efg: { above: (t) => `allows an eFG% of ${pct(t)} or more`, below: (t) => `holds opponents under a ${pct(t)} eFG%` },
+  opp_three_made: { above: (t) => `allows ${count(t)} or more threes`, below: (t) => `allows fewer than ${count(t)} threes` },
+  opp_tov_pct: { above: (t) => `forces turnovers on ${pct(t)} or more of possessions`, below: (t) => `forces turnovers on less than ${pct(t)} of possessions` },
+  drb_pct: { above: (t) => `rebounds ${pct(t)} or more of opponent misses`, below: (t) => `rebounds less than ${pct(t)} of opponent misses` },
+  opp_ftr: { above: (t) => `allows a ${pct(t)} FT rate or more`, below: (t) => `holds opponents under a ${pct(t)} FT rate` },
+  possessions: { above: (t) => `plays ${fixed(t)} or more possessions`, below: (t) => `plays fewer than ${fixed(t)} possessions` },
+};
 
-const meta = (id: string, label: string, tooltip: string, sort: 'higher' | 'lower' | undefined, format: (value: number) => string): ScoutMetricMeta => ({
-  id, label, tooltip, sort, format,
-});
+export const getKeyPhrase = (key: Team.ScoutKey): string => {
+  const phrases = KEY_PHRASES[key.metric];
+  if (!phrases) {
+    return key.metric;
+  }
+  return key.below ? phrases.below(key.threshold) : phrases.above(key.threshold);
+};
 
-export const OFFENSE: ScoutMetricMeta[] = [
-  meta('efg', 'eFG%', 'Effective field goal %, a three worth 1.5 twos', 'higher', pct),
-  meta('tov_pct', 'Turnover %', 'Turnovers per possession', 'lower', pct),
-  meta('orb_pct', 'Off. rebound %', 'Share of their own misses they rebound', 'higher', pct),
-  meta('ftr', 'FT rate', 'Free throw attempts per field goal attempt', 'higher', pct),
-];
+export type FactorRow = {
+  id: string;
+  label: string;
+  format: (value: number) => string;
+  /** Which way is better for the team, to color the change against its season. */
+  better: 'higher' | 'lower' | null;
+};
 
-export const DEFENSE: ScoutMetricMeta[] = [
-  meta('opp_efg', 'Opp. eFG%', 'Effective field goal % allowed', 'lower', pct),
-  meta('opp_tov_pct', 'Forced TO %', 'Opponent turnovers per possession', 'higher', pct),
-  meta('drb_pct', 'Def. rebound %', 'Share of opponent misses they rebound', 'higher', pct),
-  meta('opp_ftr', 'Opp. FT rate', 'Free throw attempts allowed per field goal attempt', 'lower', pct),
-];
-
-export const SHOOTING: ScoutMetricMeta[] = [
-  meta('two_pct', '2P%', 'Two point field goal %', 'higher', pct),
-  meta('three_pct', '3P%', 'Three point field goal %', 'higher', pct),
-  meta('ft_pct', 'FT%', 'Free throw %', 'higher', pct),
-  meta('opp_two_pct', 'Opp. 2P%', 'Two point field goal % allowed', 'lower', pct),
-  meta('opp_three_pct', 'Opp. 3P%', 'Three point field goal % allowed', 'lower', pct),
-];
-
-export const STYLE: ScoutMetricMeta[] = [
-  meta('tempo', 'Tempo', 'Possessions per 40 minutes', undefined, fixed),
-  meta('three_rate', '3PA rate', 'Share of field goal attempts from three', undefined, pct),
-  meta('opp_three_rate', 'Opp. 3PA rate', 'Share of opponent attempts from three', undefined, pct),
-  meta('assist_rate', 'Assist rate', 'Assists per made field goal', 'higher', pct),
-  meta('steal_rate', 'Steal rate', 'Steals per opponent possession', 'higher', pct),
-  meta('block_rate', 'Block rate', 'Blocks per opponent two point attempt', 'higher', pct),
-  meta('two_share', 'Points from 2s', 'Share of points from two point field goals', undefined, pct),
-  meta('three_share', 'Points from 3s', 'Share of points from threes', undefined, pct),
-  meta('ft_share', 'Points from FTs', 'Share of points from free throws', undefined, pct),
-];
-
-export const RATINGS: ScoutMetricMeta[] = [
-  meta('offensive_rating', 'Off. rating', 'Points scored per 100 possessions', 'higher', fixed),
-  meta('defensive_rating', 'Def. rating', 'Points allowed per 100 possessions', 'lower', fixed),
-  meta('adjusted_efficiency_rating', 'Adj. efficiency', 'Net efficiency adjusted for opponents', 'higher', fixed),
-  meta('height', 'Height', 'Minutes-weighted average height', 'higher', inches),
+export const FACTOR_ROWS: FactorRow[] = [
+  { id: 'ppp', label: 'Points per possession', format: (value) => value.toFixed(2), better: 'higher' },
+  { id: 'opp_ppp', label: 'Points allowed per possession', format: (value) => value.toFixed(2), better: 'lower' },
+  { id: 'efg', label: 'eFG%', format: pct, better: 'higher' },
+  { id: 'tov_pct', label: 'Turnover %', format: pct, better: 'lower' },
+  { id: 'orb_pct', label: 'Off. rebound %', format: pct, better: 'higher' },
+  { id: 'ftr', label: 'FT rate', format: pct, better: 'higher' },
+  { id: 'opp_efg', label: 'Opp. eFG%', format: pct, better: 'lower' },
+  { id: 'opp_tov_pct', label: 'Forced TO %', format: pct, better: 'higher' },
+  { id: 'drb_pct', label: 'Def. rebound %', format: pct, better: 'higher' },
+  { id: 'opp_ftr', label: 'Opp. FT rate', format: pct, better: 'lower' },
+  { id: 'possessions', label: 'Possessions', format: fixed, better: null },
 ];
 
 /** One factor seen from both ends: how a team does it on offense, and what it allows on defense. */
@@ -133,7 +126,3 @@ export const getEdges = (
     concerns: edges.filter((edge) => edge.gap <= -MIN_GAP).sort((a, b) => a.gap - b.gap).slice(0, 3),
   };
 };
-
-/** Experience as years, continuity as a share; neither is ranked. */
-export const formatExperience = (value: number | null) => (value === null ? '-' : `${value.toFixed(2)} yrs`);
-export const formatContinuity = (value: number | null) => (value === null ? '-' : `${(value * 100).toFixed(0)}%`);

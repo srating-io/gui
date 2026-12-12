@@ -87,32 +87,32 @@ a:hover {
   background-color: transparent;
 }
 
-/* A page with a #scouting-report prints only the report: the app scrolls inside a fixed-height
-   container, so that has to grow for the report to run onto more than one sheet. */
+/* Printing a report: the page renders a copy into #print-root, straight under body, and sets
+   body.printing. Everything else drops out, so the app shell's fixed-height scroller cannot clip
+   the copy, and the copy runs onto as many sheets as it needs. */
+#print-root {
+  display: none;
+}
+
 @media print {
-  body:has(#scouting-report) * {
-    visibility: hidden;
+  html:has(body.printing),
+  body.printing {
+    height: auto !important;
+    overflow: visible !important;
   }
 
-  body:has(#scouting-report) .overlay_scroller {
-    height: auto;
-    overflow: visible;
+  body.printing > *:not(#print-root) {
+    display: none !important;
   }
 
-  #scouting-report,
-  #scouting-report * {
-    visibility: visible;
+  body.printing > #print-root {
+    display: block;
+    padding: 16px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
-  #scouting-report {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    max-width: none !important;
-  }
-
-  #scouting-report .no-print {
+  #print-root .no-print {
     display: none !important;
   }
 }
