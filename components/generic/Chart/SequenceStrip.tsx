@@ -3,7 +3,11 @@
 import React, { useState } from 'react';
 
 import { Color } from '@esmalley/ts-utils';
-import { Skeleton, Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
+import {
+  IconButton, Skeleton, Tooltip, Typography, useTheme,
+} from '@esmalley/react-material-ui';
+import ExpandLessIcon from '@esmalley/react-material-icons/ExpandLess';
+import ExpandMoreIcon from '@esmalley/react-material-icons/ExpandMore';
 
 import { ChartPalette, getChartPalette } from './palette';
 
@@ -183,6 +187,9 @@ const ChartSequenceStrip = (
     title,
     scaleLow,
     scaleHigh,
+    collapsed = false,
+    onToggle,
+    footer,
   }:
   {
     cells: SequenceCell[];
@@ -190,6 +197,11 @@ const ChartSequenceStrip = (
     /** What the pale end of the ramp means, and what the strong end means. */
     scaleLow: string;
     scaleHigh: string;
+    /** With onToggle, the title gets an expand / collapse button and collapsing hides all but it. */
+    collapsed?: boolean;
+    onToggle?: () => void;
+    /** Shown under the cells while expanded. */
+    footer?: React.ReactNode;
   },
 ) => {
   const theme = useTheme();
@@ -201,9 +213,20 @@ const ChartSequenceStrip = (
 
   return (
     <div style = {{ padding: '0px 5px' }}>
-      <div style = {{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <Typography type = 'body1'>{title || 'Schedule'}</Typography>
-        <div style = {{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style = {{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <div style = {{ display: 'flex', alignItems: 'center' }}>
+          <Typography type = 'body1'>{title || 'Schedule'}</Typography>
+          {onToggle ? (
+            <Tooltip text = {collapsed ? 'Show' : 'Hide'} position = 'top'>
+              <IconButton
+                value = 'toggle'
+                onClick = {onToggle}
+                icon = {collapsed ? <ExpandMoreIcon style = {{ fontSize: 20 }} /> : <ExpandLessIcon style = {{ fontSize: 20 }} />}
+              />
+            </Tooltip>
+          ) : ''}
+        </div>
+        <div style = {{ display: collapsed ? 'none' : 'flex', alignItems: 'center', gap: 6 }}>
           <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{scaleLow}</Typography>
           {/* the ramp itself, so the reader is told what the shading means rather than guessing */}
           <div style = {{
@@ -215,9 +238,14 @@ const ChartSequenceStrip = (
           <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{scaleHigh}</Typography>
         </div>
       </div>
-      <div style = {{ display: 'flex', flexWrap: 'wrap', rowGap: 6, marginTop: 4 }}>
-        {cells.map((cell) => <Cell key = {cell.key} cell = {cell} palette = {palette} />)}
-      </div>
+      {collapsed ? '' : (
+        <>
+          <div style = {{ display: 'flex', flexWrap: 'wrap', rowGap: 6, marginTop: 4 }}>
+            {cells.map((cell) => <Cell key = {cell.key} cell = {cell} palette = {palette} />)}
+          </div>
+          {footer || ''}
+        </>
+      )}
     </div>
   );
 };

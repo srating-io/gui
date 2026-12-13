@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+
+const GLANCE_COLLAPSED_KEY = 'TEAM.SCHEDULE.GLANCE_COLLAPSED';
 
 import Tile from '@/components/generic/Team/Contents/Schedule/Tile';
 import HelperTeam from '@/components/helpers/Team';
@@ -67,6 +69,29 @@ const Client = (
   const theme = useTheme();
   const searchParams = useSearchParams();
   const subview = searchParams?.get('subview') || 'schedule';
+
+  // a per-viewer preference, read after mount so the server and first client render agree
+  const [glanceCollapsed, setGlanceCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(GLANCE_COLLAPSED_KEY) === '1') {
+        setGlanceCollapsed(true);
+      }
+    } catch {
+      // storage can be blocked; the section just stays open
+    }
+  }, []);
+
+  const toggleGlance = () => {
+    const next = !glanceCollapsed;
+    setGlanceCollapsed(next);
+    try {
+      localStorage.setItem(GLANCE_COLLAPSED_KEY, next ? '1' : '0');
+    } catch {
+      // not remembered, which is fine
+    }
+  };
   const predictions = useAppSelector((state) => state.teamReducer.schedulePredictions);
   const scheduleView = useAppSelector((state) => state.teamReducer.scheduleView);
   const showScheduleDifferentials = useAppSelector((state) => state.teamReducer.showScheduleDifferentials);
@@ -292,8 +317,10 @@ const Client = (
           title = 'Season at a glance'
           scaleLow = 'weaker'
           scaleHigh = 'stronger opponent'
+          collapsed = {glanceCollapsed}
+          onToggle = {toggleGlance}
+          footer = {resume ? <QuadGrid resume = {resume} statuses = {Object.fromEntries(sorted_games.map((game) => [game.game_id, game.status]))} /> : null}
         />
-        {resume ? <QuadGrid resume = {resume} statuses = {Object.fromEntries(sorted_games.map((game) => [game.game_id, game.status]))} /> : ''}
       </div>
       {gameContainers}
     </Contents>
