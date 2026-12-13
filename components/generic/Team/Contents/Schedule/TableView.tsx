@@ -16,9 +16,14 @@ import {
 } from '@esmalley/react-material-ui';
 import ContentPasteSearchIcon from '@esmalley/react-material-icons/ContentPasteSearch';
 import Organization from '@/components/helpers/Organization';
+import QuadTag from '@/components/generic/QuadTag';
+import { Team as TeamTypes } from '@srating-io/types';
 
 
-const TableView = ({ sorted_games, team_id }) => {
+const TableView = (
+  { sorted_games, team_id, resumeGames = null }:
+  { sorted_games; team_id: string; resumeGames?: {[game_id: string]: TeamTypes.ResumeGame} | null },
+) => {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const isLoadingPredictions = useAppSelector((state) => state.teamReducer.schedulePredictionsLoading);
@@ -40,6 +45,7 @@ const TableView = ({ sorted_games, team_id }) => {
       id: 'team',
       label: 'Opponent',
     },
+    ...(resumeGames ? [{ id: 'quad', label: 'Quad' }] : []),
     {
       id: 'score',
       label: 'Score',
@@ -104,6 +110,8 @@ const TableView = ({ sorted_games, team_id }) => {
         tableCells.push(<Td key = {j} style = {{ padding: '6px' }}>{`${Game.getStartDate(null)} - ${Game.getStartTime()}`}</Td>);
       } else if (column.id === 'team') {
         tableCells.push(<Td key = {j} style = {{ padding: '6px' }}>{game.home_team_id === team_id ? 'vs' : '@'} {Game.getTeamName(otherSide)}</Td>);
+      } else if (column.id === 'quad') {
+        tableCells.push(<Td key = {j} style = {{ padding: '6px', width: 40 }}><QuadTag game = {resumeGames ? resumeGames[game.game_id] : null} /></Td>);
       } else if (column.id === 'score') {
         let scoreText = '-';
         if (Game.isFinal()) {

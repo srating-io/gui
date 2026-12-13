@@ -14,6 +14,8 @@ import {
 import ContentPasteSearchIcon from '@esmalley/react-material-icons/ContentPasteSearch';
 import { Dates, Objector } from '@esmalley/ts-utils';
 import type { ScheduleTravel } from './Client';
+import { Team } from '@srating-io/types';
+import QuadTag from '@/components/generic/QuadTag';
 
 const padding = 16;
 
@@ -29,6 +31,7 @@ const Travel = (
     game_id_x_site,
     onGameClick,
     onScoutClick,
+    resumeGames,
   }:
   {
     travel: ScheduleTravel | null;
@@ -39,6 +42,8 @@ const Travel = (
     onGameClick: (game_id: string) => void;
     /** Only where a scouting report exists; null hides the column. */
     onScoutClick: ((game_id: string) => void) | null;
+    /** sRating quadrants by game, college basketball only. */
+    resumeGames: {[game_id: string]: Team.ResumeGame} | null;
   },
 ) => {
   const theme = useTheme();
@@ -159,7 +164,10 @@ const Travel = (
                   onClick = {leg.is_return ? undefined : () => onGameClick(leg.game_id)}
                 >
                   <Td style = {cellStyle}>{Dates.format(leg.start_date, 'M j')}</Td>
-                  <Td style = {cellStyle}>{getMatchup(leg)}</Td>
+                  <Td style = {cellStyle}>
+                    {getMatchup(leg)}
+                    {resumeGames && !leg.is_return ? <QuadTag game = {resumeGames[leg.game_id]} style = {{ marginLeft: 6 }} /> : ''}
+                  </Td>
                   <Td style = {cellStyle}>{leg.location_id ? getLegPlace(leg.location_id, locations) : 'Not announced'}</Td>
                   <Td style = {cellStyle}>{leg.from_location_id ? getLegPlace(leg.from_location_id, locations) : '-'}</Td>
                   <Td style = {cellStyle}>{leg.miles === null ? '-' : HelperLocation.formatMiles(leg.miles)}</Td>

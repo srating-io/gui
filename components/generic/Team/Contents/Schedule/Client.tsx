@@ -6,6 +6,7 @@ import Tile from '@/components/generic/Team/Contents/Schedule/Tile';
 import HelperTeam from '@/components/helpers/Team';
 import { useSearchParams } from 'next/navigation';
 import Travel from './Travel';
+import { formatQuadRecord, QUAD_NOTE } from '@/components/helpers/Quad';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import Differentials from './Differentials';
 import { useScrollContext } from '@/contexts/scrollContext';
@@ -57,8 +58,12 @@ export type ScheduleResultsWithPrediction = {
 };
 
 export type ScheduleTravel = Extract<Team.getTravelResults, { travel: unknown }>;
+export type ScheduleResume = Extract<Team.getResumeResults, { games: unknown }>;
 
-const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPrediction, team_id: string, travel: ScheduleTravel | null}) => {
+const Client = (
+  { games, team_id, travel, resume }:
+  { games: ScheduleResultsWithPrediction; team_id: string; travel: ScheduleTravel | null; resume: ScheduleResume | null },
+) => {
   const theme = useTheme();
   const searchParams = useSearchParams();
   const subview = searchParams?.get('subview') || 'schedule';
@@ -154,6 +159,7 @@ const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPredictio
           game_id_x_site = {game_id_x_site}
           onGameClick = {(game_id) => (games[game_id] ? handleGameClick(games[game_id]) : null)}
           onScoutClick = {isCBB ? (game_id) => (games[game_id] ? handleScoutClick(games[game_id]) : null) : null}
+          resumeGames = {resume ? resume.games : null}
         />
       </Contents>
     );
@@ -275,11 +281,17 @@ const Client = ({ games, team_id, travel }: {games: ScheduleResultsWithPredictio
       }
     }
   } else if (scheduleView === 'table') {
-    gameContainers.push(<TableView key = 'table' sorted_games = {sorted_games} team_id = {team_id} />);
+    gameContainers.push(<TableView key = 'table' sorted_games = {sorted_games} team_id = {team_id} resumeGames = {resume ? resume.games : null} />);
   }
 
   return (
     <Contents>
+      {resume ? (
+        <div style = {{ marginBottom: 16 }}>
+          <Typography type = 'subtitle2'>sRating quadrants: {formatQuadRecord(resume.record)}</Typography>
+          <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>{QUAD_NOTE}</Typography>
+        </div>
+      ) : ''}
       <div style = {{ marginBottom: 16 }}>
         <ChartSequenceStrip
           cells = {getStripCells()}
