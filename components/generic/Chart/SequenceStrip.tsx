@@ -214,15 +214,11 @@ const ChartSequenceStrip = (
   return (
     <div style = {{ padding: '0px 5px' }}>
       <div style = {{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <div style = {{ display: 'flex', alignItems: 'center' }}>
+        <div style = {{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick = {onToggle}>
           <Typography type = 'body1'>{title || 'Schedule'}</Typography>
           {onToggle ? (
             <Tooltip text = {collapsed ? 'Show' : 'Hide'} position = 'top'>
-              <IconButton
-                value = 'toggle'
-                onClick = {onToggle}
-                icon = {collapsed ? <ExpandMoreIcon style = {{ fontSize: 20 }} /> : <ExpandLessIcon style = {{ fontSize: 20 }} />}
-              />
+              {collapsed ? <ExpandMoreIcon style = {{ fontSize: 20, margin: '0px 10px', color: theme.info.main }} /> : <ExpandLessIcon style = {{ fontSize: 20, margin: '0px 10px', color: theme.info.main }} />}
             </Tooltip>
           ) : ''}
         </div>
