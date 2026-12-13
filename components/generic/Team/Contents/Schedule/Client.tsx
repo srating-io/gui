@@ -6,7 +6,6 @@ import Tile from '@/components/generic/Team/Contents/Schedule/Tile';
 import HelperTeam from '@/components/helpers/Team';
 import { useSearchParams } from 'next/navigation';
 import Travel from './Travel';
-import { formatQuadRecord, QUAD_NOTE } from '@/components/helpers/Quad';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import Differentials from './Differentials';
 import { useScrollContext } from '@/contexts/scrollContext';
@@ -271,9 +270,9 @@ const Client = (
 
       if (!nextUpcomingGame && (game.status === 'pre' || game.status === 'live')) {
         nextUpcomingGame = true;
-        gameContainers.push(<Tile key = {game.game_id} game = {game} team = {game.teams[team_id]} />);
+        gameContainers.push(<Tile key = {game.game_id} game = {game} team = {game.teams[team_id]} resumeGame = {resume ? resume.games[game.game_id] : null} />);
       } else {
-        gameContainers.push(<Tile key = {game.game_id} game = {game} team = {game.teams[team_id]} />);
+        gameContainers.push(<Tile key = {game.game_id} game = {game} team = {game.teams[team_id]} resumeGame = {resume ? resume.games[game.game_id] : null} />);
       }
 
       if (showScheduleDifferentials || visibleScheduleDifferentials.indexOf(game.game_id) > -1) {
@@ -286,12 +285,6 @@ const Client = (
 
   return (
     <Contents>
-      {resume ? (
-        <div style = {{ marginBottom: 16 }}>
-          <Typography type = 'subtitle2'>sRating quadrants: {formatQuadRecord(resume.record)}</Typography>
-          <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block' }}>{QUAD_NOTE}</Typography>
-        </div>
-      ) : ''}
       <div style = {{ marginBottom: 16 }}>
         <ChartSequenceStrip
           cells = {getStripCells()}

@@ -21,7 +21,8 @@ import Odds from '@/components/helpers/Odds';
 import { Color, Dates } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { IconButton, Paper, Skeleton, Tooltip, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
-import { General } from '@srating-io/types';
+import { General, Team as TeamTypes } from '@srating-io/types';
+import QuadTag from '@/components/generic/QuadTag';
 import { ScheduleGameWithPrediction } from './Client';
 
 
@@ -30,11 +31,14 @@ const Tile = (
     game,
     team,
     showPrediction = true,
+    resumeGame = null,
   }:
   {
     game: ScheduleGameWithPrediction;
     team: General.Team;
     showPrediction?: boolean;
+    /** The game's sRating quadrant, college basketball only. */
+    resumeGame?: TeamTypes.ResumeGame | null;
   },
 ) => {
   const myRef: RefObject<HTMLDivElement | null> = useRef(null);
@@ -207,6 +211,7 @@ const Tile = (
               <Typography style = {titleStyle} type = {'body2'}>
                 <Rank game={game} team_id={game[`${otherSide}_team_id`]} /> <a style = {{ cursor: 'pointer', color: theme.link.primary }} onClick={(e) => { handleTeamClick(e, game[`${otherSide}_team_id`]); }} href = {getTeamHref(game[`${otherSide}_team_id`])}>{Game.getTeamName(otherSide)}</a>
                 {width > 375 ? <Record game={game} team_id={game[`${otherSide}_team_id`]} /> : ''}
+                <QuadTag game = {resumeGame} style = {{ marginLeft: 6 }} />
               </Typography>
             </div>
           </div>
