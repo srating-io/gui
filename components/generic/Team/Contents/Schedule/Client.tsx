@@ -16,6 +16,7 @@ import Url from '@/components/helpers/Url';
 import HelperGeneral from '@/components/helpers/General';
 import Locked from '@/components/generic/Billing/Locked';
 import { ChartSequenceStrip, SequenceCell } from '@/components/generic/Chart';
+import QuadGrid from './QuadGrid';
 import Odds from '@/components/helpers/Odds';
 import { setDataKey } from '@/redux/features/team-slice';
 import { useNavigation } from '@/components/hooks/useNavigation';
@@ -292,6 +293,7 @@ const Client = (
           scaleLow = 'weaker'
           scaleHigh = 'stronger opponent'
         />
+        {resume ? <QuadGrid resume = {resume} statuses = {Object.fromEntries(sorted_games.map((game) => [game.game_id, game.status]))} /> : ''}
       </div>
       {gameContainers}
     </Contents>
