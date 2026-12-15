@@ -5,6 +5,7 @@ import RankTable from '@/components/generic/RankTable';
 import Organization from '@/components/helpers/Organization';
 import Url from '@/components/helpers/Url';
 import TableColumns from '@/components/helpers/TableColumns';
+import { isReleased } from '@/components/helpers/FantasyScoring';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { useAppSelector } from '@/redux/hooks';
 import { Paper, Typography } from '@esmalley/react-material-ui';
@@ -111,27 +112,24 @@ const Roster = (
   };
 
 
-  const getPlayerBoxscoreContent = (): React.JSX.Element => {
-    // The picks are the roster, so they decide which rows exist. Both of these maps arrive
-    // league-wide on the league page, so everything below filters to this entry first.
-    const entry_picks: Fantasy.FantasyEntryPlayer[] = [];
+  // The picks are the roster, so they decide which rows exist. Both of these maps arrive
+  // league-wide on the league page, so everything below filters to this entry first.
+  const entry_picks: Fantasy.FantasyEntryPlayer[] = [];
 
-    for (const fantasy_entry_player_id in fantasy_entry_players) {
-      const fantasy_entry_player = fantasy_entry_players[fantasy_entry_player_id];
+  for (const fantasy_entry_player_id in fantasy_entry_players) {
+    const fantasy_entry_player = fantasy_entry_players[fantasy_entry_player_id];
 
-      if (fantasy_entry_player.fantasy_entry_id === fantasy_entry.fantasy_entry_id) {
-        entry_picks.push(fantasy_entry_player);
-      }
+    if (fantasy_entry_player.fantasy_entry_id === fantasy_entry.fantasy_entry_id) {
+      entry_picks.push(fantasy_entry_player);
     }
+  }
 
-    if (!entry_picks.length) {
-      return (
-        <Paper>
-          <Blank text = 'No players drafted yet!' />
-        </Paper>
-      );
-    }
+  // A released player's points up to his release still count, so he keeps a row of his own.
+  const current_picks = entry_picks.filter((row) => !isReleased(row));
+  const former_picks = entry_picks.filter((row) => isReleased(row));
 
+
+  const getPlayerBoxscoreContent = (picks: Fantasy.FantasyEntryPlayer[], table: string): React.JSX.Element => {
     const ranking_x_entry_player_id: FantasyPlayerStatisticRankings = {};
 
     for (const fantasy_entry_player_statistic_ranking_id in fantasy_entry_player_statistic_rankings) {
@@ -197,7 +195,7 @@ const Roster = (
       has_data: true,
     };
 
-    for (const fantasy_entry_player of entry_picks) {
+    for (const fantasy_entry_player of picks) {
       // a drafted player can go missing from the payload after roster churn, and the chain
       // through player_team_season to player threw on the whole page when it did
       const player_team_season = player_team_seasons[fantasy_entry_player.player_team_season_id];
@@ -310,7 +308,7 @@ const Roster = (
 
     return (
       <RankTable
-        key = {fantasy_entry.fantasy_entry_id}
+        key = {`${fantasy_entry.fantasy_entry_id}-${table}`}
         rows={playerRows}
         footerRow={footerRow}
         columns={playerBoxscoreHeaderColumns}
@@ -329,7 +327,17 @@ const Roster = (
   return (
     <div>
       {showName ? <Typography type = 'subtitle1'>{fantasy_entry.name}</Typography> : null}
-      {getPlayerBoxscoreContent()}
+      {entry_picks.length ? getPlayerBoxscoreContent(current_picks, 'current') : (
+        <Paper>
+          <Blank text = 'No players drafted yet!' />
+        </Paper>
+      )}
+      {former_picks.length ? (
+        <>
+          <Typography type = 'subtitle2' style = {{ marginTop: 10 }}>Former players</Typography>
+          {getPlayerBoxscoreContent(former_picks, 'former')}
+        </>
+      ) : null}
     </div>
   );
 };
