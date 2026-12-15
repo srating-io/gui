@@ -12,12 +12,15 @@ import { Games } from './Games';
 import DraftRecap from './DraftRecap';
 import Trends from './Trends';
 import Summary from './Summary';
+import Daily from './Daily';
+import TodayIcon from '@esmalley/react-material-icons/Today';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { Tab, Typography, useTheme } from '@esmalley/react-material-ui';
 
 
 const VIEWS = {
   OVERVIEW: 'overview',
+  DAILY: 'daily',
   SCHEDULE: 'schedule',
   DRAFT: 'draft',
   TRENDS: 'trends',
@@ -26,6 +29,7 @@ const VIEWS = {
 
 const TABS = [
   { value: VIEWS.OVERVIEW, title: 'Overview' },
+  { value: VIEWS.DAILY, title: 'By day' },
   { value: VIEWS.SCHEDULE, title: 'Schedule' },
   { value: VIEWS.DRAFT, title: 'Draft recap' },
   { value: VIEWS.TRENDS, title: 'Trends' },
@@ -66,6 +70,14 @@ const Client = () => {
   };
 
   const getTabContents = () => {
+    if (selected === VIEWS.DAILY) {
+      return (
+        <Panel icon = {<TodayIcon style = {{ color: theme.info.main, fontSize: 24 }} />} title = 'Points by day' paper = {false}>
+          <Daily />
+        </Panel>
+      );
+    }
+
     if (selected === VIEWS.SCHEDULE) {
       // Each game is already its own Paper, so this section brings no surface of its own.
       return (
