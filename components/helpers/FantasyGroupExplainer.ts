@@ -704,8 +704,8 @@ class FantasyGroupExplainer {
       });
     } else if (draft_scoring_terminology_id === TERMINOLOGY_ID.DRAFT_SCORING.EFFICIENCY_RATING) {
       points.push({
-        text: `All ${DRAFT_ROUNDS} of your players get an efficiency rating, and your score is the total.`,
-        info: 'A rating is points plus rebounds, assists, steals and blocks, minus missed field goals, missed free throws and turnovers, all divided by games played. Because it is a per game rate rather than a season total, a productive player in a handful of games can out-score a steady one who played many.',
+        text: `All ${DRAFT_ROUNDS} of your players earn an efficiency rating every game they play, and your score is the total.`,
+        info: 'A game\'s rating is points plus rebounds, assists, steals and blocks, minus missed field goals, missed free throws and turnovers. Every game adds to the total, so a game a player misses adds nothing.',
       });
     } else if (draft_scoring_terminology_id === TERMINOLOGY_ID.DRAFT_SCORING.ROTO) {
       const ranking = count ?
@@ -717,6 +717,11 @@ class FantasyGroupExplainer {
         info: `The categories are points, rebounds, assists, steals, blocks, three pointers made, field goal percentage, free throw percentage, and turnovers, where fewer is better. ${ranking} Teams that tie split those points. Add up all nine and the highest total wins.`,
       });
     }
+
+    points.push({
+      text: 'A game counts only while the player is on your roster.',
+      info: 'Points are earned game by game, for whoever has the player at tip-off, and each day adds to your total. Your entry\'s By day tab shows what every player earned on each date.',
+    });
 
     points.push({
       text: 'Standings are recalculated once a day.',
