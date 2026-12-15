@@ -11,5 +11,5 @@ export const getQuadTooltip = (game: Team.ResumeGame): string => {
   if (!game.quad) {
     return 'Unranked opponent, so no quadrant';
   }
-  return `sRating Q${game.quad}: opponent ranked #${game.opponent_rank} by srating.io (not the NCAA NET), ${SITE_LABEL[game.site]}`;
+  return `srating.io Q${game.quad}: opponent ranked #${game.opponent_rank} (not the NCAA NET), ${SITE_LABEL[game.site]}`;
 };
