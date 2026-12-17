@@ -102,10 +102,6 @@ const Client = ({
     }
   }
 
-  console.log('coach_team_seasons', coach_team_seasons)
-  console.log('maxSeason', maxSeason)
-  console.log('Object.keys(teams)[0]', Object.keys(teams)[0])
-
   const lastSeason = (season in season_x_team_id ? season : (
     maxSeason || Object.keys(teams)[0]
   ));
@@ -195,8 +191,6 @@ const Client = ({
     };
   });
 
-  console.log('season', season);
-  console.log('lastSeason', lastSeason);
 
   // throw new Error(' todo start here do coachView navigation next')
 
