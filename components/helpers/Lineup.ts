@@ -1,8 +1,9 @@
 import { Team } from '@srating-io/types';
 
 /**
- * Lineups and on/off from team.getLineups: every five-man unit's time together per game. Smaller
- * combinations and on/off are sums of those units, so the filters never need another request.
+ * Lineups and on/off from team.getLineups: every stint the team played, a stretch with the same ten
+ * players on the floor. Lineups, smaller combinations and on/off are sums of stints, so the filters
+ * never need another request.
  */
 
 export type LineupSize = 2 | 3 | 4 | 5;
@@ -62,9 +63,9 @@ export const getGameIds = (data: Exclude<Team.getLineupsResults, { error: string
   return new Set(game_ids);
 };
 
-export const getUnits = (data: Exclude<Team.getLineupsResults, { error: string }>, filters: LineupFilters): Team.LineupUnit[] => {
+export const getStints = (data: Exclude<Team.getLineupsResults, { error: string }>, filters: LineupFilters): Team.LineupStint[] => {
   const game_ids = getGameIds(data, filters);
-  return data.units.filter((unit) => game_ids.has(unit.game_id) && !(filters.excludeGarbage && unit.garbage));
+  return data.stints.filter((stint) => game_ids.has(stint.game_id) && !(filters.excludeGarbage && stint.garbage_time));
 };
 
 const combinations = (ids: string[], size: number): string[][] => {
@@ -85,17 +86,17 @@ const combinations = (ids: string[], size: number): string[][] => {
   return out;
 };
 
-const add = <T extends LineupTotals>(totals: T, unit: Team.LineupUnit): T => ({
+const add = <T extends LineupTotals>(totals: T, unit: Team.LineupStint): T => ({
   ...totals,
-  seconds: totals.seconds + unit.seconds,
+  seconds: totals.seconds + unit.end_seconds - unit.start_seconds,
   possessions: totals.possessions + unit.possessions,
   opponent_possessions: totals.opponent_possessions + unit.opponent_possessions,
   points: totals.points + unit.points,
   opponent_points: totals.opponent_points + unit.opponent_points,
 });
 
-/** Every combination of `size` players that shared the floor, summed across the units. */
-export const combine = (units: Team.LineupUnit[], size: LineupSize): LineupRow[] => {
+/** Every combination of `size` players that shared the floor, summed across the stints. */
+export const combine = (units: Team.LineupStint[], size: LineupSize): LineupRow[] => {
   const rows: {[key: string]: LineupRow} = {};
   const games: {[key: string]: Set<string>} = {};
 
@@ -114,8 +115,8 @@ export const combine = (units: Team.LineupUnit[], size: LineupSize): LineupRow[]
   return Object.values(rows).map((row) => ({ ...row, games: games[row.key].size }));
 };
 
-/** Each player's team totals with them on the floor and on the bench, over the same units. */
-export const getOnOff = (units: Team.LineupUnit[]): OnOffRow[] => {
+/** Each player's team totals with them on the floor and on the bench, over the same stints. */
+export const getOnOff = (units: Team.LineupStint[]): OnOffRow[] => {
   let all = empty();
   const on: {[player_id: string]: LineupTotals} = {};
   const games: {[player_id: string]: Set<string>} = {};

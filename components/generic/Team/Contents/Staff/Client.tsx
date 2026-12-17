@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Chip, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Team } from '@srating-io/types';
 import Organization from '@/components/helpers/Organization';
-import { DEFAULT_FILTERS, getUnits, LineupFilters, LineupSize } from '@/components/helpers/Lineup';
+import { DEFAULT_FILTERS, getStints, LineupFilters, LineupSize } from '@/components/helpers/Lineup';
 import { useAppSelector } from '@/redux/hooks';
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
@@ -53,7 +53,7 @@ const Client = ({ organization_id, data }: { organization_id: string; data: Team
   const setFilter = <K extends keyof LineupFilters>(key: K, value: LineupFilters[K]) => setFilters({ ...filters, [key]: value });
 
   const lineupData = data && !('error' in data) ? data : null;
-  const units = useMemo(() => (lineupData ? getUnits(lineupData, filters) : []), [lineupData, filters]);
+  const stints = useMemo(() => (lineupData ? getStints(lineupData, filters) : []), [lineupData, filters]);
 
   if (!lineupData) {
     return <Typography type = 'body1' style = {{ textAlign: 'center', margin: '20px 0px' }}>Lineups are not available right now.</Typography>;
@@ -67,7 +67,7 @@ const Client = ({ organization_id, data }: { organization_id: string; data: Team
     );
   }
 
-  const gamesUsed = new Set(units.map((unit) => unit.game_id)).size;
+  const gamesUsed = new Set(stints.map((stint) => stint.game_id)).size;
 
   return (
     <div style = {{ maxWidth: 1100, margin: 'auto', padding: '10px 5px' }}>
@@ -89,8 +89,8 @@ const Client = ({ organization_id, data }: { organization_id: string; data: Team
       </Typography>
 
       {subview === 'lineups' ?
-        <Lineups data = {lineupData} units = {units} filters = {filters} sport = {sport} /> :
-        <OnOff data = {lineupData} units = {units} filters = {filters} sport = {sport} />}
+        <Lineups data = {lineupData} stints = {stints} filters = {filters} sport = {sport} /> :
+        <OnOff data = {lineupData} stints = {stints} filters = {filters} sport = {sport} />}
     </div>
   );
 };

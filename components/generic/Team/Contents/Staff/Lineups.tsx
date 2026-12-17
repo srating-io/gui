@@ -29,17 +29,17 @@ const getValue = (row: LineupRow, key: string): number | null => {
  * itself is several players, so it has no single place to go.
  */
 const Lineups = (
-  { data, units, filters, sport }:
-  { data: Exclude<Team.getLineupsResults, { error: string }>; units: Team.LineupUnit[]; filters: LineupFilters; sport: string },
+  { data, stints, filters, sport }:
+  { data: Exclude<Team.getLineupsResults, { error: string }>; stints: Team.LineupStint[]; filters: LineupFilters; sport: string },
 ) => {
   const navigation = useNavigation();
   const { headStyle, cellStyle, getStripe } = useTableStyles();
   const [sort, setSort] = useState<SortState>({ key: 'possessions', descending: true });
 
   const rows = useMemo(() => {
-    const combined = combine(units, filters.size).filter((row) => getPossessions(row) >= filters.minPossessions);
+    const combined = combine(stints, filters.size).filter((row) => getPossessions(row) >= filters.minPossessions);
     return sortRows(combined, sort, getValue);
-  }, [units, filters.size, filters.minPossessions, sort]);
+  }, [stints, filters.size, filters.minPossessions, sort]);
 
   const handleSort = (key: string) => setSort({ key, descending: sort.key === key ? !sort.descending : true });
 

@@ -31,17 +31,17 @@ const makeGetValue = (minPossessions: number) => (row: OnOffRow, key: string): n
  * filters. A minimum applies to the smaller side, so a player who never sits shows nothing off.
  */
 const OnOff = (
-  { data, units, filters, sport }:
-  { data: Exclude<Team.getLineupsResults, { error: string }>; units: Team.LineupUnit[]; filters: LineupFilters; sport: string },
+  { data, stints, filters, sport }:
+  { data: Exclude<Team.getLineupsResults, { error: string }>; stints: Team.LineupStint[]; filters: LineupFilters; sport: string },
 ) => {
   const navigation = useNavigation();
   const { headStyle, cellStyle, clickableStyle, getStripe } = useTableStyles();
   const [sort, setSort] = useState<SortState>({ key: 'diff', descending: true });
 
   const rows = useMemo(() => {
-    const onOff = getOnOff(units).filter((row) => getPossessions(row.on) >= filters.minPossessions);
+    const onOff = getOnOff(stints).filter((row) => getPossessions(row.on) >= filters.minPossessions);
     return sortRows(onOff, sort, makeGetValue(filters.minPossessions));
-  }, [units, filters.minPossessions, sort]);
+  }, [stints, filters.minPossessions, sort]);
 
   const handleSort = (key: string) => setSort({ key, descending: sort.key === key ? !sort.descending : true });
 
