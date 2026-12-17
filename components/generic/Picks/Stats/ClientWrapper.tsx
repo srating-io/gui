@@ -22,7 +22,7 @@ const ClientWrapper = ({ children }) => {
   return (
     <>
       <div style = {{ textAlign: 'center', maxWidth: 700, margin: 'auto' }}>
-        <Typography style = {{ padding: '0px 5px', textAlign: 'center', color: theme.text.secondary }} type='body1'>Below is a break down of my win prediction percentage, and the actual percentage that were correct. You can view the data by date range, the whole season, by day, week or month.</Typography>
+        <Typography style = {{ padding: '0px 5px', textAlign: 'center', color: theme.text.secondary }} type='body1'>Below is a break down of my win prediction percentage, and the actual percentage that were correct. You can view the data by date range, the whole season, by day, week or month. Switch to Margin to see how close the projected score margin came to the final one.</Typography>
         <div style = {{ textAlign: 'center' }}><Button buttonStyle = {{ backgroundColor: theme.amber[700] }} onClick={handleSubscribe} title = {'Subscribe'} value = 'subscribe' /></div>
       </div>
       {children}

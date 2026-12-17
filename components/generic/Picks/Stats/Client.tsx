@@ -1,6 +1,7 @@
 'use client';
 
-import { Paper, Skeleton, Typography, useTheme } from '@esmalley/react-material-ui';
+import { useState } from 'react';
+import { Chip, Paper, Skeleton, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Color, Dates, Objector } from '@esmalley/ts-utils';
 import { CalibrationPoint, ChartCalibration } from '@/components/generic/Chart';
 
@@ -15,9 +16,24 @@ const getOrderedBuckets = () => {
 
 export { getCardStyle, getOrderedBuckets };
 
+/** Lower bound of each miss band in points, matching the api's `margin_${band}_total` keys. */
+const marginBands = [0, 3, 7, 10, 15];
+
+const marginBandLabels = {
+  0: '0-2 pts:',
+  3: '3-6 pts:',
+  7: '7-9 pts:',
+  10: '10-14 pts:',
+  15: '15+ pts:',
+};
+
+// an average miss at or past this many points colors fully worst, for every sport
+const worstMarginError = 20;
+
 
 const Client = ({ date, stats, season }) => {
   const theme = useTheme();
+  const [mode, setMode] = useState<'win' | 'margin'>('win');
 
   const orderedBuckets = getOrderedBuckets();
 
@@ -28,6 +44,63 @@ const Client = ({ date, stats, season }) => {
   }
 
   const statContainers: React.JSX.Element[] = [];
+
+  /**
+   * How far the projected margin landed from the final one: the share of games per miss band and the
+   * average miss. Keys read with a fallback, so an api without the margin sums shows `-`, not NaN.
+   */
+  const getMarginCard = (key: number, label: string | null, bucket, worstColor: string, bestColor: string) => {
+    const marginGames = bucket.margin_games || 0;
+    const averageError = marginGames ? +((bucket.margin_error || 0) / marginGames).toFixed(1) : null;
+
+    const averageStyle: React.CSSProperties = {
+      fontSize: 12,
+      minWidth: 60,
+      textAlign: 'center',
+    };
+
+    if (averageError !== null) {
+      averageStyle.color = Color.lerpColor(worstColor, bestColor, 1 - (Math.min(averageError, worstMarginError) / worstMarginError));
+    }
+
+    const bandContainers: React.JSX.Element[] = [];
+
+    for (const band of marginBands) {
+      const bandGames = bucket[`margin_${band}_total`] || 0;
+      const share = marginGames ? +((bandGames / marginGames) * 100).toFixed(2) : 0;
+
+      bandContainers.push(
+        <div key = {band} style = {{ display: 'flex', justifyContent: 'space-between' }}>
+          <Typography style={{ fontSize: 12, minWidth: 60, color: theme.text.secondary }} type = 'caption'>{marginBandLabels[band]}</Typography>
+          <Typography style={{ fontSize: 12, minWidth: 60, textAlign: 'center' }} type = 'caption'>{`${share}%`}</Typography>
+          <Typography style={{ fontSize: 12, minWidth: 60, textAlign: 'right' }} type = 'caption'>({bandGames})</Typography>
+        </div>,
+      );
+    }
+
+    return (
+      <Paper key = {key} elevation={2} style = {getCardStyle()}>
+        <Typography style={{ fontSize: 14, textAlign: 'center', color: theme.info.dark }} type = 'h6'>{label}</Typography>
+        {
+        averageError === null ? <Typography style = {({ textAlign: 'center', ...averageStyle })} type="h5">-</Typography> :
+        <>
+          <div style = {{ display: 'flex', justifyContent: 'space-between' }}>
+            <Typography style={{ fontSize: 12, minWidth: 60, color: theme.text.secondary }} type = 'caption'>Missed by</Typography>
+            <Typography style={{ fontSize: 12, minWidth: 60, color: theme.text.secondary, textAlign: 'center' }} type = 'caption'>% of games</Typography>
+            <Typography style={{ fontSize: 12, minWidth: 60, color: theme.text.secondary, textAlign: 'right' }} type = 'caption'># games</Typography>
+          </div>
+          {bandContainers}
+          <div style = {{ display: 'flex', justifyContent: 'space-between' }}>
+            <Typography style={{ fontSize: 12, minWidth: 60, color: theme.text.secondary }} type = 'caption'>Avg miss:</Typography>
+            <Typography style={averageStyle} type = 'caption'>{`${averageError} pts`}</Typography>
+            <Typography style={{ fontSize: 12, minWidth: 60, textAlign: 'right' }} type = 'caption'>({marginGames})</Typography>
+          </div>
+        </>
+        }
+      </Paper>
+    );
+  };
+
   if (stats) {
     const todayDate = Dates.format(date, 'M jS');
     const yesterdayDate = Dates.format(Dates.subtract(date, 1, 'days'), 'M jS');
@@ -67,6 +140,11 @@ const Client = ({ date, stats, season }) => {
           label = `Season ${season}`;
         } else if (orderedBuckets[i] === 'career') {
           label = 'All time';
+        }
+
+        if (mode === 'margin') {
+          statContainers.push(getMarginCard(i, label, stats[orderedBuckets[i]], worstColor, bestColor));
+          continue;
         }
 
         const subBucketContainers: React.JSX.Element[] = [];
@@ -177,10 +255,15 @@ const Client = ({ date, stats, season }) => {
     return points;
   };
 
-  const calibrationPoints = getCalibrationPoints();
+  // calibration tests the win percentages, so the margin view has nothing to put in it
+  const calibrationPoints = mode === 'win' ? getCalibrationPoints() : [];
 
   return (
     <>
+      <div style = {{ textAlign: 'center' }}>
+        <Chip style = {{ margin: '5px 5px 10px 5px' }} filled = {mode === 'win'} value = 'win' title = 'Win %' onClick = {() => setMode('win')} />
+        <Chip style = {{ margin: '5px 5px 10px 5px' }} filled = {mode === 'margin'} value = 'margin' title = 'Margin' onClick = {() => setMode('margin')} />
+      </div>
       {
         calibrationPoints.length ?
           <div style = {{ maxWidth: 560, margin: '0px auto 10px auto' }}>
