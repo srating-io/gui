@@ -7,7 +7,23 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setLoading } from '@/redux/features/loading-slice';
 import { ChartResidual, ResidualPoint } from '@/components/generic/Chart';
 import { Dates } from '@esmalley/ts-utils';
+import LockIcon from '@esmalley/react-material-icons/Lock';
 import { Button, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
+
+/** Fake, seeded points for the locked preview; never real games, since the real ones are paid data. */
+const samplePoints: ResidualPoint[] = (() => {
+  const points: ResidualPoint[] = [];
+  let seed = 11;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  for (let i = 0; i < 160; i++) {
+    const predicted = Math.round((random() - 0.4) * 36);
+    points.push({ key: `${i}`, label: '', predicted, actual: Math.round(predicted + ((random() + random() + random() - 1.5) * 20)) });
+  }
+  return points;
+})();
 
 /** `[start_date, home team, away team, projected home margin, actual home margin]`, as `odds.getMarginPoints` sends it. */
 type MarginPoint = [string, string | null, string | null, number, number];
@@ -79,20 +95,28 @@ const MarginChart = ({ organization_id, division_id, season }: { organization_id
   };
 
   if (!isValidSession || refused) {
+    // made-up points behind a blur, so the locked state reads as a teaser rather than a missing chart
     return (
-      <div style = {wrapperStyle}>
-        <Typography type = 'body2' style = {{ textAlign: 'center', color: theme.text.secondary, padding: '10px 5px' }}>
-          Subscribers also get every game of the season plotted here, projected margin against the final.
-        </Typography>
-        {
-          // logged out visitors get the pitch under the cards; a logged in one without a
-          // subscription does not, so this is their only way to it
-          refused ?
-            <div style = {{ textAlign: 'center' }}>
-              <Button buttonStyle = {{ backgroundColor: theme.amber[700] }} onClick = {handleSubscribe} title = 'Subscribe' value = 'subscribe' />
-            </div>
-            : ''
-        }
+      <div style = {{ ...wrapperStyle, position: 'relative' }}>
+        <div aria-hidden style = {{ filter: 'blur(5px)', opacity: 0.5, pointerEvents: 'none', userSelect: 'none' }}>
+          <ChartResidual points = {samplePoints} xLabel = 'Projected home margin' yLabel = 'Actual home margin' caption = ' ' />
+        </div>
+        <div style = {{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          padding: '0px 20px',
+        }}>
+          <LockIcon style = {{ fontSize: 32, color: theme.text.secondary }} />
+          <Typography type = 'body1' style = {{ margin: '8px 0px 12px 0px' }}>
+            Subscribers see every game of the season plotted here, projected margin against the final.
+          </Typography>
+          <Button buttonStyle = {{ backgroundColor: theme.amber[700] }} onClick = {handleSubscribe} title = 'Subscribe' value = 'subscribe' />
+        </div>
       </div>
     );
   }
