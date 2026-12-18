@@ -68,7 +68,8 @@ const MarginChart = ({ organization_id, division_id, season }: { organization_id
     });
   }, [isValidSession, season, organization_id, division_id, loadedSeason]);
 
-  const wrapperStyle: React.CSSProperties = { maxWidth: 560, margin: '0px auto 10px auto' };
+  // narrower than the calibration chart: the scatter is square, and at full width it pushes the cards off screen
+  const wrapperStyle: React.CSSProperties = { maxWidth: 460, margin: '0px auto 10px auto' };
 
   const handleSubscribe = () => {
     dispatch(setLoading(true));

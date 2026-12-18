@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Chip, Paper, Skeleton, Typography, useTheme } from '@esmalley/react-material-ui';
+import InfoOutlinedIcon from '@esmalley/react-material-icons/InfoOutlined';
+import { Button, Chip, Paper, Skeleton, Typography, useTheme } from '@esmalley/react-material-ui';
+import Help from '@/components/generic/Picks/Stats/Help';
 import { Color, Dates, Objector } from '@esmalley/ts-utils';
 import { CalibrationPoint, ChartCalibration } from '@/components/generic/Chart';
 import MarginChart from '@/components/generic/Picks/Stats/MarginChart';
@@ -32,15 +34,11 @@ const marginBandLabels = {
 const worstMarginError = 20;
 
 
-// what each view is grading, said once under the toggle rather than left to the column headers
-const modeDescriptions = {
-  win: 'How often the projected winner won, grouped by how confident the projection was. A well calibrated model wins about 70% of its 70% calls.',
-  margin: 'How far the projected score margin landed from the final margin. Lower is better.',
-};
-
 const Client = ({ date, stats, season, organization_id, division_id }) => {
   const theme = useTheme();
   const [mode, setMode] = useState<'win' | 'margin'>('win');
+  // the explanations live in a modal so the page leads with the chart and the buckets
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const orderedBuckets = getOrderedBuckets();
 
@@ -267,13 +265,18 @@ const Client = ({ date, stats, season, organization_id, division_id }) => {
 
   return (
     <>
-      <div style = {{ textAlign: 'center' }}>
-        <Chip style = {{ margin: '5px 5px 10px 5px' }} filled = {mode === 'win'} value = 'win' title = 'Win %' onClick = {() => setMode('win')} />
-        <Chip style = {{ margin: '5px 5px 10px 5px' }} filled = {mode === 'margin'} value = 'margin' title = 'Margin' onClick = {() => setMode('margin')} />
+      <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', margin: '0px 0px 5px 0px' }}>
+        <Chip style = {{ margin: 5 }} filled = {mode === 'win'} value = 'win' title = 'Win %' onClick = {() => setMode('win')} />
+        <Chip style = {{ margin: 5 }} filled = {mode === 'margin'} value = 'margin' title = 'Margin' onClick = {() => setMode('margin')} />
+        <Button
+          ink
+          title = 'How to read this'
+          value = 'stats-help'
+          onClick = {() => setHelpOpen(true)}
+          endIcon = {<InfoOutlinedIcon style = {{ fontSize: 20, marginLeft: 5 }} />}
+        />
       </div>
-      <Typography type = 'body2' style = {{ textAlign: 'center', color: theme.text.secondary, maxWidth: 560, margin: '0px auto 10px auto', padding: '0px 5px' }}>
-        {modeDescriptions[mode]}
-      </Typography>
+      {helpOpen ? <Help open = {helpOpen} onClose = {() => setHelpOpen(false)} /> : ''}
       {mode === 'margin' ? <MarginChart organization_id = {organization_id} division_id = {division_id} season = {season} /> : ''}
       {
         calibrationPoints.length ?

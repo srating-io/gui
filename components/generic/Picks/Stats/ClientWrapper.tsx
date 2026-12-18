@@ -8,8 +8,8 @@ import AccountHandler from '@/components/generic/AccountHandler';
 import { Button, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 
 /**
- * The accuracy page is the free preview locked visitors get sent to, so it explains itself up top
- * and makes its pitch after the numbers, once they have made the case. Logged in visitors skip it.
+ * The accuracy page is the free preview locked visitors get sent to, so it makes its pitch after
+ * the numbers, once they have made the case. Logged in visitors skip it.
  */
 const ClientWrapper = ({ children }) => {
   const theme = useTheme();
@@ -28,13 +28,6 @@ const ClientWrapper = ({ children }) => {
 
   return (
     <>
-      <div style = {{ textAlign: 'center', maxWidth: 700, margin: '0px auto 10px auto', padding: '0px 5px' }}>
-        <Typography type = 'h6'>Projection accuracy</Typography>
-        <Typography style = {{ color: theme.text.secondary }} type = 'body1'>
-          Before every game the model gives each team a win probability and projects the final score.
-          Here is how those calls held up against the results, today, over the past week and month, this season and all time.
-        </Typography>
-      </div>
       {children}
       {
         isValidSession ? '' :
