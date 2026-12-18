@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Chip, Paper, Skeleton, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Color, Dates, Objector } from '@esmalley/ts-utils';
 import { CalibrationPoint, ChartCalibration } from '@/components/generic/Chart';
+import MarginChart from '@/components/generic/Picks/Stats/MarginChart';
 
 
 const getCardStyle = () => {
@@ -31,7 +32,13 @@ const marginBandLabels = {
 const worstMarginError = 20;
 
 
-const Client = ({ date, stats, season }) => {
+// what each view is grading, said once under the toggle rather than left to the column headers
+const modeDescriptions = {
+  win: 'How often the projected winner won, grouped by how confident the projection was. A well calibrated model wins about 70% of its 70% calls.',
+  margin: 'How far the projected score margin landed from the final margin. Lower is better.',
+};
+
+const Client = ({ date, stats, season, organization_id, division_id }) => {
   const theme = useTheme();
   const [mode, setMode] = useState<'win' | 'margin'>('win');
 
@@ -264,6 +271,10 @@ const Client = ({ date, stats, season }) => {
         <Chip style = {{ margin: '5px 5px 10px 5px' }} filled = {mode === 'win'} value = 'win' title = 'Win %' onClick = {() => setMode('win')} />
         <Chip style = {{ margin: '5px 5px 10px 5px' }} filled = {mode === 'margin'} value = 'margin' title = 'Margin' onClick = {() => setMode('margin')} />
       </div>
+      <Typography type = 'body2' style = {{ textAlign: 'center', color: theme.text.secondary, maxWidth: 560, margin: '0px auto 10px auto', padding: '0px 5px' }}>
+        {modeDescriptions[mode]}
+      </Typography>
+      {mode === 'margin' ? <MarginChart organization_id = {organization_id} division_id = {division_id} season = {season} /> : ''}
       {
         calibrationPoints.length ?
           <div style = {{ maxWidth: 560, margin: '0px auto 10px auto' }}>
