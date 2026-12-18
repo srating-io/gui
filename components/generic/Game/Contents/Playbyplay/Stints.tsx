@@ -248,7 +248,7 @@ const Stints = ({ game, data }: { game: General.Game; data: StintData }) => {
           );
         })}
         <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', margin: '10px 0px' }}>
-          {'Incomplete games are replayed once a day from the stored play-by-play. To see the exact plays behind these counts: ' +
+          {'To see the exact plays behind these counts: ' +
             `py processors/processNCAALineups.py ${game.season} --dry-run --explain --game ${game.game_id}`}
         </Typography>
         {renderChecks(STATUS_CHECK_ROWS)}
