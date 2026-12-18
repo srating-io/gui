@@ -53,7 +53,8 @@ const Client = (
     return +a.order > +b.order ? -1 : 1;
   });
 
-  const stints: StintData | null = stint_data && !('error' in stint_data) && stint_data.stints.length ? stint_data : null;
+  // an incomplete game has status rows but no stints, and still gets the view so it can say why
+  const stints: StintData | null = stint_data && !('error' in stint_data) && (stint_data.stints.length || stint_data.statuses.length) ? stint_data : null;
 
   return (
     <Contents>

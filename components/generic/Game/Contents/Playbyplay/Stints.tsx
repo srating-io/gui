@@ -9,7 +9,7 @@ import HelperGeneral from '@/components/helpers/General';
 import Organization from '@/components/helpers/Organization';
 import Url from '@/components/helpers/Url';
 import {
-  formatLength, getLineupColors, getMinutes, getPairs, getPeriods, getPlayerIds, getSeconds, getTeamCheck,
+  formatLength, getIncompleteReasons, getLineupColors, getMinutes, getPairs, getPeriods, getPlayerIds, getSeconds, getTeamCheck,
   isMinutesOff, MINUTES_TOLERANCE, StintData, StintPair, TeamCheck,
 } from '@/components/helpers/Stint';
 import { useNavigation } from '@/components/hooks/useNavigation';
@@ -49,6 +49,9 @@ const CHECK_ROWS: CheckRow[] = [
   ['Garbage time', (c) => ({ text: formatLength(c.garbage_seconds), ok: null })],
   [`Players off box minutes by ${MINUTES_TOLERANCE}+`, (c) => ({ text: String(c.minutes_off), ok: c.minutes_off === 0 })],
 ];
+
+/** The rows read from game_stint_status, all an incomplete game has. */
+const STATUS_CHECK_ROWS = CHECK_ROWS.slice(0, 7);
 
 const LANE_HEIGHT = 26;
 const MARKER_HEIGHT = 5;
@@ -200,6 +203,59 @@ const Stints = ({ game, data }: { game: General.Game; data: StintData }) => {
     );
   };
 
+  const renderChecks = (rows: CheckRow[]) => (
+    <div style = {{ overflowX: 'auto', marginBottom: 20 }}>
+      <Table>
+        <Thead>
+          <Tr>
+            <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>Check</Typography></Td>
+            <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>{names.away}</Typography></Td>
+            <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>{names.home}</Typography></Td>
+          </Tr>
+        </Thead>
+        <Tbody>
+          {rows.map(([label, getValue], index) => {
+            const away = getValue(checks.away);
+            const home = getValue(checks.home);
+            return (
+              <Tr key = {label} style = {{ backgroundColor: getStripe(index) }}>
+                <Td style = {cellStyle}>{label}</Td>
+                <Td style = {{ ...cellStyle, color: okColor(away.ok), fontWeight: away.ok === false ? 700 : 400 }}>{away.text}</Td>
+                <Td style = {{ ...cellStyle, color: okColor(home.ok), fontWeight: home.ok === false ? 700 : 400 }}>{home.text}</Td>
+              </Tr>
+            );
+          })}
+        </Tbody>
+      </Table>
+    </div>
+  );
+
+  if (!data.stints.length) {
+    // stints are saved for both teams or neither, so an incomplete game only has its status rows
+    return (
+      <div style = {{ maxWidth: 1400, margin: 'auto' }}>
+        <Typography type = 'body1' style = {{ marginBottom: 6 }}>No stints were saved for this game.</Typography>
+        {(['away', 'home'] as Side[]).map((side) => {
+          const reasons = getIncompleteReasons(checks[side].status);
+          let text = reasons.join('; ');
+          if (!reasons.length) {
+            text = 'complete, but stints are only saved when both teams are complete';
+          }
+          return (
+            <Typography key = {side} type = 'body2' style = {{ color: reasons.length ? worst : theme.text.secondary }}>
+              {`${Game.getTeamName(side)}: ${text}`}
+            </Typography>
+          );
+        })}
+        <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', margin: '10px 0px' }}>
+          {'Incomplete games are replayed once a day from the stored play-by-play. To see the exact plays behind these counts: ' +
+            `py processors/processNCAALineups.py ${game.season} --dry-run --explain --game ${game.game_id}`}
+        </Typography>
+        {renderChecks(STATUS_CHECK_ROWS)}
+      </div>
+    );
+  }
+
   return (
     <div style = {{ maxWidth: 1400, margin: 'auto' }}>
       <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginBottom: 10 }}>
@@ -208,30 +264,7 @@ const Stints = ({ game, data }: { game: General.Game; data: StintData }) => {
           'Bold names came in that stint. Faded blocks are garbage time. Click a block or a row to match them up.'}
       </Typography>
 
-      <div style = {{ overflowX: 'auto', marginBottom: 20 }}>
-        <Table>
-          <Thead>
-            <Tr>
-              <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>Check</Typography></Td>
-              <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>{names.away}</Typography></Td>
-              <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>{names.home}</Typography></Td>
-            </Tr>
-          </Thead>
-          <Tbody>
-            {CHECK_ROWS.map(([label, getValue], index) => {
-              const away = getValue(checks.away);
-              const home = getValue(checks.home);
-              return (
-                <Tr key = {label} style = {{ backgroundColor: getStripe(index) }}>
-                  <Td style = {cellStyle}>{label}</Td>
-                  <Td style = {{ ...cellStyle, color: okColor(away.ok), fontWeight: away.ok === false ? 700 : 400 }}>{away.text}</Td>
-                  <Td style = {{ ...cellStyle, color: okColor(home.ok), fontWeight: home.ok === false ? 700 : 400 }}>{home.text}</Td>
-                </Tr>
-              );
-            })}
-          </Tbody>
-        </Table>
-      </div>
+      {renderChecks(CHECK_ROWS)}
 
       <div style = {{ display: 'flex', marginBottom: 20 }} onMouseLeave = {() => setActive(null)}>
         <div style = {{ width: 50, flexShrink: 0, paddingTop: MARKER_HEIGHT + 2 }}>

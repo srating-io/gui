@@ -272,3 +272,33 @@ export const formatLength = (seconds: number) => {
   const whole = Math.abs(Math.round(seconds));
   return `${seconds < 0 ? '-' : ''}${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 };
+
+/**
+ * Why a team's rows did not come out complete, in the scraper's own terms (processNCAALineups
+ * build_lineups). Empty when the team is complete.
+ */
+export const getIncompleteReasons = (status: GameStint.Status | null): string[] => {
+  if (!status) {
+    return ['no status row'];
+  }
+  if (status.complete) {
+    return [];
+  }
+  if (!status.seconds_expected) {
+    return ['no usable play-by-play on the official page'];
+  }
+  const reasons: string[] = [];
+  if (!status.score_matched) {
+    reasons.push('the scoring plays do not add up to the final score');
+  }
+  if (status.seconds_five < status.seconds_expected - 1) {
+    reasons.push(`five players on the floor for ${status.seconds_five} of ${status.seconds_expected} seconds`);
+  }
+  if (status.inferred_players > 1) {
+    reasons.push(`${status.inferred_players} starters had to be inferred`);
+  }
+  if (status.unmatched_players > 0) {
+    reasons.push(`${status.unmatched_players} name${status.unmatched_players === 1 ? '' : 's'} on the page not matched to the box score`);
+  }
+  return reasons;
+};
