@@ -9,7 +9,7 @@ import HelperGeneral from '@/components/helpers/General';
 import Organization from '@/components/helpers/Organization';
 import Url from '@/components/helpers/Url';
 import {
-  formatLength, getLineupColor, getMinutes, getPairs, getPeriods, getPlayerIds, getSeconds, getTeamCheck,
+  formatLength, getLineupColors, getMinutes, getPairs, getPeriods, getPlayerIds, getSeconds, getTeamCheck,
   isMinutesOff, MINUTES_TOLERANCE, StintData, StintPair, TeamCheck,
 } from '@/components/helpers/Stint';
 import { useNavigation } from '@/components/hooks/useNavigation';
@@ -76,6 +76,7 @@ const Stints = ({ game, data }: { game: General.Game; data: StintData }) => {
   const team_ids = { away: game.away_team_id, home: game.home_team_id };
 
   const pairs = useMemo(() => getPairs(data, game.away_team_id, game.home_team_id), [data, game.away_team_id, game.home_team_id]);
+  const colors = useMemo(() => getLineupColors(pairs, dark), [pairs, dark]);
   const periods = useMemo(() => getPeriods(data), [data]);
   const minutes = useMemo(() => getMinutes(data), [data]);
   const checks = useMemo(() => ({
@@ -112,7 +113,7 @@ const Stints = ({ game, data }: { game: General.Game; data: StintData }) => {
     }
     return (
       <span style = {{ display: 'inline-flex', alignItems: 'center' }}>
-        <span title = {stint.lineup_key} style = {{ width: 10, height: 10, borderRadius: 2, marginRight: 6, flexShrink: 0, backgroundColor: getLineupColor(stint.lineup_key, dark) }} />
+        <span title = {stint.lineup_key} style = {{ width: 10, height: 10, borderRadius: 2, marginRight: 6, flexShrink: 0, backgroundColor: colors.get(stint.lineup_key) }} />
         {getPlayerIds(stint).map((player_id, i) => {
           const player = data.players[player_id];
           const entered = pair.entered[side].has(player_id);
@@ -148,7 +149,7 @@ const Stints = ({ game, data }: { game: General.Game; data: StintData }) => {
           y = {y}
           width = {Math.max((getSeconds(stint) / total) * 1000, 0.5)}
           height = {LANE_HEIGHT}
-          fill = {getLineupColor(stint.lineup_key, dark)}
+          fill = {colors.get(stint.lineup_key)}
           fillOpacity = {stint.garbage_time ? 0.35 : 1}
           stroke = {isActive ? theme.text.primary : theme.background.main}
           strokeWidth = {isActive ? 2 : 0.5}

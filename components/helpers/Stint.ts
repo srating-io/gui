@@ -241,11 +241,30 @@ export const getTeamCheck = (
   return check;
 };
 
-/** A stable color per five, so the same lineup reads the same on the timeline and in the rows. */
-export const getLineupColor = (lineup_key: string, dark: boolean) => {
-  const hue = parseInt(lineup_key.slice(0, 6), 16) % 360;
-  const tone = parseInt(lineup_key.slice(6, 8), 16) % 3;
-  return `hsl(${hue}, ${55 + tone * 10}%, ${dark ? 55 : 45}%)`;
+const GOLDEN_ANGLE = 137.508;
+const START_HUE: {[side in Side]: number} = { away: 210, home: 30 };
+
+/**
+ * A color per five, handed out per team in the order fives first take the floor, so a sub always
+ * changes the color. Hashing the lineup key put different fives a few degrees apart.
+ */
+export const getLineupColors = (pairs: StintPair[], dark: boolean): Map<string, string> => {
+  const colors = new Map<string, string>();
+  for (const side of ['away', 'home'] as Side[]) {
+    let count = 0;
+    for (const pair of pairs) {
+      const stint = pair[side];
+      if (!stint || colors.has(stint.lineup_key)) {
+        continue;
+      }
+      // Golden-angle hues sit close only for indexes 13+ apart; the lightness step splits those
+      const hue = Math.round((START_HUE[side] + count * GOLDEN_ANGLE) % 360);
+      const lightness = (dark ? 50 : 38) + (count % 3) * 8;
+      colors.set(stint.lineup_key, `hsl(${hue}, 60%, ${lightness}%)`);
+      count++;
+    }
+  }
+  return colors;
 };
 
 /** Seconds as M:SS; a broken row can be negative. */
