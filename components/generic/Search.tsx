@@ -4,6 +4,7 @@ import Url from '@/components/helpers/Url';
 
 import { useRef, useState } from 'react';
 import useDebounce from '@/components/hooks/useDebounce';
+import { useElementWidth } from '@/components/hooks/useElementWidth';
 import SearchIcon from '@esmalley/react-material-icons/Search';
 
 import { useClientAPI } from '../clientAPI';
@@ -60,12 +61,14 @@ const Search = (
 
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [anchorSearch, setAnchorSearch] = useState<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  // the input grows on focus with a transition, so a width read at render lands mid-animation and sticks
+  const anchorWidth = useElementWidth(anchorSearch);
 
   const inputHandler = new Inputs();
 
   const menuStyle = {
     marginTop: 10,
-    width: (anchorSearch?.clientWidth),
+    width: anchorWidth ?? undefined,
   };
 
 
