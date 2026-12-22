@@ -62,9 +62,10 @@ const SubNavBar = ({ view }) => {
 
   const subHeaderHeight = getSubNavHeaderHeight();
 
-  const minSubBarWidth = 75;
+  // phones get narrow side columns so the tabs between them keep their full labels
+  const wide = '@media (min-width:600px)';
 
-  const subHeaderStyle: React.CSSProperties = {
+  const subHeaderStyle = {
     height: subHeaderHeight,
     position: 'fixed',
     backgroundColor: theme.background.main,
@@ -75,8 +76,22 @@ const SubNavBar = ({ view }) => {
     top: getHeaderHeight() + getMarginTop() + getNavHeaderHeight(),
     left: 0,
     right: 0,
-    padding: '0px 20px',
+    padding: '0px 8px',
+    [wide]: { padding: '0px 20px' },
   };
+
+  const sideStyle = {
+    minWidth: 40,
+    flexShrink: 0,
+    display: 'flex',
+    [wide]: { minWidth: 75 },
+  };
+
+  const tabStyle = {
+    minWidth: 64,
+    whiteSpace: 'nowrap',
+    [wide]: { minWidth: 100 },
+  } as React.CSSProperties;
 
   const leftButtons: React.JSX.Element[] = [];
   const middleButtons: React.JSX.Element[] = [];
@@ -149,13 +164,15 @@ const SubNavBar = ({ view }) => {
 
     for (let i = 0; i < tabOrder.length; i++) {
       const selected = tabOrder[i] === subview;
-      tabs.push(<Tab key = {tabOrder[i]} title = {tabOptions[tabOrder[i]]} value = {tabOrder[i]} selected = {selected} onClick={handleTabClick}/>);
+      tabs.push(<Tab key = {tabOrder[i]} title = {tabOptions[tabOrder[i]]} value = {tabOrder[i]} selected = {selected} onClick={handleTabClick} buttonStyle = {tabStyle} />);
     }
 
-
+    // auto margins center the tabs; justify-content: center would push an overflowing first tab out of scroll reach
     middleButtons.push(
-      <div key = {subview} style = {{ width: '100%', display: 'flex', justifyContent: 'center', overflowX: 'scroll', overflowY: 'hidden', scrollbarWidth: 'none' }}>
-        {tabs}
+      <div key = {subview} style = {{ width: '100%', display: 'flex', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
+        <div style = {{ display: 'flex', margin: '0px auto' }}>
+          {tabs}
+        </div>
       </div>,
     );
   }
@@ -175,16 +192,16 @@ const SubNavBar = ({ view }) => {
   }
 
   return (
-    <div style = {subHeaderStyle}>
-      <div style = {{ minWidth: minSubBarWidth, display: 'flex' }}>
+    <div className = {Style.getStyleClassName(subHeaderStyle)}>
+      <div className = {Style.getStyleClassName(sideStyle)}>
         {leftButtons}
       </div>
 
-      <div style = {{ minWidth: minSubBarWidth, display: 'flex' }}>
+      <div style = {{ flex: 1, minWidth: 0, display: 'flex' }}>
         {middleButtons}
       </div>
 
-      <div style = {{ minWidth: minSubBarWidth, display: 'flex', justifyContent: 'end' }}>
+      <div className = {Style.getStyleClassName({ ...sideStyle, justifyContent: 'end' })}>
         {rightButtons}
       </div>
     </div>
