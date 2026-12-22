@@ -61,7 +61,7 @@ const Client = (
       {stints ? (
         <div style = {{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
           <Chip style = {{ margin: '0px 5px' }} title = 'Plays' value = 'plays' filled = {view === 'plays'} onClick = {() => setView('plays')} />
-          <Chip style = {{ margin: '0px 5px' }} title = 'Stints' value = 'stints' filled = {view === 'stints'} onClick = {() => setView('stints')} />
+          <Chip style = {{ margin: '0px 5px' }} title = {stints.stints.length ? 'Stints' : 'Stints (incomplete)'} value = 'stints' filled = {view === 'stints'} onClick = {() => setView('stints')} />
         </div>
       ) : ''}
       {stints && view === 'stints' ? <Stints game = {game} data = {stints} /> : ''}
