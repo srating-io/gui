@@ -28,7 +28,7 @@ const SubNavBar = ({ view }) => {
   const showScheduleDifferentials = useAppSelector((state) => state.teamReducer.showScheduleDifferentials);
   const showScheduleHistoricalRankRecord = useAppSelector((state) => state.teamReducer.showScheduleHistoricalRankRecord);
   const statsCharts = useAppSelector((state) => state.teamReducer.statsCharts);
-  const defaultSubview = { schedule: 'schedule', stats: 'team', staff: 'lineups' }[view] || 'stats';
+  const defaultSubview = { schedule: 'schedule', stats: 'team' }[view] || 'stats';
   // the url, not the slice: the server render has no slice value, so reading it there mismatches on hydration
   const searchParams = useSearchParams();
   const subview = searchParams?.get('subview') || defaultSubview;
@@ -49,12 +49,6 @@ const SubNavBar = ({ view }) => {
       team: 'Team',
       player: 'Players',
       info: 'Info',
-    };
-  } else if (view === 'staff') {
-    tabOrder = ['lineups', 'onoff'];
-    tabOptions = {
-      lineups: 'Lineups',
-      onoff: 'On / Off',
     };
   } else if (view === 'trends') {
     tabOrder = ['stats', 'accuracy', 'ranking'];

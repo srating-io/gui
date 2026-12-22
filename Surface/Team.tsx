@@ -15,16 +15,12 @@ import StatsClientWrapper from '@/components/generic/Team/Contents/Stats/ClientW
 import StatsServer from '@/components/generic/Team/Contents/Stats/Server';
 
 import TrendsClientWrapper from '@/components/generic/Team/Contents/Trends/ClientWrapper';
-import StaffClientWrapper from '@/components/generic/Team/Contents/Staff/ClientWrapper';
-import StaffServer from '@/components/generic/Team/Contents/Staff/Server';
 import TrendsServer from '@/components/generic/Team/Contents/Trends/Server';
 import { Suspense } from 'react';
 import { ClientSkeleton as HeaderClientSkeleton } from '@/components/generic/Team/Header/Client';
 import { ClientSkeleton as ScheduleClientSkeleton } from '@/components/generic/Team/Contents/Schedule/Client';
 import { ClientSkeleton as StatsClientSkeleton } from '@/components/generic/Team/Contents/Stats/Client';
 import { ClientSkeleton as TrendsClientSkeleton } from '@/components/generic/Team/Contents/Trends/Client';
-import { ClientSkeleton as StaffClientSkeleton } from '@/components/generic/Team/Contents/Staff/Client';
-import Division from '@/components/helpers/Division';
 import Organization from '@/components/helpers/Organization';
 import Slug from '@/components/helpers/Slug';
 import { notFound } from 'next/navigation';
@@ -167,9 +163,6 @@ class Team extends Surface {
     }
     const organization_id = this.getOrganizationID();
 
-    // lineups come from the stats.ncaa.org play-by-play, which only the CBB D1 scraper reads
-    const staff = organization_id === Organization.getCBBID() && division_id === Division.getD1();
-
     const getContent = () => {
       if (view === 'schedule') {
         return (
@@ -208,16 +201,6 @@ class Team extends Surface {
         );
       }
 
-      if (view === 'staff' && staff) {
-        return (
-          <StaffClientWrapper>
-            <Suspense key = {`${organization_id}-${season}`} fallback = {<StaffClientSkeleton />}>
-              <StaffServer organization_id={organization_id} division_id={division_id} team_id = {team_id} season = {season} />
-            </Suspense>
-          </StaffClientWrapper>
-        );
-      }
-
       return <></>;
     };
 
@@ -230,7 +213,7 @@ class Team extends Surface {
               <HeaderServer organization_id={organization_id} division_id={division_id} season = {season} team_id = {team_id} />
             </Suspense>
           </HeaderClientWrapper>
-          <NavBar view = {view} staff = {staff} />
+          <NavBar view = {view} />
           <ContentsWrapper>
             {getContent()}
           </ContentsWrapper>

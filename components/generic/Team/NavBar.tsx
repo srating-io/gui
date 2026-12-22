@@ -25,7 +25,7 @@ export { getNavHeaderHeight };
  * store is empty while the server renders and the markup marked the wrong tab selected -- which
  * React then had to throw away and regenerate.
  */
-const NavBar = ({ view: serverView, staff = false }: { view?: string; staff?: boolean }) => {
+const NavBar = ({ view: serverView }: { view?: string }) => {
   const dispatch = useAppDispatch();
   const theme = useTheme();
   const router = useRouter();
@@ -37,13 +37,12 @@ const NavBar = ({ view: serverView, staff = false }: { view?: string; staff?: bo
   // the selector is read first on purpose - putting it after `||` would call a hook conditionally
   const view = serverView || storeView || 'schedule';
 
-  const tabOrder = ['schedule', 'stats', 'trends', ...(staff ? ['staff'] : [])];
+  const tabOrder = ['schedule', 'stats', 'trends'];
 
   const tabOptions = {
     schedule: 'Schedule',
     stats: 'Stats / Roster',
     trends: 'Trends',
-    staff: 'Staff',
   };
 
   const backgroundColor = theme.header.main;
