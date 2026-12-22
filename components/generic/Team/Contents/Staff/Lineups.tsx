@@ -7,8 +7,9 @@ import Url from '@/components/helpers/Url';
 import { combine, getPossessions, getRatings, LineupFilters, LineupRow } from '@/components/helpers/Lineup';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import {
-  formatMinutes, formatNet, formatRating, getNetColor, getPlayerName, PlayerRank, SortHead, SortState, sortRows, useTableStyles,
+  formatMinutes, formatNet, formatRating, getNetColor, getPlayerName, PlayerRank, SortHead, SortState, sortRows,
 } from './shared';
+import { useTableStyles } from '@/components/hooks/useTableStyles';
 
 const getValue = (row: LineupRow, key: string): number | null => {
   if (key === 'minutes') {

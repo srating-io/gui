@@ -8,8 +8,9 @@ import Url from '@/components/helpers/Url';
 import { getOnOff, getPossessions, getRatings, LineupFilters, OnOffRow } from '@/components/helpers/Lineup';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import {
-  formatMinutes, formatNet, formatRating, getNetColor, getPlayerName, PlayerRank, SortHead, SortState, sortRows, useTableStyles,
+  formatMinutes, formatNet, formatRating, getNetColor, getPlayerName, PlayerRank, SortHead, SortState, sortRows,
 } from './shared';
+import { useTableStyles } from '@/components/hooks/useTableStyles';
 
 const makeGetValue = (minPossessions: number) => (row: OnOffRow, key: string): number | null => {
   const on = getRatings(row.on);

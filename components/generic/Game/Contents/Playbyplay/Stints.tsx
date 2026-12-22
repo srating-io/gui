@@ -14,7 +14,7 @@ import {
 } from '@/components/helpers/Stint';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { useAppSelector } from '@/redux/hooks';
-import { useTableStyles } from '@/components/generic/Team/Contents/Staff/shared';
+import { useTableStyles } from '@/components/hooks/useTableStyles';
 
 type Side = 'away' | 'home';
 
