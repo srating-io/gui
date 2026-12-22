@@ -291,7 +291,8 @@ export const getIncompleteReasons = (status: GameStint.Status | null): string[] 
   if (!status.score_matched) {
     reasons.push('the scoring plays do not add up to the final score');
   }
-  if (status.seconds_five < status.seconds_expected - 1) {
+  // the scraper's bar is the whole game, and seconds_five is stored rounded down
+  if (status.seconds_five < status.seconds_expected) {
     reasons.push(`five players on the floor for ${status.seconds_five} of ${status.seconds_expected} seconds`);
   }
   if (status.inferred_players > 1) {
