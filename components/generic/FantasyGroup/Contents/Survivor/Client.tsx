@@ -246,8 +246,7 @@ const Client = (
   if (!ordered.length) {
     return (
       <div style = {{ padding: 5, maxWidth: 1200, margin: 'auto' }}>
-        <Paper style = {{ padding: 16 }}>
-          <Typography type = 'body1'>Nothing to choose yet.</Typography>
+        <Paper title = 'Nothing to choose yet' style = {{ padding: 16 }}>
           <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
             The first round appears once the schedule for it is known.
           </Typography>
@@ -336,7 +335,8 @@ const Client = (
                   key = {row.fantasy_entry_id}
                   value = {row.fantasy_entry_id}
                   title = {`${row.name}${+row.eliminated === 1 ? ' (out)' : ''}`}
-                  ink = {fantasy_entry ? row.fantasy_entry_id !== fantasy_entry.fantasy_entry_id : true}
+                  ink = {!fantasy_entry || row.fantasy_entry_id !== fantasy_entry.fantasy_entry_id}
+                  outline = {!!fantasy_entry && row.fantasy_entry_id === fantasy_entry.fantasy_entry_id}
                   onClick = {() => setSelectedEntryID(row.fantasy_entry_id)}
                 />
               ))}
@@ -368,6 +368,7 @@ const Client = (
                 value = {row.fantasy_slate_id}
                 title = {getSlateLabel(row)}
                 ink = {row.fantasy_slate_id !== selectedSlateID}
+                outline = {row.fantasy_slate_id === selectedSlateID}
                 onClick = {() => setSelectedSlateID(row.fantasy_slate_id)}
               />
             ))}
@@ -375,65 +376,65 @@ const Client = (
         )
       }
 
-      <Paper style = {{ padding: 16, marginBottom: 12 }}>
-        <Typography type = 'h6'>{getSlateLabel(fantasy_slate)}</Typography>
-        <Typography type = 'body1' style = {{ color: theme.text.secondary }}>
-          {
-            fantasy_slate && !locked && fantasy_slate.lock_datetime
-              ? `Closes ${Dates.format(Dates.parse(fantasy_slate.lock_datetime, true), 'M jS @ g:i a')}`
-              : 'Closed'
-          }
-        </Typography>
-        <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-          {`${alive} of ${total} still alive`}
-          {fantasy_entry && +fantasy_entry.eliminated === 1 ? ' · your entry is out' : ''}
-          {own_selection && own_selection.team_id && slateData && slateData.teams[own_selection.team_id]
-            ? ` · you chose ${slateData.teams[own_selection.team_id].name}${+own_selection.auto === 1 ? ' (chosen for you)' : ''}`
-            : ''}
-        </Typography>
-        {
-          slateData ? (
-            <div style = {{ marginTop: 8 }}>
-              <Button
-                value = 'used'
-                title = {`${showUsed ? 'Hide' : 'Show'} teams used (${used_team_ids.length})`}
-                ink
-                onClick = {() => setShowUsed(!showUsed)}
-              />
-            </div>
-          ) : ''
-        }
-      </Paper>
-
-      {
-        showUsed && slateData ? (
-          <div style = {{ marginBottom: 12 }}>
-            <TeamsRemaining
-              teams = {slateData.teams}
-              used_team_ids = {used_team_ids}
-              total_teams = {slateData.total_teams}
-            />
-          </div>
-        ) : ''
-      }
-
       {
         loadingSlate || !slateData
           ? <ClientSkeleton />
           : (
-            <Slate
-              fantasy_slate = {slateData.fantasy_slate}
-              fantasy_entry = {fantasy_entry}
-              games = {slateData.games}
-              teams = {slateData.teams}
-              game_id_x_game_outlook = {slateData.game_id_x_game_outlook}
-              team_id_x_team_summary = {slateData.team_id_x_team_summary || {}}
-              team_id_x_future_value = {futureValue}
-              used_team_ids = {choosable_used_team_ids}
-              selected_team_id = {own_selection ? own_selection.team_id : null}
-              locked = {locked || !fantasy_entry || +fantasy_entry.eliminated === 1}
-              onSelected = {handleSelected}
-            />
+            <>
+              <div style = {{ marginBottom: 12 }}>
+                <Paper title = {getSlateLabel(fantasy_slate)} style = {{ padding: 16 }}>
+                  <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <div>
+                      <Typography type = 'body1' style = {{ color: theme.text.secondary }}>
+                        {
+                          fantasy_slate && !locked && fantasy_slate.lock_datetime
+                            ? `Closes ${Dates.format(Dates.parse(fantasy_slate.lock_datetime, true), 'M jS @ g:i a')}`
+                            : 'Closed'
+                        }
+                      </Typography>
+                      <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
+                        {`${alive} of ${total} still alive`}
+                        {fantasy_entry && +fantasy_entry.eliminated === 1 ? ' · your entry is out' : ''}
+                        {own_selection && own_selection.team_id && slateData.teams[own_selection.team_id]
+                          ? ` · you chose ${slateData.teams[own_selection.team_id].name}${+own_selection.auto === 1 ? ' (chosen for you)' : ''}`
+                          : ''}
+                      </Typography>
+                    </div>
+                    <Button
+                      value = 'used'
+                      title = {`${showUsed ? 'Hide' : 'Show'} teams used (${used_team_ids.length})`}
+                      ink
+                      containerStyle = {{ marginLeft: 'auto' }}
+                      onClick = {() => setShowUsed(!showUsed)}
+                    />
+                  </div>
+                </Paper>
+              </div>
+              {
+                showUsed ? (
+                  <div style = {{ marginBottom: 12 }}>
+                    <TeamsRemaining
+                      teams = {slateData.teams}
+                      used_team_ids = {used_team_ids}
+                      total_teams = {slateData.total_teams}
+                    />
+                  </div>
+                ) : ''
+              }
+              <Slate
+                fantasy_slate = {slateData.fantasy_slate}
+                fantasy_entry = {fantasy_entry}
+                games = {slateData.games}
+                teams = {slateData.teams}
+                game_id_x_game_outlook = {slateData.game_id_x_game_outlook}
+                team_id_x_team_summary = {slateData.team_id_x_team_summary || {}}
+                team_id_x_future_value = {futureValue}
+                used_team_ids = {choosable_used_team_ids}
+                selected_team_id = {own_selection ? own_selection.team_id : null}
+                locked = {locked || !fantasy_entry || +fantasy_entry.eliminated === 1}
+                onSelected = {handleSelected}
+              />
+            </>
           )
       }
     </div>

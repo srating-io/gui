@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Fantasy, General } from '@srating-io/types';
 import { useAppSelector } from '@/redux/hooks';
+import Organization from '@/components/helpers/Organization';
 import useSurvivorSelect from './useSurvivorSelect';
 import FilterBar from './FilterBar';
 import BestAvailable from './BestAvailable';
@@ -51,13 +52,12 @@ const Slate = (
   const theme = useTheme();
 
   const conferenceFilter = useAppSelector((state) => state.displayReducer.conferences);
-  const statuses = useAppSelector((state) => state.displayReducer.statuses);
   const gamesFilter = useAppSelector((state) => state.displayReducer.gamesFilter);
   const rankKey = useAppSelector((state) => state.displayReducer.rank);
   const conferences = useAppSelector((state) => state.dictionaryReducer.conference);
+  const hideUsed = useAppSelector((state) => state.fantasyGroupReducer.hide_used_teams);
 
   const [search, setSearch] = useState('');
-  const [hideUsed, setHideUsed] = useState(true);
   const [groupBy, setGroupBy] = useState<'day' | 'conference'>('day');
 
   const { selectedTeamID, sending, toggle } = useSurvivorSelect({
@@ -81,24 +81,28 @@ const Slate = (
   const ordered = useMemo(() => sortRows(
     filterRows(rows, {
       conferences: conferenceFilter,
-      statuses,
       gamesFilter,
       rankKey,
       search,
       hideUsed,
     }, selectedTeamID),
     byProbability,
-  ), [rows, conferenceFilter, statuses, gamesFilter, rankKey, search, hideUsed, selectedTeamID, byProbability]);
+  ), [rows, conferenceFilter, gamesFilter, rankKey, search, hideUsed, selectedTeamID, byProbability]);
 
   const groups = useMemo(() => groupRows(ordered, groupBy, conferences || {}), [ordered, groupBy, conferences]);
 
-  if (!Object.keys(games).length) {
+  const first = Object.values(games)[0];
+
+  if (!first) {
     return (
       <Paper style = {{ padding: 16 }}>
         <Typography type = 'body1' style = {{ color: theme.text.secondary }}>No games on this one.</Typography>
       </Paper>
     );
   }
+
+  // what a rank is colored against
+  const numberOfTeams = Organization.getNumberOfTeams({ organization_id: first.organization_id, division_id: first.division_id, season: first.season });
 
   return (
     <div>
@@ -112,8 +116,6 @@ const Slate = (
       <FilterBar
         search = {search}
         onSearch = {setSearch}
-        hideUsed = {hideUsed}
-        onHideUsed = {setHideUsed}
         groupBy = {groupBy}
         onGroupBy = {setGroupBy}
       />
@@ -124,6 +126,7 @@ const Slate = (
         locked = {locked}
         byProbability = {byProbability}
         rankKey = {rankKey}
+        numberOfTeams = {numberOfTeams}
         onToggle = {(row) => toggle(row.game, row.team_id)}
       />
       <SlateTable
@@ -134,6 +137,7 @@ const Slate = (
         byProbability = {byProbability}
         team_id_x_future_value = {team_id_x_future_value}
         rankKey = {rankKey}
+        numberOfTeams = {numberOfTeams}
         onToggle = {(row) => toggle(row.game, row.team_id)}
       />
     </div>

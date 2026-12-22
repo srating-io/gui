@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import {
   Button, Skeleton, Table, Tbody, Td, Thead, Tooltip, Tr, Typography, useTheme, useWindowDimensions,
 } from '@esmalley/react-material-ui';
-import { Color, Dates, Objector } from '@esmalley/ts-utils';
+import { Color, Dates } from '@esmalley/ts-utils';
 import Locked from '@/components/generic/Billing/Locked';
 import General from '@/components/helpers/General';
 import { getEdgeTier } from '@/components/helpers/FantasySlate';
@@ -16,27 +16,58 @@ import {
 /** Rows shown per group before "Show all", which keeps a 300 game slate's table light. */
 const GROUP_PREVIEW = 10;
 
-const formatRecord = (summary: SlateTeamSummary | null): string => {
-  if (!summary || summary.wins === null || summary.losses === null) {
-    return '';
-  }
+/** Under this two name columns truncate, so the opponent moves beneath the team. */
+const STACK_WIDTH = 800;
 
-  return `${summary.wins}-${summary.losses}`;
+const ellipsis: React.CSSProperties = {
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
 };
 
-export const RankedName = ({ name, summary, rankKey }: { name: string; summary: SlateTeamSummary | null; rankKey: string }) => {
+/** Rank, name and record on one line, the way the team schedule prints an opponent. */
+export const RankedName = (
+  {
+    name,
+    summary,
+    rankKey,
+    numberOfTeams,
+    showRecord = true,
+  }:
+  {
+    name: string;
+    summary: SlateTeamSummary | null;
+    rankKey: string;
+    numberOfTeams: number;
+    showRecord?: boolean;
+  },
+) => {
   const theme = useTheme();
   const rank = getRank(summary, rankKey);
+  const hasRecord = showRecord && summary && summary.wins !== null && summary.losses !== null;
 
   return (
-    <span>
-      {rank !== null ? <Typography type = 'caption' style = {{ display: 'inline', color: theme.text.secondary, marginRight: 4 }}>{rank}</Typography> : ''}
+    <>
+      {
+        rank ? (
+          <sup style = {{ fontSize: 11, fontWeight: 700, marginRight: 4, color: Color.lerpColor(General.getBestColor(), General.getWorstColor(), Math.min(rank / numberOfTeams, 1)) }}>
+            {rank}
+          </sup>
+        ) : ''
+      }
       {name}
-    </span>
+      {
+        hasRecord ? (
+          <Typography type = 'overline' style = {{ color: theme.text.secondary, display: 'inline', marginLeft: 5, lineHeight: 'initial' }}>
+            {`(${summary.wins}-${summary.losses})`}
+          </Typography>
+        ) : ''
+      }
+    </>
   );
 };
 
-export const EdgeCell = ({ eloGap }: { eloGap: number | null }) => {
+export const EdgeCell = ({ eloGap, barsOnly = false }: { eloGap: number | null; barsOnly?: boolean }) => {
   const theme = useTheme();
   const tier = getEdgeTier(eloGap);
 
@@ -62,7 +93,7 @@ export const EdgeCell = ({ eloGap }: { eloGap: number | null }) => {
           />
         ))}
       </div>
-      <Typography type = 'caption' style = {{ color }}>{tier.label}</Typography>
+      {barsOnly ? '' : <Typography type = 'caption' style = {{ color }}>{tier.label}</Typography>}
     </div>
   );
 };
@@ -75,7 +106,7 @@ export const WinCell = ({ row, byProbability }: { row: SlateRow; byProbability: 
   const theme = useTheme();
 
   if (!byProbability) {
-    return <Locked iconFontSize = {null} />;
+    return <Locked iconFontSize = '18px' />;
   }
 
   if (row.winProbability === null) {
@@ -89,11 +120,46 @@ export const WinCell = ({ row, byProbability }: { row: SlateRow; byProbability: 
   );
 };
 
+/** Outlined once chosen, in the text color so it reads on the chosen row's green. */
+export const PickButton = (
+  { row, chosen, disabled, onToggle }:
+  { row: SlateRow; chosen: boolean; disabled: boolean; onToggle: (row: SlateRow) => void },
+) => {
+  const theme = useTheme();
+
+  // the library default is 100 by 40, wider than the column and as tall as the row
+  const buttonStyle: React.CSSProperties = { minWidth: 64, height: 28, fontSize: 13 };
+
+  if (chosen) {
+    buttonStyle.color = theme.text.primary;
+  }
+
+  return (
+    <Button
+      value = {row.team_id}
+      title = {chosen ? 'Chosen' : 'Pick'}
+      ink = {!chosen}
+      outline = {chosen}
+      disabled = {disabled}
+      buttonStyle = {buttonStyle}
+      onClick = {(e) => {
+        // the row toggles too, so stop this click from toggling twice
+        e.stopPropagation();
+
+        // the click is bound to the button's wrapper, which a disabled button does not silence
+        if (!disabled) {
+          onToggle(row);
+        }
+      }}
+    />
+  );
+};
+
 const LaterCell = ({ value }: { value: FutureValue | null | undefined }) => {
   const theme = useTheme();
 
   if (value === undefined) {
-    return <Skeleton style = {{ width: 32, height: 14, backgroundColor: theme.grey[500] }} />;
+    return <Skeleton style = {{ width: 32, height: 14, display: 'inline-block', backgroundColor: theme.grey[500] }} />;
   }
 
   const games = value ? value.games : 0;
@@ -106,6 +172,14 @@ const LaterCell = ({ value }: { value: FutureValue | null | undefined }) => {
   );
 };
 
+type Column = {
+  id: string;
+  label: string;
+  /** fixed, so columns line up from one day's table to the next; the two names share the rest */
+  width?: number;
+  center?: boolean;
+};
+
 const SlateTable = (
   {
     groups,
@@ -115,6 +189,7 @@ const SlateTable = (
     byProbability,
     team_id_x_future_value,
     rankKey,
+    numberOfTeams,
     onToggle,
   }:
   {
@@ -126,6 +201,7 @@ const SlateTable = (
     /** null while it loads, false when it could not be had */
     team_id_x_future_value: {[team_id: string]: FutureValue} | null | false;
     rankKey: string;
+    numberOfTeams: number;
     onToggle: (row: SlateRow) => void;
   },
 ) => {
@@ -134,7 +210,8 @@ const SlateTable = (
   const [expanded, setExpanded] = useState<{[key: string]: boolean}>({});
 
   const compact = width < getBreakPoint();
-  const showLater = !compact && team_id_x_future_value !== false;
+  const stacked = width < STACK_WIDTH;
+  const showRecord = width > 475;
 
   if (!groups.length) {
     return (
@@ -144,79 +221,120 @@ const SlateTable = (
     );
   }
 
-  const headStyle: React.CSSProperties = {
-    padding: '4px 6px',
-    whiteSpace: 'nowrap',
-    backgroundColor: theme.mode === 'light' ? theme.grey[200] : theme.grey[900],
+  const columns: Column[] = [
+    { id: 'team', label: 'Team' },
+  ];
+
+  if (!stacked) {
+    columns.push({ id: 'opponent', label: 'Opponent' });
+    columns.push({ id: 'time', label: 'Time', width: 80 });
+  }
+
+  columns.push({ id: 'edge', label: 'Edge', width: compact ? 40 : 96 });
+  columns.push({ id: 'win', label: 'Win %', width: compact ? 48 : 56, center: true });
+
+  if (!compact && team_id_x_future_value !== false) {
+    columns.push({ id: 'later', label: 'Later', width: 60, center: true });
+  }
+
+  columns.push({ id: 'pick', label: '', width: compact ? 72 : 92, center: true });
+
+  // the schedule's cards, which are a Paper at elevation 2
+  const cardColor = theme.mode === 'light' ? '#fff' : Color.lerpColor(theme.background.main, theme.grey[400], 2 / 24);
+  const chosenColor = Color.lerpColor(cardColor, theme.success.main, 0.16);
+
+  const renderCell = (column: Column, row: SlateRow, chosen: boolean, disabled: boolean) => {
+    const time = Dates.format(Dates.parse(row.game.start_datetime, true), 'g:i a');
+
+    const opponent = (
+      <>
+        <Typography type = 'caption' style = {{ display: 'inline', color: theme.text.secondary, marginRight: 6 }}>{row.atHome ? 'vs' : '@'}</Typography>
+        <RankedName name = {row.opponentName} summary = {row.opponentSummary} rankKey = {rankKey} numberOfTeams = {numberOfTeams} showRecord = {showRecord} />
+      </>
+    );
+
+    if (column.id === 'team') {
+      let note = row.started ? 'started' : '';
+
+      if (row.used && !chosen) {
+        note = 'used';
+      }
+
+      return (
+        <>
+          <Typography type = 'body2' style = {ellipsis}>
+            <RankedName name = {row.teamName} summary = {row.summary} rankKey = {rankKey} numberOfTeams = {numberOfTeams} showRecord = {showRecord} />
+            {note && !stacked ? <Typography type = 'caption' style = {{ display: 'inline', color: theme.text.secondary, marginLeft: 6 }}>{note}</Typography> : ''}
+          </Typography>
+          {
+            stacked ? (
+              <Typography type = 'caption' style = {{ ...ellipsis, display: 'block', color: theme.text.secondary }}>
+                {opponent}
+                {` · ${note || time}`}
+              </Typography>
+            ) : ''
+          }
+        </>
+      );
+    }
+
+    if (column.id === 'opponent') {
+      return <Typography type = 'body2' style = {ellipsis}>{opponent}</Typography>;
+    }
+
+    if (column.id === 'time') {
+      return <Typography type = 'caption' style = {{ color: theme.text.secondary, whiteSpace: 'nowrap' }}>{time}</Typography>;
+    }
+
+    if (column.id === 'edge') {
+      return <EdgeCell eloGap = {row.eloGap} barsOnly = {compact} />;
+    }
+
+    if (column.id === 'win') {
+      return <WinCell row = {row} byProbability = {byProbability} />;
+    }
+
+    if (column.id === 'later') {
+      return <LaterCell value = {team_id_x_future_value ? (team_id_x_future_value[row.team_id] || null) : undefined} />;
+    }
+
+    return <PickButton row = {row} chosen = {chosen} disabled = {disabled} onToggle = {onToggle} />;
   };
 
-  const heads = ['Team', 'Opponent', ...(compact ? [] : ['Time']), 'Edge', 'Win %', ...(showLater ? ['Later'] : []), ''];
-
-  const renderRow = (row: SlateRow, index: number) => {
+  const renderRow = (row: SlateRow) => {
     const chosen = row.team_id === selectedTeamID;
     const disabled = locked || sending || row.started || (row.used && !chosen);
 
-    let backgroundColor = index % 2 === 0 ? theme.grey[800] : theme.grey[900];
-
-    if (theme.mode === 'light') {
-      backgroundColor = index % 2 === 0 ? theme.grey[200] : theme.grey[300];
-    }
-
-    if (chosen) {
-      backgroundColor = theme.mode === 'light' ? theme.success.light : theme.success.dark;
-    }
-
-    const time = Dates.format(Dates.parse(row.game.start_datetime, true), 'g:i a');
-    let note = row.started ? 'started' : '';
-
-    if (row.used && !chosen) {
-      note = 'used';
-    }
-
-    const trStyle = Objector.extender(
-      {},
-      { backgroundColor, opacity: row.used && !chosen ? 0.55 : 1 },
-      disabled ? {} : { '&:hover': { cursor: 'pointer' } },
-    );
-
     return (
-      <Tr key = {row.key} style = {trStyle} onClick = {() => (disabled ? null : onToggle(row))}>
-        <Td style = {{ padding: 6 }}>
-          <RankedName name = {row.teamName} summary = {row.summary} rankKey = {rankKey} />
-          <div>
-            <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-              {[formatRecord(row.summary), note].filter((value) => !!value).join(' · ')}
-            </Typography>
-          </div>
-        </Td>
-        <Td style = {{ padding: 6 }}>
-          <span style = {{ color: theme.text.secondary, marginRight: 4 }}>{row.atHome ? 'vs' : '@'}</span>
-          <RankedName name = {row.opponentName} summary = {row.opponentSummary} rankKey = {rankKey} />
-          {compact ? <div><Typography type = 'caption' style = {{ color: theme.text.secondary }}>{time}</Typography></div> : ''}
-        </Td>
-        {compact ? '' : <Td style = {{ padding: 6, whiteSpace: 'nowrap' }}>{time}</Td>}
-        <Td style = {{ padding: 6 }}><EdgeCell eloGap = {row.eloGap} /></Td>
-        <Td style = {{ padding: 6, width: 60 }}><WinCell row = {row} byProbability = {byProbability} /></Td>
-        {
-          showLater ? (
-            <Td style = {{ padding: 6, width: 60 }}>
-              <LaterCell value = {team_id_x_future_value ? (team_id_x_future_value[row.team_id] || null) : undefined} />
-            </Td>
-          ) : ''
-        }
-        <Td style = {{ padding: 6, width: 80, textAlign: 'right' }}>
-          <Button
-            value = {row.team_id}
-            title = {chosen ? 'Chosen' : 'Pick'}
-            ink = {!chosen}
-            disabled = {disabled}
-            onClick = {(e) => {
-              // the row toggles too, so stop this click from toggling twice
-              e.stopPropagation();
-              onToggle(row);
+      <Tr
+        key = {row.key}
+        style = {{ opacity: row.used && !chosen ? 0.55 : 1, cursor: disabled ? 'initial' : 'pointer' }}
+        onClick = {() => {
+          if (!disabled) {
+            onToggle(row);
+          }
+        }}
+      >
+        {columns.map((column, index) => (
+          <Td
+            key = {column.id}
+            style = {{
+              height: stacked ? 48 : 40,
+              boxSizing: 'border-box',
+              padding: index === 0 ? '0px 5px 0px 10px' : '0px 5px',
+              overflow: 'hidden',
+              textAlign: column.center ? 'center' : 'left',
+              backgroundColor: chosen ? chosenColor : cardColor,
+              // a row cannot be rounded itself, so its end cells are
+              borderTopLeftRadius: index === 0 ? 4 : 0,
+              borderBottomLeftRadius: index === 0 ? 4 : 0,
+              borderTopRightRadius: index === columns.length - 1 ? 4 : 0,
+              borderBottomRightRadius: index === columns.length - 1 ? 4 : 0,
             }}
-          />
-        </Td>
+          >
+            {renderCell(column, row, chosen, disabled)}
+          </Td>
+        ))}
       </Tr>
     );
   };
@@ -239,18 +357,32 @@ const SlateTable = (
             <Typography type = 'subtitle1' style = {{ margin: '10px 5px 4px 5px', color: theme.text.secondary }}>
               {`${group.label} · ${group.rows.length}`}
             </Typography>
-            <div style = {{ overflowX: 'auto' }}>
-              <Table>
-                <Thead>
-                  <Tr>
-                    {heads.map((head, index) => <Td key = {index} style = {headStyle}>{head}</Td>)}
-                  </Tr>
-                </Thead>
-                <Tbody>
-                  {visible.map(renderRow)}
-                </Tbody>
-              </Table>
-            </div>
+            <Table
+              style = {{ tableLayout: 'fixed', borderSpacing: '0px 5px' }}
+              overlayStyle = {{ backgroundColor: theme.background.main }}
+            >
+              <Thead>
+                <Tr>
+                  {columns.map((column, index) => (
+                    <Td
+                      key = {column.id}
+                      style = {{
+                        padding: index === 0 ? '0px 5px 0px 10px' : '0px 5px',
+                        whiteSpace: 'nowrap',
+                        color: theme.text.secondary,
+                        textAlign: column.center ? 'center' : 'left',
+                        ...(column.width ? { width: column.width } : {}),
+                      }}
+                    >
+                      {column.label}
+                    </Td>
+                  ))}
+                </Tr>
+              </Thead>
+              <Tbody>
+                {visible.map(renderRow)}
+              </Tbody>
+            </Table>
             {
               group.rows.length > GROUP_PREVIEW ? (
                 <div style = {{ textAlign: 'center', marginTop: 4 }}>

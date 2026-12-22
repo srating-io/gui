@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Dates } from '@esmalley/ts-utils';
 import { SlateRow } from './rows';
-import { EdgeCell, RankedName, WinCell } from './SlateTable';
+import { EdgeCell, PickButton, RankedName, WinCell } from './SlateTable';
 
 const COUNT = 5;
 
@@ -19,6 +19,7 @@ const BestAvailable = (
     locked,
     byProbability,
     rankKey,
+    numberOfTeams,
     onToggle,
   }:
   {
@@ -28,6 +29,7 @@ const BestAvailable = (
     locked: boolean;
     byProbability: boolean;
     rankKey: string;
+    numberOfTeams: number;
     onToggle: (row: SlateRow) => void;
   },
 ) => {
@@ -43,30 +45,20 @@ const BestAvailable = (
     <div style = {{ marginBottom: 12 }}>
       <Typography type = 'subtitle1' style = {{ margin: '4px 5px', color: theme.text.secondary }}>Best available to you</Typography>
       <div style = {{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
-        {best.map((row) => {
-          const chosen = row.team_id === selectedTeamID;
-
-          return (
-            <Paper key = {row.key} style = {{ padding: 10, minWidth: 170, flex: '0 0 auto' }}>
-              <Typography type = 'body1' style = {{ fontWeight: 600 }}>
-                <RankedName name = {row.teamName} summary = {row.summary} rankKey = {rankKey} />
-              </Typography>
-              <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-                {`${row.atHome ? 'vs' : '@'} ${row.opponentName} · ${Dates.format(Dates.parse(row.game.start_datetime, true), 'D g:i a')}`}
-              </Typography>
-              <div style = {{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 }}>
-                {byProbability ? <WinCell row = {row} byProbability /> : <EdgeCell eloGap = {row.eloGap} />}
-                <Button
-                  value = {row.team_id}
-                  title = {chosen ? 'Chosen' : 'Pick'}
-                  ink = {!chosen}
-                  disabled = {sending}
-                  onClick = {() => onToggle(row)}
-                />
-              </div>
-            </Paper>
-          );
-        })}
+        {best.map((row) => (
+          <Paper key = {row.key} elevation = {2} style = {{ padding: 10, minWidth: 190, flex: '0 0 auto' }}>
+            <Typography type = 'body2'>
+              <RankedName name = {row.teamName} summary = {row.summary} rankKey = {rankKey} numberOfTeams = {numberOfTeams} />
+            </Typography>
+            <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
+              {`${row.atHome ? 'vs' : '@'} ${row.opponentName} · ${Dates.format(Dates.parse(row.game.start_datetime, true), 'D g:i a')}`}
+            </Typography>
+            <div style = {{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 }}>
+              {byProbability ? <WinCell row = {row} byProbability /> : <EdgeCell eloGap = {row.eloGap} />}
+              <PickButton row = {row} chosen = {row.team_id === selectedTeamID} disabled = {sending} onToggle = {onToggle} />
+            </div>
+          </Paper>
+        ))}
       </div>
     </div>
   );

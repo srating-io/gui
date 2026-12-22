@@ -13,6 +13,8 @@ import LockIcon from '@esmalley/react-material-icons/Lock';
 import LogoutIcon from '@esmalley/react-material-icons/Logout';
 import DeleteIcon from '@esmalley/react-material-icons/Delete';
 import EditIcon from '@esmalley/react-material-icons/Edit';
+import CheckIcon from '@esmalley/react-material-icons/Check';
+import CheckBoxOutlineBlankIcon from '@esmalley/react-material-icons/CheckBoxOutlineBlank';
 import EditGroup from './Contents/Home/EditGroup';
 import { FantasyGroupLoadData, handleLoad } from './ReduxWrapper';
 import FantasyGroupHelper from '@/components/helpers/FantasyGroup';
@@ -62,6 +64,8 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
   const isOwner = useAppSelector((state) => state.fantasyGroupReducer.isOwner);
+  const view = useAppSelector((state) => state.fantasyGroupReducer.view);
+  const hide_used_teams = useAppSelector((state) => state.fantasyGroupReducer.hide_used_teams);
   const fantasyGuideDismissed = useAppSelector((state) => state.displayReducer.fantasyGuideDismissed);
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
   const organization_id = useAppSelector((state) => state.organizationReducer.organization_id);
@@ -266,6 +270,21 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
         handleClose();
       },
       icon: <HelpOutlineIcon style = {{ fontSize: 20 }} />,
+    });
+  }
+
+  if (view === 'survivor') {
+    options.push({
+      value: 'hide-used',
+      label: 'Hide used teams',
+      selectable: true,
+      onSelect: () => {
+        dispatch(setDataKey({ key: 'hide_used_teams', value: !hide_used_teams }));
+        handleClose();
+      },
+      icon: hide_used_teams
+        ? <CheckIcon style = {{ color: theme.success.main, fontSize: 20 }} />
+        : <CheckBoxOutlineBlankIcon style = {{ color: theme.primary.main, fontSize: 20 }} />,
     });
   }
 

@@ -45,7 +45,6 @@ export type SlateRow = {
 
 export type RowFilters = {
   conferences: string[];
-  statuses: string[];
   gamesFilter: string;
   rankKey: string;
   search: string;
@@ -145,10 +144,6 @@ export const filterRows = (rows: SlateRow[], filters: RowFilters, selected_team_
     }
 
     if (filters.conferences.length && !filters.conferences.includes((row.summary && row.summary.conference_id) || '')) {
-      return false;
-    }
-
-    if (!filters.statuses.includes(row.game.status)) {
       return false;
     }
 
