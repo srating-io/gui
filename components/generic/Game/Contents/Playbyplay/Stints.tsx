@@ -248,8 +248,7 @@ const Stints = ({ game, data }: { game: General.Game; data: StintData }) => {
           );
         })}
         <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', margin: '10px 0px' }}>
-          {'To see the exact plays behind these counts: ' +
-            `py processors/processNCAALineups.py ${game.season} --dry-run --explain --game ${game.game_id}`}
+          {'Stints are rebuilt from the official play-by-play, and only saved when it accounts for both teams for the whole game.'}
         </Typography>
         {renderChecks(STATUS_CHECK_ROWS)}
       </div>
