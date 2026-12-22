@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Columns, LinearProgress, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Button, LinearProgress, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Dates } from '@esmalley/ts-utils';
 import { Fantasy, General } from '@srating-io/types';
 import { useClientAPI } from '@/components/clientAPI';
@@ -13,6 +13,7 @@ import DateBar, { getDateBarHeight, getMarginTop } from '@/components/generic/Da
 import { getNavHeaderHeight } from '@/components/generic/FantasyGroup/NavBar';
 import Slate from './Slate';
 import TeamsRemaining from './TeamsRemaining';
+import { FutureValue, SlateTeamSummary } from './rows';
 
 /**
  * The survivor room: the slate that is open, what this entry has already spent, and the choice.
@@ -34,6 +35,8 @@ type SlateData = {
   game_id_x_game_outlook: {[game_id: string]: General.GameOutlook};
   fantasy_selections: Fantasy.FantasySelections;
   fantasy_entry_id_x_used_team_ids: {[fantasy_entry_id: string]: string[]};
+  // optional until the api that sends it is deployed everywhere
+  team_id_x_team_summary?: {[team_id: string]: SlateTeamSummary};
   error?: string;
 };
 
@@ -69,6 +72,10 @@ const Client = (
   const [slateData, setSlateData] = useState<SlateData | null>(null);
   const [loadedSlates, setLoadedSlates] = useState(false);
   const [loadingSlate, setLoadingSlate] = useState(false);
+  // null while it loads, false when the api could not give it; it trails the slate, so the table
+  // never waits on it
+  const [futureValue, setFutureValue] = useState<{[team_id: string]: FutureValue} | null | false>(null);
+  const [showUsed, setShowUsed] = useState(false);
 
   // Which of this user's entries the room is acting for. An id rather than an index, so the
   // selection survives the list reordering under a broadcast.
@@ -146,6 +153,36 @@ const Client = (
   useEffect(() => {
     loadSlates();
   }, [loadSlates]);
+
+  const loadedSlateID = slateData ? slateData.fantasy_slate.fantasy_slate_id : null;
+
+  useEffect(() => {
+    if (!loadedSlateID) {
+      return undefined;
+    }
+
+    let current = true;
+
+    setFutureValue(null);
+
+    useClientAPI({
+      class: 'fantasy_slate',
+      function: 'getFutureValue',
+      arguments: { fantasy_slate_id: loadedSlateID },
+    }).then((data: { team_id_x_future_value?: {[team_id: string]: FutureValue}; error?: string }) => {
+      if (current) {
+        setFutureValue((data && !data.error && data.team_id_x_future_value) || false);
+      }
+    }).catch(() => {
+      if (current) {
+        setFutureValue(false);
+      }
+    });
+
+    return () => {
+      current = false;
+    };
+  }, [loadedSlateID, session_id]);
 
   const ordered = Object.values(fantasy_slates || {}).sort((a, b) => +a.ordinal - +b.ordinal);
 
@@ -354,30 +391,49 @@ const Client = (
             ? ` · you chose ${slateData.teams[own_selection.team_id].name}${+own_selection.auto === 1 ? ' (chosen for you)' : ''}`
             : ''}
         </Typography>
+        {
+          slateData ? (
+            <div style = {{ marginTop: 8 }}>
+              <Button
+                value = 'used'
+                title = {`${showUsed ? 'Hide' : 'Show'} teams used (${used_team_ids.length})`}
+                ink
+                onClick = {() => setShowUsed(!showUsed)}
+              />
+            </div>
+          ) : ''
+        }
       </Paper>
+
+      {
+        showUsed && slateData ? (
+          <div style = {{ marginBottom: 12 }}>
+            <TeamsRemaining
+              teams = {slateData.teams}
+              used_team_ids = {used_team_ids}
+              total_teams = {slateData.total_teams}
+            />
+          </div>
+        ) : ''
+      }
 
       {
         loadingSlate || !slateData
           ? <ClientSkeleton />
           : (
-            <Columns numberOfColumns={2}>
-              <Slate
-                fantasy_slate = {slateData.fantasy_slate}
-                fantasy_entry = {fantasy_entry}
-                games = {slateData.games}
-                teams = {slateData.teams}
-                game_id_x_game_outlook = {slateData.game_id_x_game_outlook}
-                used_team_ids = {choosable_used_team_ids}
-                selected_team_id = {own_selection ? own_selection.team_id : null}
-                locked = {locked || !fantasy_entry || +fantasy_entry.eliminated === 1}
-                onSelected = {handleSelected}
-              />
-              <TeamsRemaining
-                teams = {slateData.teams}
-                used_team_ids = {used_team_ids}
-                total_teams = {slateData.total_teams}
-              />
-            </Columns>
+            <Slate
+              fantasy_slate = {slateData.fantasy_slate}
+              fantasy_entry = {fantasy_entry}
+              games = {slateData.games}
+              teams = {slateData.teams}
+              game_id_x_game_outlook = {slateData.game_id_x_game_outlook}
+              team_id_x_team_summary = {slateData.team_id_x_team_summary || {}}
+              team_id_x_future_value = {futureValue}
+              used_team_ids = {choosable_used_team_ids}
+              selected_team_id = {own_selection ? own_selection.team_id : null}
+              locked = {locked || !fantasy_entry || +fantasy_entry.eliminated === 1}
+              onSelected = {handleSelected}
+            />
           )
       }
     </div>
