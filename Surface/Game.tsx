@@ -29,6 +29,9 @@ import MatchupPlayerServer from '@/components/generic/Game/Contents/Matchup/Play
 import MatchupInfoClientWrapper from '@/components/generic/Game/Contents/Matchup/Info/ClientWrapper';
 import { ClientSkeleton as MatchupInfoClientSkeleton } from '@/components/generic/Game/Contents/Matchup/Info/Client';
 import MatchupInfoServer from '@/components/generic/Game/Contents/Matchup/Info/Server';
+import MatchupScoutingClientWrapper from '@/components/generic/Game/Contents/Matchup/Scouting/ClientWrapper';
+import { ClientSkeleton as MatchupScoutingClientSkeleton } from '@/components/generic/Game/Contents/Matchup/Scouting/Client';
+import MatchupScoutingServer from '@/components/generic/Game/Contents/Matchup/Scouting/Server';
 
 import StatCompareClientWrapper from '@/components/generic/Game/Contents/StatCompare/ClientWrapper';
 import { ClientSkeleton as StatCompareClientSkeleton } from '@/components/generic/Game/Contents/StatCompare/Client';
@@ -284,6 +287,14 @@ class Game extends Surface {
               <MatchupPlayerServer game = {game} />
             </Suspense>
           </MatchupPlayerClientWrapper>
+        );
+      } if (currentView === 'matchup' && currentSubView === 'scouting' && game.organization_id === Organization.getCBBID()) {
+        return (
+          <MatchupScoutingClientWrapper>
+            <Suspense fallback = {<MatchupScoutingClientSkeleton />}>
+              <MatchupScoutingServer game = {game} />
+            </Suspense>
+          </MatchupScoutingClientWrapper>
         );
       } if (currentView === 'matchup' && currentSubView === 'info') {
         return (

@@ -87,6 +87,37 @@ a:hover {
   background-color: transparent;
 }
 
+/* Printing a report: the page renders a copy into #print-root, straight under body, and sets
+   body.printing. Everything else drops out, so the app shell's fixed-height scroller cannot clip
+   the copy, and the copy runs onto as many sheets as it needs. */
+#print-root {
+  display: none;
+}
+
+@media print {
+  html:has(body.printing),
+  body.printing {
+    height: auto !important;
+    overflow: visible !important;
+    background-color: #fff !important;
+  }
+
+  body.printing > *:not(#print-root) {
+    display: none !important;
+  }
+
+  body.printing > #print-root {
+    display: block;
+    padding: 16px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #print-root .no-print {
+    display: none !important;
+  }
+}
+
 /* https://stackoverflow.com/questions/61083813/how-to-avoid-internal-autofill-selected-style-to-be-applied */
 input:-webkit-autofill,
 input:-webkit-autofill:focus {

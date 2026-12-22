@@ -16,10 +16,11 @@ const NavBar = () => {
   const navigation = useNavigation();
 
   const view = useAppSelector((state) => state.userReducer.view) || 'subscriptions';
-  const tabOrder = ['subscriptions', 'fantasy', 'settings'];
+  const tabOrder = ['subscriptions', 'favorites', 'fantasy', 'settings'];
 
   const tabOptions = {
     subscriptions: 'Subscriptions',
+    favorites: 'Favorites',
     fantasy: 'Fantasy',
     settings: 'Settings',
   };

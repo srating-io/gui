@@ -71,6 +71,17 @@ class Url {
     return Url.entity('game', target, target.slug || (target.game ? Slug.forRow('game', target.game) : ''));
   }
 
+  /** A game's scouting report, read from the side of `team_id`. */
+  public static scouting(target: Target & { game: { slug?: string | null; game_id?: string }; team_id: string }): string {
+    const path = Url.game({ ...target, view: 'matchup' });
+
+    if (!path) {
+      return '';
+    }
+
+    return `${path}${path.includes('?') ? '&' : '?'}subview=scouting&scout_team_id=${encodeURIComponent(target.team_id)}`;
+  }
+
   /**
    * The sport's own pages, which have no entity and so no slug.
    */

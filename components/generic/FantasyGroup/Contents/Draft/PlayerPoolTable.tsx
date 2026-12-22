@@ -104,7 +104,8 @@ const PlayerPoolTable = (
       <Columns breakPoint={320}>
         <TeamSearch
           inputHandler={inputHandler}
-          fantasy_group={fantasy_group}
+          organization_id={fantasy_group.organization_id}
+          division_id={fantasy_group.division_id}
           handleSelect={(val) => setSelectedTeamID(val)}
         />
         <TextInput

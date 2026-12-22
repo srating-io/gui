@@ -1,8 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+
+const GLANCE_COLLAPSED_KEY = 'TEAM.SCHEDULE.GLANCE_COLLAPSED';
 
 import Tile from '@/components/generic/Team/Contents/Schedule/Tile';
+import HelperTeam from '@/components/helpers/Team';
+import { useSearchParams } from 'next/navigation';
+import Travel from './Travel';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import Differentials from './Differentials';
 import { useScrollContext } from '@/contexts/scrollContext';
@@ -13,10 +18,11 @@ import Url from '@/components/helpers/Url';
 import HelperGeneral from '@/components/helpers/General';
 import Locked from '@/components/generic/Billing/Locked';
 import { ChartSequenceStrip, SequenceCell } from '@/components/generic/Chart';
+import QuadGrid from './QuadGrid';
 import Odds from '@/components/helpers/Odds';
 import { setDataKey } from '@/redux/features/team-slice';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Skeleton, Typography } from '@esmalley/react-material-ui';
+import { Skeleton, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General, Team } from '@srating-io/types';
 
 
@@ -53,7 +59,39 @@ export type ScheduleResultsWithPrediction = {
   [K in keyof Team.getScheduleResults]: ScheduleGameWithPrediction;
 };
 
-const Client = ({ games, team_id }: {games: ScheduleResultsWithPrediction, team_id: string}) => {
+export type ScheduleTravel = Extract<Team.getTravelResults, { travel: unknown }>;
+export type ScheduleResume = Extract<Team.getResumeResults, { games: unknown }>;
+
+const Client = (
+  { games, team_id, travel, resume }:
+  { games: ScheduleResultsWithPrediction; team_id: string; travel: ScheduleTravel | null; resume: ScheduleResume | null },
+) => {
+  const theme = useTheme();
+  const searchParams = useSearchParams();
+  const subview = searchParams?.get('subview') || 'schedule';
+
+  // a per-viewer preference, read after mount so the server and first client render agree
+  const [glanceCollapsed, setGlanceCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(GLANCE_COLLAPSED_KEY) === '1') {
+        setGlanceCollapsed(true);
+      }
+    } catch {
+      // storage can be blocked; the section just stays open
+    }
+  }, []);
+
+  const toggleGlance = () => {
+    const next = !glanceCollapsed;
+    setGlanceCollapsed(next);
+    try {
+      localStorage.setItem(GLANCE_COLLAPSED_KEY, next ? '1' : '0');
+    } catch {
+      // not remembered, which is fine
+    }
+  };
   const predictions = useAppSelector((state) => state.teamReducer.schedulePredictions);
   const scheduleView = useAppSelector((state) => state.teamReducer.scheduleView);
   const showScheduleDifferentials = useAppSelector((state) => state.teamReducer.showScheduleDifferentials);
@@ -94,6 +132,20 @@ const Client = ({ games, team_id }: {games: ScheduleResultsWithPrediction, team_
 
   const sorted_games = Object.values(games || {}).sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
 
+  // travel is cached for an hour, so whether today's game is over comes from the fresher schedule
+  const final_game_ids = useMemo(() => new Set(Object.values(games || {}).filter((game) => game.status === 'final').map((game) => game.game_id)), [games]);
+  const game_id_x_site = useMemo(() => {
+    const sites: {[game_id: string]: 'home' | 'away' | 'neutral'} = {};
+    for (const game of Object.values(games || {})) {
+      if (game.neutral_site) {
+        sites[game.game_id] = 'neutral';
+      } else {
+        sites[game.game_id] = game.home_team_id === team_id ? 'home' : 'away';
+      }
+    }
+    return sites;
+  }, [games, team_id]);
+
   const getGameHref = (game: ScheduleGameWithPrediction) => {
     return Url.game({ sport: Organization.getPath({ organizations, organization_id: game.organization_id }), game });
   };
@@ -109,6 +161,34 @@ const Client = ({ games, team_id }: {games: ScheduleResultsWithPrediction, team_
 
     navigation.game(getGameHref(game));
   };
+
+  const handleScoutClick = (game: ScheduleGameWithPrediction) => {
+    if (scrollRef && scrollRef.current) {
+      dispatch(setDataKey({ key: 'scrollTop', value: scrollRef.current.scrollTop }));
+    }
+
+    navigation.game(Url.scouting({ sport: Organization.getPath({ organizations, organization_id: game.organization_id }), game, team_id }));
+  };
+
+  if (subview === 'travel') {
+    const travelTeam = travel ? travel.teams[team_id] : null;
+    const travelColor = Color.getLegibleColor(travelTeam ? new HelperTeam({ team: travelTeam }).getPrimaryColor() : theme.info.main, theme.background.main);
+    const isCBB = sorted_games.length > 0 && sorted_games[0].organization_id === Organization.getCBBID();
+
+    return (
+      <Contents>
+        <Travel
+          travel = {travel}
+          color = {travelColor}
+          final_game_ids = {final_game_ids}
+          game_id_x_site = {game_id_x_site}
+          onGameClick = {(game_id) => (games[game_id] ? handleGameClick(games[game_id]) : null)}
+          onScoutClick = {isCBB ? (game_id) => (games[game_id] ? handleScoutClick(games[game_id]) : null) : null}
+          resumeGames = {resume ? resume.games : null}
+        />
+      </Contents>
+    );
+  }
 
   /**
    * The season as one line: how strong each opponent was, and what happened.
@@ -216,9 +296,9 @@ const Client = ({ games, team_id }: {games: ScheduleResultsWithPrediction, team_
 
       if (!nextUpcomingGame && (game.status === 'pre' || game.status === 'live')) {
         nextUpcomingGame = true;
-        gameContainers.push(<Tile key = {game.game_id} game = {game} team = {game.teams[team_id]} />);
+        gameContainers.push(<Tile key = {game.game_id} game = {game} team = {game.teams[team_id]} resumeGame = {resume ? resume.games[game.game_id] : null} />);
       } else {
-        gameContainers.push(<Tile key = {game.game_id} game = {game} team = {game.teams[team_id]} />);
+        gameContainers.push(<Tile key = {game.game_id} game = {game} team = {game.teams[team_id]} resumeGame = {resume ? resume.games[game.game_id] : null} />);
       }
 
       if (showScheduleDifferentials || visibleScheduleDifferentials.indexOf(game.game_id) > -1) {
@@ -226,7 +306,7 @@ const Client = ({ games, team_id }: {games: ScheduleResultsWithPrediction, team_
       }
     }
   } else if (scheduleView === 'table') {
-    gameContainers.push(<TableView sorted_games = {sorted_games} team_id = {team_id} />);
+    gameContainers.push(<TableView key = 'table' sorted_games = {sorted_games} team_id = {team_id} resumeGames = {resume ? resume.games : null} />);
   }
 
   return (
@@ -237,6 +317,9 @@ const Client = ({ games, team_id }: {games: ScheduleResultsWithPrediction, team_
           title = 'Season at a glance'
           scaleLow = 'weaker'
           scaleHigh = 'stronger opponent'
+          collapsed = {glanceCollapsed}
+          onToggle = {toggleGlance}
+          footer = {resume ? <QuadGrid resume = {resume} statuses = {Object.fromEntries(sorted_games.map((game) => [game.game_id, game.status]))} /> : null}
         />
       </div>
       {gameContainers}

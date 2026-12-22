@@ -12,11 +12,18 @@ import { setLoading } from '@/redux/features/loading-slice';
 import General from '@/components/helpers/General';
 import { Color, Objector } from '@esmalley/ts-utils';
 import {
-  Skeleton, Table, Tbody, Td, Thead, Tr, Typography, useTheme,
+  IconButton, Skeleton, Table, Tbody, Td, Thead, Tooltip, Tr, Typography, useTheme,
 } from '@esmalley/react-material-ui';
+import ContentPasteSearchIcon from '@esmalley/react-material-icons/ContentPasteSearch';
+import Organization from '@/components/helpers/Organization';
+import QuadTag from '@/components/generic/QuadTag';
+import { Team as TeamTypes } from '@srating-io/types';
 
 
-const TableView = ({ sorted_games, team_id }) => {
+const TableView = (
+  { sorted_games, team_id, resumeGames = null }:
+  { sorted_games; team_id: string; resumeGames?: {[game_id: string]: TeamTypes.ResumeGame} | null },
+) => {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const isLoadingPredictions = useAppSelector((state) => state.teamReducer.schedulePredictionsLoading);
@@ -38,6 +45,7 @@ const TableView = ({ sorted_games, team_id }) => {
       id: 'team',
       label: 'Opponent',
     },
+    ...(resumeGames ? [{ id: 'quad', label: 'Quad' }] : []),
     {
       id: 'score',
       label: 'Score',
@@ -46,12 +54,22 @@ const TableView = ({ sorted_games, team_id }) => {
       id: 'prediction',
       label: 'Prediction',
     },
+    // the scouting report is college basketball only
+    ...(sorted_games.length && sorted_games[0].organization_id === Organization.getCBBID() ? [{ id: 'scout', label: '' }] : []),
   ];
 
   const handleGameClick = (game) => {
     dispatch(setLoading(true));
     startTransition(() => {
       router.push(Url.game({ organization_id: game.organization_id, game }));
+    });
+  };
+
+  const handleScoutClick = (e: React.SyntheticEvent, game) => {
+    e.stopPropagation();
+    dispatch(setLoading(true));
+    startTransition(() => {
+      router.push(Url.scouting({ organization_id: game.organization_id, game, team_id }));
     });
   };
 
@@ -92,6 +110,8 @@ const TableView = ({ sorted_games, team_id }) => {
         tableCells.push(<Td key = {j} style = {{ padding: '6px' }}>{`${Game.getStartDate(null)} - ${Game.getStartTime()}`}</Td>);
       } else if (column.id === 'team') {
         tableCells.push(<Td key = {j} style = {{ padding: '6px' }}>{game.home_team_id === team_id ? 'vs' : '@'} {Game.getTeamName(otherSide)}</Td>);
+      } else if (column.id === 'quad') {
+        tableCells.push(<Td key = {j} style = {{ padding: '6px', width: 40 }}><QuadTag game = {resumeGames ? resumeGames[game.game_id] : null} /></Td>);
       } else if (column.id === 'score') {
         let scoreText = '-';
         if (Game.isFinal()) {
@@ -113,6 +133,16 @@ const TableView = ({ sorted_games, team_id }) => {
           predictionContainer.push(<Typography key = {'win_percent'} type = 'caption' style = {{ color: Color.lerpColor(worstColor, bestColor, winPercentage / 100) }}>{winPercentage}%</Typography>);
         }
         tableCells.push(<Td key = {j} style = {{ padding: '6px', width: 75 }}>{predictionContainer}</Td>);
+      } else if (column.id === 'scout') {
+        tableCells.push(
+          <Td key = {j} style = {{ padding: '0px 6px', width: 40 }}>
+            {!Game.isFinal() && !Game.isInProgress() ? (
+              <Tooltip text = 'Scouting report' position = 'top'>
+                <IconButton value = 'scout' onClick = {(e) => handleScoutClick(e, game)} icon = {<ContentPasteSearchIcon style = {{ fontSize: 20 }} color = 'primary' />} />
+              </Tooltip>
+            ) : ''}
+          </Td>,
+        );
       }
     }
 

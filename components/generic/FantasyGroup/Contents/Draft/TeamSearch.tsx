@@ -6,19 +6,24 @@ import { useRef, useState } from 'react';
 import SearchIcon from '@esmalley/react-material-icons/Search';
 import { Textor } from '@esmalley/ts-utils';
 import { Inputs, Menu, MenuOption, TextInput } from '@esmalley/react-material-ui';
-import { Fantasy, General } from '@srating-io/types';
+import { General } from '@srating-io/types';
 
 
 const TeamSearch = (
   {
     inputHandler,
-    fantasy_group,
+    organization_id,
+    division_id,
     handleSelect,
+    clearOnSelect = false,
   }:
   {
     inputHandler: Inputs;
-    fantasy_group: Fantasy.FantasyGroup;
+    organization_id: string;
+    division_id: string;
     handleSelect: (team_id: string | null) => void;
+    /** Empty the box after a pick, for adding several teams one after another. */
+    clearOnSelect?: boolean;
   },
 ) => {
   const [teamSearchValue, setTeamSearchValue] = useState('');
@@ -37,7 +42,7 @@ const TeamSearch = (
     }
 
     setTeamMenuOpen(false);
-    setTeamSearchValue(option.label || '');
+    setTeamSearchValue(clearOnSelect ? '' : (option.label || ''));
     handleSelect(option.value as string);
   };
 
@@ -99,8 +104,8 @@ const TeamSearch = (
       class: 'search',
       function: 'search',
       arguments: {
-        organization_id: fantasy_group.organization_id,
-        division_id: fantasy_group.division_id,
+        organization_id,
+        division_id,
         name: teamSearchValue,
         team: 1,
         player: 0,

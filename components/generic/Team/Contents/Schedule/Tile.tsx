@@ -10,6 +10,7 @@ import Url from '@/components/helpers/Url';
 import Locked from '@/components/generic/Billing/Locked';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import LegendToggleIcon from '@esmalley/react-material-icons/LegendToggle';
+import ContentPasteSearchIcon from '@esmalley/react-material-icons/ContentPasteSearch';
 import { setDataKey, updateDataKey } from '@/redux/features/team-slice';
 import { useScrollContext } from '@/contexts/scrollContext';
 import Rank from './Tile/Rank';
@@ -20,7 +21,8 @@ import Odds from '@/components/helpers/Odds';
 import { Color, Dates } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { IconButton, Paper, Skeleton, Tooltip, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
-import { General } from '@srating-io/types';
+import { General, Team as TeamTypes } from '@srating-io/types';
+import QuadTag from '@/components/generic/QuadTag';
 import { ScheduleGameWithPrediction } from './Client';
 
 
@@ -29,11 +31,14 @@ const Tile = (
     game,
     team,
     showPrediction = true,
+    resumeGame = null,
   }:
   {
     game: ScheduleGameWithPrediction;
     team: General.Team;
     showPrediction?: boolean;
+    /** The game's sRating quadrant, college basketball only. */
+    resumeGame?: TeamTypes.ResumeGame | null;
   },
 ) => {
   const myRef: RefObject<HTMLDivElement | null> = useRef(null);
@@ -110,6 +115,18 @@ const Tile = (
     }
 
     navigation.game(getGameHref());
+  };
+
+  // the scouting report is college basketball only
+  const canScout = game.organization_id === Organization.getCBBID() && !Game.isFinal() && !Game.isInProgress();
+
+  const handleScoutClick = (e) => {
+    e.stopPropagation();
+    if (scrollRef && scrollRef.current) {
+      dispatch(setDataKey({ key: 'scrollTop', value: scrollRef.current.scrollTop }));
+    }
+
+    navigation.game(Url.scouting({ sport: path, game, team_id: team.team_id }));
   };
 
   const getTeamHref = (team_id) => {
@@ -194,6 +211,7 @@ const Tile = (
               <Typography style = {titleStyle} type = {'body2'}>
                 <Rank game={game} team_id={game[`${otherSide}_team_id`]} /> <a style = {{ cursor: 'pointer', color: theme.link.primary }} onClick={(e) => { handleTeamClick(e, game[`${otherSide}_team_id`]); }} href = {getTeamHref(game[`${otherSide}_team_id`])}>{Game.getTeamName(otherSide)}</a>
                 {width > 375 ? <Record game={game} team_id={game[`${otherSide}_team_id`]} /> : ''}
+                <QuadTag game = {resumeGame} style = {{ marginLeft: 6 }} />
               </Typography>
             </div>
           </div>
@@ -205,6 +223,19 @@ const Tile = (
                   value = 'differential-button'
                   onClick = {() => dispatch(updateDataKey({ key: 'visibleScheduleDifferentials', value: game.game_id }))}
                   icon = {<LegendToggleIcon style = {{ fontSize: (width < 475 ? '22px' : '24px') }} color = {isScheduleDiffVisible ? 'success' : 'primary'} />}
+                />
+              </Tooltip>
+            </div>
+              : ''
+          }
+          {
+            canScout ?
+            <div style = {{ lineHeight: 'initial' }}>
+              <Tooltip text = {'Scouting report'} position="top">
+                <IconButton
+                  value = 'scout-button'
+                  onClick = {handleScoutClick}
+                  icon = {<ContentPasteSearchIcon style = {{ fontSize: (width < 475 ? '22px' : '24px') }} color = 'primary' />}
                 />
               </Tooltip>
             </div>
