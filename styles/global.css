@@ -99,6 +99,7 @@ a:hover {
   body.printing {
     height: auto !important;
     overflow: visible !important;
+    background-color: #fff !important;
   }
 
   body.printing > *:not(#print-root) {

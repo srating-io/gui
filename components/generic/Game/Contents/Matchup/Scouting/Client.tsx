@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import PrintIcon from '@esmalley/react-material-icons/Print';
 import {
-  Button, Chip, Columns, Paper, Skeleton, Table, Tbody, Td, Thead, Tr, Typography, useTheme,
+  Button, Chip, Columns, Paper, Skeleton, Table, Tbody, Td, Thead, ThemeProvider, Tr, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { Color, Dates, Objector } from '@esmalley/ts-utils';
 import { Game, Team } from '@srating-io/types';
@@ -287,6 +287,12 @@ const ScoutingReport = (
   );
 };
 
+/** The print copy's page; rendered under a light theme, so paper and ink stay light in dark mode. */
+const PrintRoot = ({ children }: { children: React.ReactNode }) => {
+  const theme = useTheme();
+  return <div id = 'print-root' style = {{ backgroundColor: theme.background.main, color: theme.text.primary }}>{children}</div>;
+};
+
 /**
  * A scouting report on the other team in a game: where the two match up, what decides its wins,
  * how it fared against teams like yours, and who it has been playing. Printable.
@@ -366,7 +372,7 @@ const Client = ({ game, report }: { game: Game.GameWithOddsAndTeams; report: Rep
         <Button title = 'Print' value = 'print' startIcon = {<PrintIcon style = {{ fontSize: 18 }} />} onClick = {() => setPrinting(true)} />
       </div>
       {body}
-      {printing ? createPortal(<div id = 'print-root'>{body}</div>, document.body) : null}
+      {printing ? createPortal(<ThemeProvider theme = 'light'><PrintRoot>{body}</PrintRoot></ThemeProvider>, document.body) : null}
     </div>
   );
 };
