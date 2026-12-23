@@ -8,14 +8,14 @@ import Organization from '@/components/helpers/Organization';
 import useSurvivorSelect from './useSurvivorSelect';
 import FilterBar from './FilterBar';
 import BestAvailable from './BestAvailable';
-import SlateTable from './SlateTable';
+import SlateGames from './SlateGames';
 import {
-  FutureValue, SlateTeamSummary, buildRows, filterRows, groupRows, sortRows,
+  FutureValue, SlateTeamSummary, buildRows, filterRows, groupGames, sortRows,
 } from './rows';
 
 /**
- * One slate as a table of the teams an entry could choose, safest first, grouped by day or by
- * conference.
+ * One slate as a list of games, the safest pick first, grouped by day or by conference. Each opens
+ * to pick either side.
  *
  * Built so a free entry can play it properly: the order and the edge column come from elo, which
  * is never withheld. A subscriber's win probability takes over the ordering when it is there, and a
@@ -78,18 +78,17 @@ const Slate = (
   // a subscriber's slate carries probabilities; a free one carries none at all
   const byProbability = rows.some((row) => row.winProbability !== null);
 
-  const ordered = useMemo(() => sortRows(
-    filterRows(rows, {
-      conferences: conferenceFilter,
-      gamesFilter,
-      rankKey,
-      search,
-      hideUsed,
-    }, selectedKey),
-    byProbability,
-  ), [rows, conferenceFilter, gamesFilter, rankKey, search, hideUsed, selectedKey, byProbability]);
+  const sorted = useMemo(() => sortRows(rows, byProbability), [rows, byProbability]);
 
-  const groups = useMemo(() => groupRows(ordered, groupBy, conferences || {}), [ordered, groupBy, conferences]);
+  const ordered = useMemo(() => filterRows(sorted, {
+    conferences: conferenceFilter,
+    gamesFilter,
+    rankKey,
+    search,
+    hideUsed,
+  }, selectedKey), [sorted, conferenceFilter, gamesFilter, rankKey, search, hideUsed, selectedKey]);
+
+  const groups = useMemo(() => groupGames(ordered, sorted, groupBy, conferences || {}), [ordered, sorted, groupBy, conferences]);
 
   const first = Object.values(games)[0];
 
@@ -110,7 +109,7 @@ const Slate = (
         {
           locked
             ? 'This one is closed.'
-            : 'Pick one team to win. Pick it again to clear it.'
+            : 'Pick one team to win. Open a game to pick either side, and pick it again to clear it.'
         }
       </Typography>
       <FilterBar
@@ -129,7 +128,7 @@ const Slate = (
         numberOfTeams = {numberOfTeams}
         onToggle = {(row) => toggle(row.game, row.team_id)}
       />
-      <SlateTable
+      <SlateGames
         groups = {groups}
         selectedKey = {selectedKey}
         sending = {sending}

@@ -4,7 +4,7 @@ import HelperTeam from '@/components/helpers/Team';
 
 /**
  * The survivor slate as one row per team that could be chosen, plus the filtering, ordering and
- * grouping the table applies to them. Pure, so the table and the best-available strip read the
+ * grouping the list applies to them. Pure, so the list and the best-available strip read the
  * same rows in the same order.
  */
 
@@ -51,10 +51,19 @@ export type RowFilters = {
   hideUsed: boolean;
 };
 
-export type RowGroup = {
+/** One game with both of its sides, so either can be picked from the same place. */
+export type SlateGame = {
+  game_id: string;
+  /** the safest side that matched the filters, which places the game in the list */
+  lead: SlateRow;
+  /** both sides, safest first, whether or not they matched */
+  sides: SlateRow[];
+};
+
+export type GameGroup = {
   key: string;
   label: string;
-  rows: SlateRow[];
+  games: SlateGame[];
 };
 
 /** A pick is a team in one game; a team can play twice on a slate, so its id alone names both. */
@@ -190,12 +199,29 @@ export const sortRows = (rows: SlateRow[], byProbability: boolean): SlateRow[] =
   });
 };
 
-export const groupRows = (
+/**
+ * `rows` is what matched, in order; `all` is every row in the same order, which supplies the side of
+ * a game that did not match. By conference, a game between two conferences is listed under both.
+ */
+export const groupGames = (
   rows: SlateRow[],
+  all: SlateRow[],
   groupBy: 'day' | 'conference',
   conferences: General.Conferences,
-): RowGroup[] => {
-  const groups: {[key: string]: RowGroup} = {};
+): GameGroup[] => {
+  const groups: {[key: string]: GameGroup} = {};
+  const added = new Set<string>();
+  const game_id_x_sides: {[game_id: string]: SlateRow[]} = {};
+
+  for (const row of all) {
+    const { game_id } = row.game;
+
+    if (!(game_id in game_id_x_sides)) {
+      game_id_x_sides[game_id] = [];
+    }
+
+    game_id_x_sides[game_id].push(row);
+  }
 
   for (const row of rows) {
     let key: string;
@@ -213,10 +239,18 @@ export const groupRows = (
     }
 
     if (!(key in groups)) {
-      groups[key] = { key, label, rows: [] };
+      groups[key] = { key, label, games: [] };
     }
 
-    groups[key].rows.push(row);
+    const { game_id } = row.game;
+
+    // the other side of a game already listed here
+    if (added.has(`${key}-${game_id}`)) {
+      continue;
+    }
+
+    added.add(`${key}-${game_id}`);
+    groups[key].games.push({ game_id, lead: row, sides: game_id_x_sides[game_id] });
   }
 
   return Object.values(groups).sort((a, b) => {

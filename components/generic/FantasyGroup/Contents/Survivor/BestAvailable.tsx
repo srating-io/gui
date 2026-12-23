@@ -3,13 +3,13 @@
 import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Dates } from '@esmalley/ts-utils';
 import { SlateRow } from './rows';
-import { EdgeCell, MatchupButton, PickButton, RankedName, WinCell } from './SlateTable';
+import { EdgeCell, MatchupButton, PickButton, RankedName, WinCell } from './SlateGames';
 
 const COUNT = 5;
 
 /**
  * The strongest teams this entry can still take, across the whole slate, so most choices happen
- * without touching the table. Takes rows already filtered and ordered, so it ranks the same way.
+ * without touching the list. Takes rows already filtered and ordered, so it ranks the same way.
  */
 const BestAvailable = (
   {
@@ -56,7 +56,7 @@ const BestAvailable = (
             <div style = {{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 }}>
               {byProbability ? <WinCell row = {row} byProbability /> : <EdgeCell eloGap = {row.eloGap} />}
               <div style = {{ display: 'flex', alignItems: 'center' }}>
-                <MatchupButton row = {row} compact />
+                <MatchupButton row = {row} iconOnly />
                 <PickButton row = {row} chosen = {row.key === selectedKey} disabled = {sending} onToggle = {onToggle} />
               </div>
             </div>
