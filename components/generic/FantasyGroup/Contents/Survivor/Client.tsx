@@ -123,8 +123,9 @@ const Client = (
     });
   }, [fantasy_group_id, session_id, dispatch]);
 
-  const loadSlate = useCallback((fantasy_slate_id: string) => {
-    setLoadingSlate(true);
+  // quiet refreshes the slate on screen, so it keeps the page up and what it has if that fails
+  const loadSlate = useCallback((fantasy_slate_id: string, quiet = false) => {
+    setLoadingSlate(!quiet);
     loadingSlateID.current = fantasy_slate_id;
 
     useClientAPI({
@@ -141,7 +142,9 @@ const Client = (
       setLoadingSlate(false);
 
       if (!data || data.error) {
-        setSlateData(null);
+        if (!quiet) {
+          setSlateData(null);
+        }
         return;
       }
 
@@ -153,7 +156,9 @@ const Client = (
 
       loadingSlateID.current = null;
       setLoadingSlate(false);
-      setSlateData(null);
+      if (!quiet) {
+        setSlateData(null);
+      }
     });
   }, [session_id]);
 
@@ -248,6 +253,19 @@ const Client = (
     }
   }, [selectedSlateID, loadSlate]);
 
+  // Broadcasts land in the store, so its row is the live one: a deadline can move while the page is
+  // open, and the lock arrives there a minute after it passes.
+  const liveSlate = loadedSlateID && fantasy_slates ? fantasy_slates[loadedSlateID] : null;
+  const loadedBeforeLock = !!slateData && +slateData.fantasy_slate.locked === 0;
+  const lockedSinceLoad = loadedBeforeLock && !!liveSlate && +liveSlate.locked === 1;
+
+  // locking is also when a missed pick is made for an entry, which is not broadcast
+  useEffect(() => {
+    if (lockedSinceLoad && loadedSlateID && loadedSlateID === selectedSlateID) {
+      loadSlate(loadedSlateID, true);
+    }
+  }, [lockedSinceLoad, loadedSlateID, selectedSlateID, loadSlate]);
+
   if (!loadedSlates) {
     return <ClientSkeleton />;
   }
@@ -264,7 +282,7 @@ const Client = (
     );
   }
 
-  const fantasy_slate = slateData ? slateData.fantasy_slate : null;
+  const fantasy_slate = slateData ? { ...slateData.fantasy_slate, ...(liveSlate || {}) } : null;
   const used_team_ids = (fantasy_entry && slateData && slateData.fantasy_entry_id_x_used_team_ids[fantasy_entry.fantasy_entry_id]) || [];
 
   // this entry's selection on the open slate, which is also what the picker renders as chosen; a
@@ -277,7 +295,7 @@ const Client = (
   // no way to click it off. TeamsRemaining keeps the full list.
   const choosable_used_team_ids = own_selection ? used_team_ids.filter((team_id) => team_id !== own_selection.team_id) : used_team_ids;
 
-  const locked = fantasy_slate ? +fantasy_slate.locked === 1 || fantasy_slate.fantasy_slate_id === closedSlateID : true;
+  const locked = fantasy_slate ? +fantasy_slate.locked === 1 || !loadedBeforeLock || fantasy_slate.fantasy_slate_id === closedSlateID : true;
 
   // Merged rather than reloaded: select returns the one row it rewrote. The spent list swaps this
   // slate's old team for the new one, since a team is only spent while a row holds it.
@@ -388,18 +406,19 @@ const Client = (
       }
 
       {
-        loadingSlate || !slateData
+        loadingSlate || !slateData || !fantasy_slate
           ? <ClientSkeleton />
           : (
             <>
               <div style = {{ marginBottom: 12 }}>
                 <Overview
-                  fantasy_slate = {slateData.fantasy_slate}
+                  fantasy_slate = {fantasy_slate}
                   fantasy_selection = {own_selection || null}
                   games = {slateData.games}
                   teams = {slateData.teams}
                   locked = {locked}
                   autoSelect = {+fantasy_group.auto_select === 1}
+                  settling = {locked && loadedBeforeLock}
                   revivals = {+fantasy_group.survivor_revivals || 0}
                   alive = {alive}
                   total = {total}
@@ -422,7 +441,9 @@ const Client = (
                 ) : ''
               }
               <Slate
-                fantasy_slate = {slateData.fantasy_slate}
+                // a pick in flight belongs to the entry it was made for
+                key = {fantasy_entry ? fantasy_entry.fantasy_entry_id : 'none'}
+                fantasy_slate = {fantasy_slate}
                 fantasy_entry = {fantasy_entry}
                 games = {slateData.games}
                 teams = {slateData.teams}

@@ -43,6 +43,7 @@ const Overview = (
     teams,
     locked,
     autoSelect,
+    settling,
     revivals,
     alive,
     total,
@@ -60,6 +61,8 @@ const Overview = (
     locked: boolean;
     /** the league picks for an entry that misses the deadline */
     autoSelect: boolean;
+    /** closed, but loaded before that, so a pick made for this entry has not arrived yet */
+    settling: boolean;
     /** losses an entry can take before it is out */
     revivals: number;
     /** entries not yet knocked out, of the total */
@@ -95,6 +98,9 @@ const Overview = (
       game ? Dates.format(Dates.parse(game.start_datetime, true), 'D, M jS @ g:i a') : '',
       +fantasy_selection.auto === 1 ? 'picked for you' : '',
     ].filter((value) => !!value).join(' · ');
+  } else if (settling && autoSelect && !eliminated) {
+    headline = 'Picking for you';
+    detail = 'Time ran out, so the best team you have left is being picked.';
   } else if (locked) {
     headline = 'No pick';
     detail = 'This one closed without a pick.';
