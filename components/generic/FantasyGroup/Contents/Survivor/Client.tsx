@@ -400,7 +400,10 @@ const Client = (
                   teams = {slateData.teams}
                   locked = {locked}
                   autoSelect = {+fantasy_group.auto_select === 1}
-                  status = {`${alive} of ${total} still alive${fantasy_entry && +fantasy_entry.eliminated === 1 ? ' · your entry is out' : ''}`}
+                  revivals = {+fantasy_group.survivor_revivals || 0}
+                  alive = {alive}
+                  total = {total}
+                  eliminated = {!!fantasy_entry && +fantasy_entry.eliminated === 1}
                   usedCount = {used_team_ids.length}
                   showUsed = {showUsed}
                   onShowUsed = {() => setShowUsed(!showUsed)}

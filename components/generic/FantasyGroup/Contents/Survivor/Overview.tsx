@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
 import HourglassBottomIcon from '@esmalley/react-material-icons/HourglassBottom';
-import { Button, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import InfoOutlinedIcon from '@esmalley/react-material-icons/InfoOutlined';
+import { Button, IconButton, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { Dates } from '@esmalley/ts-utils';
 import { Fantasy, General } from '@srating-io/types';
 import HelperTeam from '@/components/helpers/Team';
 import useCountdown from '@/components/hooks/useCountdown';
 import { getSlateLabel } from '@/components/helpers/FantasySlate';
 import { getBreakPoint } from '@/components/generic/DateBar';
+import AliveHelp from './AliveHelp';
 
 const Deadline = ({ lock_datetime, headingType, onClose }: { lock_datetime: string; headingType: 'h6' | 'body1'; onClose: () => void }) => {
   const theme = useTheme();
@@ -41,7 +43,10 @@ const Overview = (
     teams,
     locked,
     autoSelect,
-    status,
+    revivals,
+    alive,
+    total,
+    eliminated,
     usedCount,
     showUsed,
     onShowUsed,
@@ -55,7 +60,13 @@ const Overview = (
     locked: boolean;
     /** the league picks for an entry that misses the deadline */
     autoSelect: boolean;
-    status: string;
+    /** losses an entry can take before it is out */
+    revivals: number;
+    /** entries not yet knocked out, of the total */
+    alive: number;
+    total: number;
+    /** this entry has been knocked out */
+    eliminated: boolean;
     usedCount: number;
     showUsed: boolean;
     onShowUsed: () => void;
@@ -65,6 +76,7 @@ const Overview = (
 ) => {
   const theme = useTheme();
 
+  const [helpOpen, setHelpOpen] = useState(false);
   const { width } = useWindowDimensions();
   // smaller on a phone, so the pick and its deadline still fit side by side
   const compact = width < getBreakPoint();
@@ -115,7 +127,17 @@ const Overview = (
         </div>
       </div>
       <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: compact ? 0 : 8 }}>
-        <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{status}</Typography>
+        <div style = {{ display: 'flex', alignItems: 'center' }}>
+          <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
+            {`${alive} of ${total} still alive${eliminated ? ' · your entry is out' : ''}`}
+          </Typography>
+          <IconButton
+            value = 'alive-help'
+            aria-label = 'What still alive means'
+            icon = {<InfoOutlinedIcon style = {{ fontSize: 18, color: theme.text.secondary }} />}
+            onClick = {() => setHelpOpen(true)}
+          />
+        </div>
         <Button
           value = 'used'
           title = {`${showUsed ? 'Hide' : 'Show'} teams used (${usedCount})`}
@@ -124,6 +146,11 @@ const Overview = (
           onClick = {onShowUsed}
         />
       </div>
+      {
+        helpOpen
+          ? <AliveHelp alive = {alive} total = {total} revivals = {revivals} autoSelect = {autoSelect} onClose = {() => setHelpOpen(false)} />
+          : ''
+      }
     </Paper>
   );
 };
