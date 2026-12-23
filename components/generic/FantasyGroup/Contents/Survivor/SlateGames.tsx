@@ -4,7 +4,7 @@ import React, { memo, useCallback, useState } from 'react';
 import {
   Button, Paper, Skeleton, Typography, useTheme, useWindowDimensions,
 } from '@esmalley/react-material-ui';
-import { Color, Dates } from '@esmalley/ts-utils';
+import { Color, Dates, Style } from '@esmalley/ts-utils';
 import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
 import ExpandLessIcon from '@esmalley/react-material-icons/ExpandLess';
 import ExpandMoreIcon from '@esmalley/react-material-icons/ExpandMore';
@@ -283,13 +283,24 @@ const Game = memo((
   // the schedule's card color, which is a Paper at elevation 2, with some green in it
   const cardColor = theme.mode === 'light' ? '#fff' : Color.lerpColor(theme.background.main, theme.grey[400], 2 / 24);
   const tint = chosen ? { backgroundColor: Color.lerpColor(cardColor, theme.success.main, 0.16) } : {};
+  // a click anywhere on the row opens it, so all of its boxes light up together; an overlay, so a
+  // picked game keeps its green
+  const rowStyle = {
+    display: 'flex',
+    gap: 5,
+    minHeight: stacked ? 48 : 40,
+    cursor: 'pointer',
+    '&:hover > div': {
+      backgroundImage: `linear-gradient(${theme.action.hover}, ${theme.action.hover})`,
+    },
+  };
   // the lock opens its own dialog, whose clicks and keys would otherwise reach the row too
   const keepFromRow = byProbability ? undefined : (e: React.SyntheticEvent) => e.stopPropagation();
   const ExpandIcon = open ? ExpandLessIcon : ExpandMoreIcon;
 
   const team = (
     <div style = {{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
-      <Typography type = 'body2' style = {{ ...ellipsis, fontWeight: 600 }}>
+      <Typography type = 'body2' style = {ellipsis}>
         <RankedName name = {row.teamName} summary = {row.summary} rankKey = {rankKey} numberOfTeams = {numberOfTeams} />
       </Typography>
       {/* after the name, so both teams' names still start on the same line */}
@@ -310,7 +321,7 @@ const Game = memo((
         role = 'button'
         tabIndex = {0}
         aria-expanded = {open}
-        style = {{ display: 'flex', gap: 5, minHeight: stacked ? 48 : 40, cursor: 'pointer' }}
+        className = {Style.getStyleClassName(rowStyle)}
         onClick = {() => onOpen(itemKey)}
         onKeyDown = {(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
