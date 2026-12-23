@@ -2,11 +2,10 @@
 
 import React, { useState } from 'react';
 import {
-  Button, IconButton, Paper, Skeleton, Typography, useTheme, useWindowDimensions,
+  Button, Paper, Skeleton, Typography, useTheme, useWindowDimensions,
 } from '@esmalley/react-material-ui';
 import { Color, Dates } from '@esmalley/ts-utils';
 import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
-import CompareArrowsIcon from '@esmalley/react-material-icons/CompareArrows';
 import ExpandLessIcon from '@esmalley/react-material-icons/ExpandLess';
 import ExpandMoreIcon from '@esmalley/react-material-icons/ExpandMore';
 import { useNavigation } from '@/components/hooks/useNavigation';
@@ -141,7 +140,7 @@ export const PickButton = (
   const theme = useTheme();
 
   // the library default is 100 by 40, wider than the column and as tall as the row
-  const buttonStyle: React.CSSProperties = named ? { width: '100%', height: 36, fontSize: 14 } : { minWidth: 64, height: 28, fontSize: 13 };
+  const buttonStyle: React.CSSProperties = named ? { width: '100%', minWidth: 0, height: 40, padding: '0px 6px', lineHeight: 1.15 } : { minWidth: 64, height: 28, fontSize: 13 };
 
   if (chosen) {
     buttonStyle.color = theme.text.primary;
@@ -166,26 +165,14 @@ export const PickButton = (
   );
 };
 
-export const MatchupButton = ({ row, iconOnly = false }: { row: SlateRow; iconOnly?: boolean }) => {
-  const theme = useTheme();
+const MatchupButton = ({ row }: { row: SlateRow }) => {
   const navigation = useNavigation();
 
   const handleClick = () => {
     navigation.game(Url.game({ organization_id: row.game.organization_id, game: row.game }));
   };
 
-  if (iconOnly) {
-    return (
-      <IconButton
-        value = 'matchup'
-        aria-label = 'See matchup'
-        icon = {<CompareArrowsIcon style = {{ fontSize: 20, color: theme.link.primary }} />}
-        onClick = {handleClick}
-      />
-    );
-  }
-
-  return <Button value = 'matchup' title = 'See matchup' ink onClick = {handleClick} />;
+  return <Button value = 'matchup' title = 'See matchup' ink buttonStyle = {{ height: 28, fontSize: 13 }} onClick = {handleClick} />;
 };
 
 /** What picking this team now would give up later in the league. */
@@ -236,14 +223,12 @@ const Side = (
   }
 
   return (
-    <div style = {{ flex: '1 1 260px', minWidth: 0, opacity: spent ? 0.6 : 1 }}>
+    <div style = {{ display: 'flex', flexDirection: 'column', flex: '1 1 0px', minWidth: 0, opacity: spent ? 0.6 : 1 }}>
       <Typography type = 'body2' style = {{ ...ellipsis, fontWeight: 600 }}>
         <RankedName name = {row.teamName} summary = {row.summary} rankKey = {rankKey} numberOfTeams = {numberOfTeams} />
-        <Typography type = 'caption' style = {{ display: 'inline', color: theme.text.secondary, marginLeft: 6 }}>
-          {spent ? 'already used' : place}
-        </Typography>
       </Typography>
-      <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, minHeight: 24, margin: '2px 0px 6px 0px' }}>
+      <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{spent ? 'Already used' : place}</Typography>
+      <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, minHeight: 24, margin: '2px 0px 8px 0px' }}>
         <EdgeCell eloGap = {row.eloGap} />
         <WinCell row = {row} byProbability = {byProbability} />
         {
@@ -252,7 +237,10 @@ const Side = (
             : ''
         }
       </div>
-      <PickButton row = {row} chosen = {chosen} disabled = {locked || sending || row.started || spent} named onToggle = {onToggle} />
+      {/* pushed down, so the two buttons line up when one side's text runs longer */}
+      <div style = {{ marginTop: 'auto' }}>
+        <PickButton row = {row} chosen = {chosen} disabled = {locked || sending || row.started || spent} named onToggle = {onToggle} />
+      </div>
     </div>
   );
 };
@@ -344,11 +332,16 @@ const Game = (
       </div>
       {
         open ? (
-          <Paper elevation = {2} style = {{ marginTop: 2, padding: '10px 10px 4px 10px' }}>
-            <div style = {{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+          <Paper elevation = {2} style = {{ marginTop: 2, padding: '6px 10px 10px 10px' }}>
+            <div style = {{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
+                {Dates.format(Dates.parse(row.game.start_datetime, true), 'D, M jS @ g:i a')}
+              </Typography>
+              <MatchupButton row = {row} />
+            </div>
+            <div style = {{ display: 'flex', gap: compact ? 10 : 16 }}>
               {slateGame.sides.map((side) => <Side key = {side.key} row = {side} {...props} />)}
             </div>
-            <div style = {{ textAlign: 'center', marginTop: 4 }}><MatchupButton row = {row} /></div>
           </Paper>
         ) : ''
       }
