@@ -63,6 +63,8 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
   const dispatch = useAppDispatch();
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
+  const viewing_fantasy_entry_id = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entry_id);
+  const user_id = useAppSelector((state) => state.userReducer.user.user_id);
   const isOwner = useAppSelector((state) => state.fantasyGroupReducer.isOwner);
   const view = useAppSelector((state) => state.fantasyGroupReducer.view);
   const hide_used_teams = useAppSelector((state) => state.fantasyGroupReducer.hide_used_teams);
@@ -273,7 +275,10 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
     });
   }
 
-  if (view === 'survivor') {
+  // someone else's entry has no game list to hide them from
+  const viewing_fantasy_entry = viewing_fantasy_entry_id ? fantasy_entrys[viewing_fantasy_entry_id] : null;
+
+  if (view === 'survivor' && (!viewing_fantasy_entry || viewing_fantasy_entry.user_id === user_id)) {
     options.push({
       value: 'hide-used',
       label: 'Hide used teams',

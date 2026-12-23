@@ -2,7 +2,7 @@
 
 import RankTable from '@/components/generic/RankTable';
 import TableColumns from '@/components/helpers/TableColumns';
-import { useNavigation } from '@/components/hooks/useNavigation';
+import useViewEntry from '@/components/hooks/useViewEntry';
 import { useAppSelector } from '@/redux/hooks';
 import { Objector } from '@esmalley/ts-utils';
 import SentimentVeryDissatisfiedIcon from '@esmalley/react-material-icons/SentimentVeryDissatisfied';
@@ -27,13 +27,13 @@ const Ranking = (
     highlight_fantasy_entry_id?: string;
   } = {},
 ) => {
-  const navigation = useNavigation();
   const theme = useTheme();
   const group_fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
   const group_fantasy_rankings = useAppSelector((state) => state.fantasyGroupReducer.fantasy_rankings);
   const group_fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
 
   const fantasy_group = fantasy_group_prop || group_fantasy_group;
+  const viewEntry = useViewEntry(fantasy_group);
   const fantasy_rankings = fantasy_rankings_prop || group_fantasy_rankings;
   const fantasy_entrys = fantasy_entrys_prop || group_fantasy_entrys;
 
@@ -78,7 +78,7 @@ const Ranking = (
           sessionStorageKey='fantasy_ranking_leaderboard'
           handleRowClick={(fantasy_ranking_id) => {
             const fantasy_ranking = fantasy_rankings[fantasy_ranking_id];
-            navigation.fantasy_entry(`/fantasy_entry/${fantasy_ranking.fantasy_entry_id}`);
+            viewEntry(fantasy_ranking.fantasy_entry_id);
           }}
         />
       );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LinearProgress, Paper, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Fantasy, General } from '@srating-io/types';
 import { useClientAPI } from '@/components/clientAPI';
@@ -26,16 +26,16 @@ const describeOutcome = (row: Fantasy.FantasySelection): string => {
 };
 
 /**
- * One entry's run: what it chose each round, how that went, and what it has spent.
- *
- * Read only, and the same component whoever is looking: loadEntry withholds the team on a round
- * that has not closed unless the entry is the caller's own, so a rival's live selection renders as
- * "chosen" with nothing beside it.
+ * One entry's run: what it chose each closed round and how that went. The round still open is left to
+ * the card above, which is where loadEntry withholds a rival's team.
  */
-const Survivor = () => {
+const Run = ({ fantasy_entry }: { fantasy_entry: Fantasy.FantasyEntry }) => {
   const theme = useTheme();
 
-  const fantasy_entry = useAppSelector((state) => state.fantasyEntryReducer.fantasy_entry);
+  const { fantasy_entry_id } = fantasy_entry;
+
+  // a new object whenever a round is broadcast, which is when there is something new to read
+  const live_fantasy_slates = useAppSelector((state) => state.fantasyGroupReducer.fantasy_slates);
   const session_id = useAppSelector((state) => state.userReducer.session_id);
 
   const [data, setData] = useState<{
@@ -46,21 +46,18 @@ const Survivor = () => {
   } | null>(null);
   const [loaded, setLoaded] = useState(false);
 
-  const requesting = useRef(false);
-
   useEffect(() => {
-    if (!fantasy_entry || !fantasy_entry.fantasy_entry_id || requesting.current) {
-      return;
-    }
-
-    requesting.current = true;
+    let current = true;
 
     useClientAPI({
       class: 'fantasy_selection',
       function: 'loadEntry',
-      arguments: { fantasy_entry_id: fantasy_entry.fantasy_entry_id },
+      arguments: { fantasy_entry_id },
     }).then((result) => {
-      requesting.current = false;
+      if (!current) {
+        return;
+      }
+
       setLoaded(true);
 
       if (!result || result.error) {
@@ -69,10 +66,15 @@ const Survivor = () => {
 
       setData(result);
     }).catch(() => {
-      requesting.current = false;
-      setLoaded(true);
+      if (current) {
+        setLoaded(true);
+      }
     });
-  }, [fantasy_entry, session_id]);
+
+    return () => {
+      current = false;
+    };
+  }, [fantasy_entry_id, live_fantasy_slates, session_id]);
 
   if (!loaded) {
     return <LinearProgress color = {theme.secondary.main} containerStyle={{ width: '50%', margin: 'auto' }} />;
@@ -86,7 +88,7 @@ const Survivor = () => {
 
   // In the order they were played. The api returns them keyed by id, which is no order at all.
   const selections = data
-    ? Object.values(data.fantasy_selections || {}).sort((a, b) => {
+    ? Object.values(data.fantasy_selections || {}).filter((row) => row.team_id).sort((a, b) => {
       const first = fantasy_slates[a.fantasy_slate_id];
       const second = fantasy_slates[b.fantasy_slate_id];
 
@@ -96,15 +98,16 @@ const Survivor = () => {
 
   // correct is null until the round settles, so it cannot be coerced without a default
   const survived = selections.filter((row) => +(row.correct ?? 0) === 1).length;
+  const rounds = `${survived} ${survived === 1 ? 'round' : 'rounds'}`;
 
   return (
     <div>
       <Typography type = 'h6'>This run</Typography>
       <Paper style = {{ padding: 16 }}>
         {
-          fantasy_entry && +fantasy_entry.eliminated === 1
-            ? <Typography type = 'body1'>Out after {survived} rounds.</Typography>
-            : <Typography type = 'body1'>Still alive after {survived} rounds.</Typography>
+          +fantasy_entry.eliminated === 1
+            ? <Typography type = 'body1'>Out after {rounds}.</Typography>
+            : <Typography type = 'body1'>Still alive after {rounds}.</Typography>
         }
         {
           selections.length
@@ -113,19 +116,14 @@ const Survivor = () => {
               const team = row.team_id ? teams[row.team_id] : null;
               const fantasy_slate = fantasy_slates[row.fantasy_slate_id] || null;
 
-              // A rival's live selection comes back with its team nulled, which is not the same
-              // thing as never having chosen -- say so rather than printing the id, which is what
-              // this used to render for every round.
-              const chosen = row.team_id ? 'Chosen' : 'Hidden until the round closes';
-
               const primary = [
                 fantasy_slate ? getSlateLabel(fantasy_slate) : null,
-                team ? team.name : chosen,
+                team ? team.name : 'Chosen',
               ].filter((value) => !!value).join(' · ');
 
               const detail = [
                 outcome,
-                +row.auto === 1 ? 'chosen for you' : '',
+                +row.auto === 1 ? 'chosen automatically' : '',
                 row.win_probability !== null && row.win_probability !== undefined ? `${Math.round(+row.win_probability * 100)}% projected` : '',
               ].filter((value) => !!value).join(' · ');
 
@@ -137,11 +135,11 @@ const Survivor = () => {
                 />
               );
             })
-            : <Typography type = 'body1' style = {{ color: theme.text.secondary, fontStyle: 'italic' }}>Nothing chosen yet.</Typography>
+            : <Typography type = 'body1' style = {{ color: theme.text.secondary, fontStyle: 'italic' }}>No picks to show yet.</Typography>
         }
       </Paper>
     </div>
   );
 };
 
-export default Survivor;
+export default Run;

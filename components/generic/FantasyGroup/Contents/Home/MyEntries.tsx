@@ -10,17 +10,18 @@ import CreateEntry from './CreateEntry';
 import StadiumIcon from '@esmalley/react-material-icons/Stadium';
 import FantasyGroup from '@/components/helpers/FantasyGroup';
 import FantasyMode from '@/components/helpers/FantasyMode';
-import { useNavigation } from '@/components/hooks/useNavigation';
+import useViewEntry from '@/components/hooks/useViewEntry';
 import { Button, IconButton, Paper, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Fantasy } from '@srating-io/types';
 
 const MyEntries = () => {
   const theme = useTheme();
-  const navigation = useNavigation();
   const dispatch = useAppDispatch();
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
   const user = useAppSelector((state) => state.userReducer.user);
+
+  const viewEntry = useViewEntry(fantasy_group);
 
   const fantasyHelper = new FantasyGroup({ fantasy_group });
 
@@ -39,7 +40,7 @@ const MyEntries = () => {
   }
 
   const handleTileClick = (e, fantasy_entry_id) => {
-    navigation.fantasy_entry(`/fantasy_entry/${fantasy_entry_id}`);
+    viewEntry(fantasy_entry_id);
   };
 
 

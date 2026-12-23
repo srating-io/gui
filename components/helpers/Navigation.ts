@@ -412,8 +412,9 @@ class Navigation {
 
 
     // these MUST always be set this way if the view changes
-    if ('view' in args) {
-      // nothing here yet
+    if ('view' in args && !('fantasy_entry_id' in args)) {
+      // or the next trip to survivor opens on the entry last viewed
+      this.dispatch(setDataKeyFantasyGroup({ key: 'fantasy_entry_id', value: null }));
     }
 
     this.dispatch(setDataKeyFantasyGroup({ key: 'loadingView', value: true }));

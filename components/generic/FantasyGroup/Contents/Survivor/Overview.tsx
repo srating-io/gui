@@ -48,6 +48,8 @@ const Overview = (
     alive,
     total,
     hasEntry,
+    readOnly,
+    hiddenPick,
     eliminated,
     usedCount,
     showUsed,
@@ -71,6 +73,10 @@ const Overview = (
     total: number;
     /** false for someone looking in on a league they are not playing */
     hasEntry: boolean;
+    /** someone else's entry, so nothing here speaks to the viewer or offers a choice */
+    readOnly: boolean;
+    /** a rival has picked, and what is withheld until the round closes */
+    hiddenPick: boolean;
     /** this entry has been knocked out */
     eliminated: boolean;
     usedCount: number;
@@ -99,7 +105,7 @@ const Overview = (
     headline = `${nameOf(fantasy_selection.team_id)} to beat ${nameOf(fantasy_selection.opponent_team_id)}`;
     detail = [
       game ? Dates.format(Dates.parse(game.start_datetime, true), 'D, M jS @ g:i a') : '',
-      +fantasy_selection.auto === 1 ? 'picked for you' : '',
+      +fantasy_selection.auto === 1 ? `picked ${readOnly ? 'automatically' : 'for you'}` : '',
     ].filter((value) => !!value).join(' · ');
   } else if (!hasEntry) {
     headline = 'Not playing';
@@ -107,12 +113,17 @@ const Overview = (
   } else if (eliminated) {
     headline = 'No pick';
     detail = 'This entry was knocked out.';
+  } else if (hiddenPick) {
+    headline = 'Pick is in';
+    detail = locked ? 'Showing it in a moment.' : 'Hidden until picks close.';
   } else if (settling && autoSelect) {
-    headline = 'Picking for you';
-    detail = 'Time ran out, so the best team you have left is being picked.';
+    headline = readOnly ? 'Being picked' : 'Picking for you';
+    detail = `Time ran out, so the best team ${readOnly ? 'this entry has' : 'you have'} left is being picked.`;
   } else if (locked) {
     headline = 'No pick';
     detail = 'This one closed without a pick.';
+  } else if (readOnly) {
+    detail = 'There is still time to choose.';
   }
 
   const labelStyle: React.CSSProperties = { display: 'block', color: theme.text.secondary, lineHeight: 'initial' };
@@ -121,10 +132,10 @@ const Overview = (
     <Paper title = {getSlateLabel(fantasy_slate)} style = {{ padding: compact ? '10px 10px 4px 10px' : 16 }}>
       <div style = {{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
         <div style = {{ minWidth: 0 }}>
-          <Typography type = 'overline' style = {labelStyle}>Your pick</Typography>
+          <Typography type = 'overline' style = {labelStyle}>{readOnly ? 'Pick' : 'Your pick'}</Typography>
           <div style = {{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {
-              fantasy_selection
+              fantasy_selection || hiddenPick
                 ? <CheckCircleIcon style = {{ flexShrink: 0, fontSize: 20, color: theme.success.main }} />
                 : <HourglassBottomIcon style = {{ flexShrink: 0, fontSize: 20, color: locked ? theme.text.secondary : theme.warning.main }} />
             }
@@ -144,7 +155,7 @@ const Overview = (
       <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: compact ? 0 : 8 }}>
         <div style = {{ display: 'flex', alignItems: 'center' }}>
           <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-            {`${alive} of ${total} still alive${eliminated ? ' · your entry is out' : ''}`}
+            {`${alive} of ${total} still alive${eliminated ? ` · ${readOnly ? 'this' : 'your'} entry is out` : ''}`}
           </Typography>
           <IconButton
             value = 'alive-help'
@@ -153,13 +164,18 @@ const Overview = (
             onClick = {() => setHelpOpen(true)}
           />
         </div>
-        <Button
-          value = 'used'
-          title = {`${showUsed ? 'Hide' : 'Show'} teams used (${usedCount})`}
-          ink
-          containerStyle = {{ marginLeft: 'auto' }}
-          onClick = {onShowUsed}
-        />
+        {
+          // the run below already names a rival's
+          readOnly ? '' : (
+            <Button
+              value = 'used'
+              title = {`${showUsed ? 'Hide' : 'Show'} teams used (${usedCount})`}
+              ink
+              containerStyle = {{ marginLeft: 'auto' }}
+              onClick = {onShowUsed}
+            />
+          )
+        }
       </div>
       {
         helpOpen

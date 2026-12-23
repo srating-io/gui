@@ -11,6 +11,7 @@ import { findSlateByDate, getEligibleDates, getSlateEasternRange, getSlateLabel,
 import DateBar, { getBreakPoint, getDateBarHeight, getMarginTop } from '@/components/generic/DateBar';
 import { getNavHeaderHeight } from '@/components/generic/FantasyGroup/NavBar';
 import Overview from './Overview';
+import Run from './Run';
 import Slate from './Slate';
 import TeamsRemaining from './TeamsRemaining';
 import { FutureValue, SlateTeamSummary, getRowKey } from './rows';
@@ -68,6 +69,7 @@ const Client = (
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
   const fantasy_slates = useAppSelector((state) => state.fantasyGroupReducer.fantasy_slates);
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
+  const viewing_fantasy_entry_id = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entry_id);
   const user_id = useAppSelector((state) => state.userReducer.user.user_id);
   const session_id = useAppSelector((state) => state.userReducer.session_id);
 
@@ -99,8 +101,12 @@ const Client = (
   // Holding several entries is ordinary in a survivor pool, so the room offers all of them rather
   // than silently acting for whichever one came back first.
   const own_fantasy_entrys = getOwnEntries(fantasy_entrys, user_id);
-  const fantasy_entry = own_fantasy_entrys.find((row) => row.fantasy_entry_id === selectedEntryID)
+  const openEntryID = selectedEntryID || viewing_fantasy_entry_id;
+  const fantasy_entry = (openEntryID && fantasy_entrys && fantasy_entrys[openEntryID])
     || (own_fantasy_entrys.length ? own_fantasy_entrys[0] : null);
+
+  // someone else's entry, opened from the league page: what it did, and nothing to choose
+  const readOnly = !!fantasy_entry && fantasy_entry.user_id !== user_id;
 
   const loadSlates = useCallback(() => {
     if (requesting.current) {
@@ -176,7 +182,8 @@ const Client = (
   const loadedSlateID = slateData ? slateData.fantasy_slate.fantasy_slate_id : null;
 
   useEffect(() => {
-    if (!loadedSlateID) {
+    // only the game list shows it
+    if (!loadedSlateID || readOnly) {
       return undefined;
     }
 
@@ -201,7 +208,7 @@ const Client = (
     return () => {
       current = false;
     };
-  }, [loadedSlateID, session_id]);
+  }, [loadedSlateID, session_id, readOnly]);
 
   const handleClose = useCallback(() => setClosedSlateID(loadedSlateID), [loadedSlateID]);
 
@@ -277,9 +284,10 @@ const Client = (
 
   // this entry's selection on the open slate, which is also what the picker renders as chosen; a
   // cleared row has no team and is no selection
-  const own_selection = fantasy_entry && slateData
-    ? Object.values(slateData.fantasy_selections).find((row) => row.fantasy_entry_id === fantasy_entry.fantasy_entry_id && row.team_id)
+  const entry_selection = fantasy_entry && slateData
+    ? Object.values(slateData.fantasy_selections).find((row) => row.fantasy_entry_id === fantasy_entry.fantasy_entry_id)
     : null;
+  const own_selection = entry_selection && entry_selection.team_id ? entry_selection : null;
 
   // The api counts this slate's own pick as spent, which would disable the chosen tile and leave
   // no way to click it off. TeamsRemaining keeps the full list. Memoized on the ids themselves,
@@ -362,7 +370,16 @@ const Client = (
     // the date bar is fixed, so the room clears it itself -- the wrapper only clears the nav bar
     <div style = {{ padding: 5, paddingTop: showDateBar ? getDateBarHeight() + 5 : 5, maxWidth: 1200, margin: 'auto' }}>
       {
-        own_fantasy_entrys.length > 1 ? (
+        readOnly && fantasy_entry ? (
+          <div style = {{ marginBottom: compact ? 6 : 12 }}>
+            <Typography type = 'caption' style = {{ display: 'block', color: theme.text.secondary }}>Viewing</Typography>
+            <Typography type = 'h6'>{fantasy_entry.name}</Typography>
+          </div>
+        ) : ''
+      }
+
+      {
+        !readOnly && own_fantasy_entrys.length > 1 ? (
           <div style = {{ display: compact ? 'flex' : 'block', alignItems: 'center', gap: 8, marginBottom: compact ? 6 : 12 }}>
             <Typography type = 'caption' style = {{ flexShrink: 0, color: theme.text.secondary }}>Choosing for</Typography>
             <div style = {{ display: 'flex', flexWrap: 'wrap', gap: compact ? 4 : 8, marginTop: compact ? 0 : 4 }}>
@@ -444,6 +461,9 @@ const Client = (
                   alive = {alive}
                   total = {total}
                   hasEntry = {!!fantasy_entry}
+                  readOnly = {readOnly}
+                  // the api keeps a rival's row and blanks its team until the round locks
+                  hiddenPick = {readOnly && !!entry_selection && !own_selection && +slateData.fantasy_slate.locked === 0}
                   eliminated = {!!fantasy_entry && +fantasy_entry.eliminated === 1}
                   usedCount = {used_team_ids.length}
                   showUsed = {showUsed}
@@ -452,7 +472,7 @@ const Client = (
                 />
               </div>
               {
-                showUsed ? (
+                showUsed && !readOnly ? (
                   <div style = {{ marginBottom: 12 }}>
                     <TeamsRemaining
                       teams = {slateData.teams}
@@ -462,21 +482,25 @@ const Client = (
                   </div>
                 ) : ''
               }
-              <Slate
-                // a pick in flight belongs to the entry it was made for
-                key = {fantasy_entry ? fantasy_entry.fantasy_entry_id : 'none'}
-                fantasy_slate = {fantasy_slate}
-                fantasy_entry = {fantasy_entry}
-                games = {slateData.games}
-                teams = {slateData.teams}
-                game_id_x_game_outlook = {slateData.game_id_x_game_outlook}
-                team_id_x_team_summary = {slateData.team_id_x_team_summary || NO_SUMMARIES}
-                team_id_x_future_value = {futureValue}
-                used_team_ids = {choosable_used_team_ids}
-                selected_key = {own_selection && own_selection.team_id ? getRowKey(own_selection.game_id, own_selection.team_id) : null}
-                locked = {locked || !fantasy_entry || +fantasy_entry.eliminated === 1}
-                onSelected = {handleSelected}
-              />
+              {
+                readOnly && fantasy_entry ? <Run key = {fantasy_entry.fantasy_entry_id} fantasy_entry = {fantasy_entry} /> : (
+                  <Slate
+                    // a pick in flight belongs to the entry it was made for
+                    key = {fantasy_entry ? fantasy_entry.fantasy_entry_id : 'none'}
+                    fantasy_slate = {fantasy_slate}
+                    fantasy_entry = {fantasy_entry}
+                    games = {slateData.games}
+                    teams = {slateData.teams}
+                    game_id_x_game_outlook = {slateData.game_id_x_game_outlook}
+                    team_id_x_team_summary = {slateData.team_id_x_team_summary || NO_SUMMARIES}
+                    team_id_x_future_value = {futureValue}
+                    used_team_ids = {choosable_used_team_ids}
+                    selected_key = {own_selection && own_selection.team_id ? getRowKey(own_selection.game_id, own_selection.team_id) : null}
+                    locked = {locked || !fantasy_entry || +fantasy_entry.eliminated === 1}
+                    onSelected = {handleSelected}
+                  />
+                )
+              }
             </>
           )
           : ''
