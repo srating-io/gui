@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Button, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { useAppSelector } from '@/redux/hooks';
 import { useNavigation } from '@/components/hooks/useNavigation';
@@ -8,12 +7,10 @@ import { getSlateLabel } from '@/components/helpers/FantasySlate';
 import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
 import HourglassBottomIcon from '@esmalley/react-material-icons/HourglassBottom';
 import Deadline from '../Survivor/Deadline';
-import Run from '../Survivor/Run';
 import { OpenRound } from './useOpenRound';
 
 /**
  * The way into the survivor room, where the user's entries stand, and what they still owe this round.
- * Their history takes the card over rather than opening on top of it.
  *
  * It exists because the only other route in is an action inside the How it works card, and that
  * card can be dismissed -- which would leave the game itself reachable by typed url only.
@@ -24,7 +21,6 @@ const SurvivorStatus = ({ round }: { round: OpenRound }) => {
   } = round;
   const theme = useTheme();
   const navigation = useNavigation();
-  const [historyOpen, setHistoryOpen] = useState(false);
 
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
@@ -60,22 +56,6 @@ const SurvivorStatus = ({ round }: { round: OpenRound }) => {
 
   if (!out && mine && !closed) {
     selectionTitle = fantasy_slate && !needsPick ? 'Change selection' : 'Make a selection';
-  }
-
-  if (historyOpen && mine) {
-    return (
-      <Paper style = {{ padding: 16 }}>
-        <Typography type = 'h6'>Your history</Typography>
-        {own.map((row) => (
-          <div key = {row.fantasy_entry_id} style = {{ marginTop: 12 }}>
-            <Run fantasy_entry = {row} data = {runs[row.fantasy_entry_id]} title = {row.name} />
-          </div>
-        ))}
-        <div style = {{ textAlign: 'right', marginTop: 10 }}>
-          <Button ink value = 'status' title = 'Back' onClick = {() => setHistoryOpen(false)} />
-        </div>
-      </Paper>
-    );
   }
 
   return (
@@ -129,8 +109,7 @@ const SurvivorStatus = ({ round }: { round: OpenRound }) => {
           </div>
         ) : ''
       }
-      <div style = {{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
-        {mine ? <Button ink value = 'history' title = 'View history' onClick = {() => setHistoryOpen(true)} /> : ''}
+      <div style = {{ textAlign: 'right', marginTop: 10 }}>
         <Button
           ink
           value = 'survivor'

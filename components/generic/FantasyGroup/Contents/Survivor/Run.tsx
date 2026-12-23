@@ -28,8 +28,8 @@ const describeOutcome = (row: Fantasy.FantasySelection): string => {
  * the round still open, so that one is left out here.
  */
 const Run = (
-  { fantasy_entry, data, title = 'This run' }:
-  { fantasy_entry: Fantasy.FantasyEntry; data: RunData | null | undefined; title?: string },
+  { fantasy_entry, data }:
+  { fantasy_entry: Fantasy.FantasyEntry; data: RunData | null | undefined },
 ) => {
   const theme = useTheme();
 
@@ -57,7 +57,7 @@ const Run = (
 
   return (
     <div>
-      <Typography type = 'h6'>{title}</Typography>
+      <Typography type = 'h6'>This run</Typography>
       <Paper style = {{ padding: 16 }}>
         {
           +fantasy_entry.eliminated === 1
