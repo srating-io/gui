@@ -116,7 +116,7 @@ const SurvivorStatus = ({ round }: { round: OpenRound }) => {
               ))}
               {
                 needsPick && +fantasy_group.auto_select === 1
-                  ? <Typography type = 'caption' style = {{ color: theme.text.secondary }}>Miss the deadline and the best team left is picked for you.</Typography>
+                  ? <Typography type = 'caption' style = {{ color: theme.text.secondary }}>Miss the deadline and one of your best teams left is picked for you.</Typography>
                   : ''
               }
             </div>

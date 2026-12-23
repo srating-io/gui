@@ -76,7 +76,7 @@ const Overview = (
   const nameOf = (team_id: string | null) => (team_id && teams[team_id] ? new HelperTeam({ team: teams[team_id] }).getName() : 'Unknown');
 
   let headline = 'No pick yet';
-  let detail = autoSelect ? 'Pick a team below, or the best one you have left is picked for you.' : 'Pick a team below before time runs out.';
+  let detail = autoSelect ? 'Pick a team below, or one of the best you have left is picked for you.' : 'Pick a team below before time runs out.';
 
   if (fantasy_selection) {
     const game = games[fantasy_selection.game_id];
@@ -97,7 +97,7 @@ const Overview = (
     detail = locked ? 'Showing it in a moment.' : 'Hidden until picks close.';
   } else if (settling && autoSelect) {
     headline = readOnly ? 'Being picked' : 'Picking for you';
-    detail = `Time ran out, so the best team ${readOnly ? 'this entry has' : 'you have'} left is being picked.`;
+    detail = `Time ran out, so one of the best teams ${readOnly ? 'this entry has' : 'you have'} left is being picked.`;
   } else if (locked) {
     headline = 'No pick';
     detail = 'This one closed without a pick.';

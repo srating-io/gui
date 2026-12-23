@@ -36,7 +36,7 @@ const AliveHelp = (
         }
         {
           autoSelect
-            ? ' If you miss the deadline, the best team you have left is picked for you.'
+            ? ' If you miss the deadline, one of the best teams you have left is picked for you at random.'
             : ' Missing the deadline without a pick counts as a loss.'
         }
       </Typography>

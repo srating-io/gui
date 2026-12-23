@@ -822,7 +822,7 @@ class FantasyGroupExplainer {
     if (+this.fantasy_group.auto_select === 1) {
       points.push({
         text: 'Miss the deadline and we choose for you.',
-        info: 'The team our projections like most out of the ones you have left, so a forgotten deadline costs you a good team rather than your entry.',
+        info: 'One of the teams our projections like most out of the ones you have left, at random so not everyone who forgot gets the same one. A missed deadline costs you a good team rather than your entry.',
       });
     }
 
