@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, LinearProgress, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
-import { Dates } from '@esmalley/ts-utils';
 import { Fantasy, General } from '@srating-io/types';
 import { useClientAPI } from '@/components/clientAPI';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
@@ -11,9 +10,10 @@ import { getOwnEntries } from '@/components/helpers/FantasyGroup';
 import { findSlateByDate, getEligibleDates, getSlateEasternRange, getSlateLabel, hasSurvivorDateBar } from '@/components/helpers/FantasySlate';
 import DateBar, { getDateBarHeight, getMarginTop } from '@/components/generic/DateBar';
 import { getNavHeaderHeight } from '@/components/generic/FantasyGroup/NavBar';
+import Overview from './Overview';
 import Slate from './Slate';
 import TeamsRemaining from './TeamsRemaining';
-import { FutureValue, SlateTeamSummary } from './rows';
+import { FutureValue, SlateTeamSummary, getRowKey } from './rows';
 
 /**
  * The survivor room: the slate that is open, what this entry has already spent, and the choice.
@@ -76,6 +76,8 @@ const Client = (
   // never waits on it
   const [futureValue, setFutureValue] = useState<{[team_id: string]: FutureValue} | null | false>(null);
   const [showUsed, setShowUsed] = useState(false);
+  // the slate whose deadline passed while it was open, ahead of the lock the api broadcasts
+  const [closedSlateID, setClosedSlateID] = useState<string | null>(null);
 
   // Which of this user's entries the room is acting for. An id rather than an index, so the
   // selection survives the list reordering under a broadcast.
@@ -184,6 +186,8 @@ const Client = (
     };
   }, [loadedSlateID, session_id]);
 
+  const handleClose = useCallback(() => setClosedSlateID(loadedSlateID), [loadedSlateID]);
+
   const ordered = Object.values(fantasy_slates || {}).sort((a, b) => +a.ordinal - +b.ordinal);
 
   // Which days already have a round behind them. Built once per slate rather than range tested per
@@ -268,7 +272,7 @@ const Client = (
   // no way to click it off. TeamsRemaining keeps the full list.
   const choosable_used_team_ids = own_selection ? used_team_ids.filter((team_id) => team_id !== own_selection.team_id) : used_team_ids;
 
-  const locked = fantasy_slate ? +fantasy_slate.locked === 1 : true;
+  const locked = fantasy_slate ? +fantasy_slate.locked === 1 || fantasy_slate.fantasy_slate_id === closedSlateID : true;
 
   // Merged rather than reloaded: select returns the one row it rewrote. The spent list swaps this
   // slate's old team for the new one, since a team is only spent while a row holds it.
@@ -382,33 +386,19 @@ const Client = (
           : (
             <>
               <div style = {{ marginBottom: 12 }}>
-                <Paper title = {getSlateLabel(fantasy_slate)} style = {{ padding: 16 }}>
-                  <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <div>
-                      <Typography type = 'body1' style = {{ color: theme.text.secondary }}>
-                        {
-                          fantasy_slate && !locked && fantasy_slate.lock_datetime
-                            ? `Closes ${Dates.format(Dates.parse(fantasy_slate.lock_datetime, true), 'M jS @ g:i a')}`
-                            : 'Closed'
-                        }
-                      </Typography>
-                      <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-                        {`${alive} of ${total} still alive`}
-                        {fantasy_entry && +fantasy_entry.eliminated === 1 ? ' · your entry is out' : ''}
-                        {own_selection && own_selection.team_id && slateData.teams[own_selection.team_id]
-                          ? ` · you chose ${slateData.teams[own_selection.team_id].name}${+own_selection.auto === 1 ? ' (chosen for you)' : ''}`
-                          : ''}
-                      </Typography>
-                    </div>
-                    <Button
-                      value = 'used'
-                      title = {`${showUsed ? 'Hide' : 'Show'} teams used (${used_team_ids.length})`}
-                      ink
-                      containerStyle = {{ marginLeft: 'auto' }}
-                      onClick = {() => setShowUsed(!showUsed)}
-                    />
-                  </div>
-                </Paper>
+                <Overview
+                  fantasy_slate = {slateData.fantasy_slate}
+                  fantasy_selection = {own_selection || null}
+                  games = {slateData.games}
+                  teams = {slateData.teams}
+                  locked = {locked}
+                  autoSelect = {+fantasy_group.auto_select === 1}
+                  status = {`${alive} of ${total} still alive${fantasy_entry && +fantasy_entry.eliminated === 1 ? ' · your entry is out' : ''}`}
+                  usedCount = {used_team_ids.length}
+                  showUsed = {showUsed}
+                  onShowUsed = {() => setShowUsed(!showUsed)}
+                  onClose = {handleClose}
+                />
               </div>
               {
                 showUsed ? (
@@ -430,7 +420,7 @@ const Client = (
                 team_id_x_team_summary = {slateData.team_id_x_team_summary || {}}
                 team_id_x_future_value = {futureValue}
                 used_team_ids = {choosable_used_team_ids}
-                selected_team_id = {own_selection ? own_selection.team_id : null}
+                selected_key = {own_selection && own_selection.team_id ? getRowKey(own_selection.game_id, own_selection.team_id) : null}
                 locked = {locked || !fantasy_entry || +fantasy_entry.eliminated === 1}
                 onSelected = {handleSelected}
               />

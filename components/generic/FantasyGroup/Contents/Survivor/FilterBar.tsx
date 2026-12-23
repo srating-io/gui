@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import SearchIcon from '@esmalley/react-material-icons/Search';
 import { Button, Inputs, TextInput } from '@esmalley/react-material-ui';
+import ConferenceChips from '@/components/generic/ConferenceChips';
 import ConferencePicker from '@/components/generic/ConferencePicker';
 import GamesFilterPicker from '@/components/generic/Games/GamesFilterPicker';
 
@@ -27,28 +28,31 @@ const FilterBar = (
   const [inputHandler] = useState(() => new Inputs());
 
   return (
-    <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '4px 0px 8px 0px' }}>
-      <ConferencePicker />
-      <GamesFilterPicker />
-      <div style = {{ flex: '1 1 140px', maxWidth: 360 }}>
-        <TextInput
-          inputHandler = {inputHandler}
-          placeholder = 'Search team'
-          variant = 'filled'
-          clear
-          showError = {false}
-          transformPlaceholder = {false}
-          icon = {<SearchIcon style = {{ fontSize: 20 }} />}
-          style = {{ borderRadius: 5, height: 40 }}
-          value = {search}
-          onChange = {(value) => onSearch(String(value ?? ''))}
-        />
+    <>
+      <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '4px 0px 8px 0px' }}>
+        <ConferencePicker />
+        <GamesFilterPicker />
+        <div style = {{ flex: '1 1 140px', maxWidth: 360 }}>
+          <TextInput
+            inputHandler = {inputHandler}
+            placeholder = 'Search team'
+            variant = 'filled'
+            clear
+            showError = {false}
+            transformPlaceholder = {false}
+            icon = {<SearchIcon style = {{ fontSize: 20 }} />}
+            style = {{ borderRadius: 5, height: 40 }}
+            value = {search}
+            onChange = {(value) => onSearch(String(value ?? ''))}
+          />
+        </div>
+        <div style = {{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
+          <Button value = 'day' title = 'By day' ink = {groupBy !== 'day'} outline = {groupBy === 'day'} onClick = {() => onGroupBy('day')} />
+          <Button value = 'conference' title = 'By conference' ink = {groupBy !== 'conference'} outline = {groupBy === 'conference'} buttonStyle = {{ minWidth: 120 }} onClick = {() => onGroupBy('conference')} />
+        </div>
       </div>
-      <div style = {{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
-        <Button value = 'day' title = 'By day' ink = {groupBy !== 'day'} outline = {groupBy === 'day'} onClick = {() => onGroupBy('day')} />
-        <Button value = 'conference' title = 'By conference' ink = {groupBy !== 'conference'} outline = {groupBy === 'conference'} buttonStyle = {{ minWidth: 120 }} onClick = {() => onGroupBy('conference')} />
-      </div>
-    </div>
+      <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}><ConferenceChips /></div>
+    </>
   );
 };
 

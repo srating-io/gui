@@ -57,6 +57,9 @@ export type RowGroup = {
   rows: SlateRow[];
 };
 
+/** A pick is a team in one game; a team can play twice on a slate, so its id alone names both. */
+export const getRowKey = (game_id: string, team_id: string): string => `${game_id}-${team_id}`;
+
 export const buildRows = (
   {
     games,
@@ -98,7 +101,7 @@ export const buildRows = (
       }
 
       rows.push({
-        key: `${game_id}-${team_id}`,
+        key: getRowKey(game_id, team_id),
         game,
         team_id,
         opponent_id,
@@ -129,13 +132,13 @@ export const getRank = (summary: SlateTeamSummary | null, rankKey: string): numb
 };
 
 /** The selected row survives every filter, so a choice never disappears from under its owner. */
-export const filterRows = (rows: SlateRow[], filters: RowFilters, selected_team_id: string | null): SlateRow[] => {
+export const filterRows = (rows: SlateRow[], filters: RowFilters, selectedKey: string | null): SlateRow[] => {
   const search = filters.search.trim().toLowerCase();
   const limits: {[filter: string]: number} = { top_25: 25, top_50: 50 };
   const limit = limits[filters.gamesFilter] ?? null;
 
   return rows.filter((row) => {
-    if (row.team_id === selected_team_id) {
+    if (row.key === selectedKey) {
       return true;
     }
 

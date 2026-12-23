@@ -31,7 +31,7 @@ const Slate = (
     team_id_x_team_summary,
     team_id_x_future_value,
     used_team_ids,
-    selected_team_id,
+    selected_key,
     locked,
     onSelected,
   }:
@@ -44,7 +44,7 @@ const Slate = (
     team_id_x_team_summary: {[team_id: string]: SlateTeamSummary};
     team_id_x_future_value: {[team_id: string]: FutureValue} | null | false;
     used_team_ids: string[];
-    selected_team_id: string | null;
+    selected_key: string | null;
     locked: boolean;
     onSelected: (fantasy_selections: Fantasy.FantasySelections) => void;
   },
@@ -60,10 +60,10 @@ const Slate = (
   const [search, setSearch] = useState('');
   const [groupBy, setGroupBy] = useState<'day' | 'conference'>('day');
 
-  const { selectedTeamID, sending, toggle } = useSurvivorSelect({
+  const { selectedKey, sending, toggle } = useSurvivorSelect({
     fantasy_slate,
     fantasy_entry,
-    selected_team_id,
+    selected_key,
     onSelected,
   });
 
@@ -85,9 +85,9 @@ const Slate = (
       rankKey,
       search,
       hideUsed,
-    }, selectedTeamID),
+    }, selectedKey),
     byProbability,
-  ), [rows, conferenceFilter, gamesFilter, rankKey, search, hideUsed, selectedTeamID, byProbability]);
+  ), [rows, conferenceFilter, gamesFilter, rankKey, search, hideUsed, selectedKey, byProbability]);
 
   const groups = useMemo(() => groupRows(ordered, groupBy, conferences || {}), [ordered, groupBy, conferences]);
 
@@ -110,7 +110,7 @@ const Slate = (
         {
           locked
             ? 'This one is closed.'
-            : 'Choose one team you think will win, or choose it again to clear. Everything closes when the first game starts.'
+            : 'Pick one team to win. Pick it again to clear it.'
         }
       </Typography>
       <FilterBar
@@ -121,7 +121,7 @@ const Slate = (
       />
       <BestAvailable
         rows = {ordered}
-        selectedTeamID = {selectedTeamID}
+        selectedKey = {selectedKey}
         sending = {sending}
         locked = {locked}
         byProbability = {byProbability}
@@ -131,7 +131,7 @@ const Slate = (
       />
       <SlateTable
         groups = {groups}
-        selectedTeamID = {selectedTeamID}
+        selectedKey = {selectedKey}
         sending = {sending}
         locked = {locked}
         byProbability = {byProbability}

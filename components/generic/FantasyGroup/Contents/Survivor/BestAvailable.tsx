@@ -14,7 +14,7 @@ const COUNT = 5;
 const BestAvailable = (
   {
     rows,
-    selectedTeamID,
+    selectedKey,
     sending,
     locked,
     byProbability,
@@ -24,7 +24,7 @@ const BestAvailable = (
   }:
   {
     rows: SlateRow[];
-    selectedTeamID: string | null;
+    selectedKey: string | null;
     sending: boolean;
     locked: boolean;
     byProbability: boolean;
@@ -55,7 +55,7 @@ const BestAvailable = (
             </Typography>
             <div style = {{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 }}>
               {byProbability ? <WinCell row = {row} byProbability /> : <EdgeCell eloGap = {row.eloGap} />}
-              <PickButton row = {row} chosen = {row.team_id === selectedTeamID} disabled = {sending} onToggle = {onToggle} />
+              <PickButton row = {row} chosen = {row.key === selectedKey} disabled = {sending} onToggle = {onToggle} />
             </div>
           </Paper>
         ))}

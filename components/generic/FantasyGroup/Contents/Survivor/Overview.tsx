@@ -1,0 +1,125 @@
+'use client';
+
+import { useEffect } from 'react';
+import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
+import HourglassBottomIcon from '@esmalley/react-material-icons/HourglassBottom';
+import { Button, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Dates } from '@esmalley/ts-utils';
+import { Fantasy, General } from '@srating-io/types';
+import HelperTeam from '@/components/helpers/Team';
+import useCountdown from '@/components/hooks/useCountdown';
+import { getSlateLabel } from '@/components/helpers/FantasySlate';
+
+const Deadline = ({ lock_datetime, onClose }: { lock_datetime: string; onClose: () => void }) => {
+  const theme = useTheme();
+  const countdown = useCountdown(lock_datetime);
+  const passed = countdown === null;
+
+  useEffect(() => {
+    if (passed) {
+      onClose();
+    }
+  }, [passed, onClose]);
+
+  return (
+    <>
+      <Typography type = 'h6'>{countdown || 'Closed'}</Typography>
+      <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
+        {Dates.format(Dates.parse(lock_datetime, true), 'D, M jS @ g:i a')}
+      </Typography>
+    </>
+  );
+};
+
+/** What this entry has picked for the slate, and how long it has left to change it. */
+const Overview = (
+  {
+    fantasy_slate,
+    fantasy_selection,
+    games,
+    teams,
+    locked,
+    autoSelect,
+    status,
+    usedCount,
+    showUsed,
+    onShowUsed,
+    onClose,
+  }:
+  {
+    fantasy_slate: Fantasy.FantasySlate;
+    fantasy_selection: Fantasy.FantasySelection | null;
+    games: General.Games;
+    teams: General.Teams;
+    locked: boolean;
+    /** the league picks for an entry that misses the deadline */
+    autoSelect: boolean;
+    status: string;
+    usedCount: number;
+    showUsed: boolean;
+    onShowUsed: () => void;
+    /** the deadline passed while the page was open; the lock itself only broadcasts a minute later */
+    onClose: () => void;
+  },
+) => {
+  const theme = useTheme();
+
+  const nameOf = (team_id: string | null) => (team_id && teams[team_id] ? new HelperTeam({ team: teams[team_id] }).getName() : 'Unknown');
+
+  let headline = 'No pick yet';
+  let detail = autoSelect ? 'Pick a team below, or the best one you have left is picked for you.' : 'Pick a team below before time runs out.';
+
+  if (fantasy_selection) {
+    const game = games[fantasy_selection.game_id];
+
+    headline = `${nameOf(fantasy_selection.team_id)} to beat ${nameOf(fantasy_selection.opponent_team_id)}`;
+    detail = [
+      game ? Dates.format(Dates.parse(game.start_datetime, true), 'D, M jS @ g:i a') : '',
+      +fantasy_selection.auto === 1 ? 'picked for you' : '',
+    ].filter((value) => !!value).join(' · ');
+  } else if (locked) {
+    headline = 'No pick';
+    detail = 'This one closed without a pick.';
+  }
+
+  const labelStyle: React.CSSProperties = { display: 'block', color: theme.text.secondary, lineHeight: 'initial' };
+
+  return (
+    <Paper title = {getSlateLabel(fantasy_slate)} style = {{ padding: 16 }}>
+      <div style = {{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 16 }}>
+        <div style = {{ minWidth: 0 }}>
+          <Typography type = 'overline' style = {labelStyle}>Your pick</Typography>
+          <div style = {{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {
+              fantasy_selection
+                ? <CheckCircleIcon style = {{ flexShrink: 0, fontSize: 20, color: theme.success.main }} />
+                : <HourglassBottomIcon style = {{ flexShrink: 0, fontSize: 20, color: locked ? theme.text.secondary : theme.warning.main }} />
+            }
+            <Typography type = 'h6'>{headline}</Typography>
+          </div>
+          <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{detail}</Typography>
+        </div>
+        <div>
+          <Typography type = 'overline' style = {labelStyle}>{locked ? 'Picks' : 'Pick closes in'}</Typography>
+          {
+            locked || !fantasy_slate.lock_datetime
+              ? <Typography type = 'h6'>{locked ? 'Closed' : 'TBD'}</Typography>
+              : <Deadline key = {fantasy_slate.fantasy_slate_id} lock_datetime = {fantasy_slate.lock_datetime} onClose = {onClose} />
+          }
+        </div>
+      </div>
+      <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 8 }}>
+        <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{status}</Typography>
+        <Button
+          value = 'used'
+          title = {`${showUsed ? 'Hide' : 'Show'} teams used (${usedCount})`}
+          ink
+          containerStyle = {{ marginLeft: 'auto' }}
+          onClick = {onShowUsed}
+        />
+      </div>
+    </Paper>
+  );
+};
+
+export default Overview;

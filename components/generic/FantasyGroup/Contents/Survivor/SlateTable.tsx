@@ -183,7 +183,7 @@ type Column = {
 const SlateTable = (
   {
     groups,
-    selectedTeamID,
+    selectedKey,
     sending,
     locked,
     byProbability,
@@ -194,7 +194,7 @@ const SlateTable = (
   }:
   {
     groups: RowGroup[];
-    selectedTeamID: string | null;
+    selectedKey: string | null;
     sending: boolean;
     locked: boolean;
     byProbability: boolean;
@@ -222,7 +222,9 @@ const SlateTable = (
   }
 
   const columns: Column[] = [
-    { id: 'team', label: 'Team' },
+    // beside the team it takes, since across from the opponent it read as picking the game
+    { id: 'pick', label: '', width: compact ? 76 : 88, center: true },
+    { id: 'team', label: 'Team to win' },
   ];
 
   if (!stacked) {
@@ -236,8 +238,6 @@ const SlateTable = (
   if (!compact && team_id_x_future_value !== false) {
     columns.push({ id: 'later', label: 'Later', width: 60, center: true });
   }
-
-  columns.push({ id: 'pick', label: '', width: compact ? 72 : 92, center: true });
 
   // the schedule's cards, which are a Paper at elevation 2
   const cardColor = theme.mode === 'light' ? '#fff' : Color.lerpColor(theme.background.main, theme.grey[400], 2 / 24);
@@ -262,7 +262,7 @@ const SlateTable = (
 
       return (
         <>
-          <Typography type = 'body2' style = {ellipsis}>
+          <Typography type = 'body2' style = {{ ...ellipsis, fontWeight: 600 }}>
             <RankedName name = {row.teamName} summary = {row.summary} rankKey = {rankKey} numberOfTeams = {numberOfTeams} showRecord = {showRecord} />
             {note && !stacked ? <Typography type = 'caption' style = {{ display: 'inline', color: theme.text.secondary, marginLeft: 6 }}>{note}</Typography> : ''}
           </Typography>
@@ -279,7 +279,7 @@ const SlateTable = (
     }
 
     if (column.id === 'opponent') {
-      return <Typography type = 'body2' style = {ellipsis}>{opponent}</Typography>;
+      return <Typography type = 'body2' style = {{ ...ellipsis, color: theme.text.secondary }}>{opponent}</Typography>;
     }
 
     if (column.id === 'time') {
@@ -302,7 +302,7 @@ const SlateTable = (
   };
 
   const renderRow = (row: SlateRow) => {
-    const chosen = row.team_id === selectedTeamID;
+    const chosen = row.key === selectedKey;
     const disabled = locked || sending || row.started || (row.used && !chosen);
 
     return (
@@ -321,7 +321,7 @@ const SlateTable = (
             style = {{
               height: stacked ? 48 : 40,
               boxSizing: 'border-box',
-              padding: index === 0 ? '0px 5px 0px 10px' : '0px 5px',
+              padding: '0px 5px',
               overflow: 'hidden',
               textAlign: column.center ? 'center' : 'left',
               backgroundColor: chosen ? chosenColor : cardColor,
@@ -346,7 +346,7 @@ const SlateTable = (
         let visible = showAll ? group.rows : group.rows.slice(0, GROUP_PREVIEW);
 
         // the choice stays in view even when it ranks below the preview
-        const chosen = group.rows.find((row) => row.team_id === selectedTeamID);
+        const chosen = group.rows.find((row) => row.key === selectedKey);
 
         if (!showAll && chosen && !visible.includes(chosen)) {
           visible = [...visible, chosen];
@@ -363,11 +363,11 @@ const SlateTable = (
             >
               <Thead>
                 <Tr>
-                  {columns.map((column, index) => (
+                  {columns.map((column) => (
                     <Td
                       key = {column.id}
                       style = {{
-                        padding: index === 0 ? '0px 5px 0px 10px' : '0px 5px',
+                        padding: '0px 5px',
                         whiteSpace: 'nowrap',
                         color: theme.text.secondary,
                         textAlign: column.center ? 'center' : 'left',
