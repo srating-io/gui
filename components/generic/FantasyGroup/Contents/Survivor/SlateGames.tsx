@@ -283,10 +283,11 @@ const Game = (
 
   const team = (
     <div style = {{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
-      {chosen ? <CheckCircleIcon style = {{ flexShrink: 0, fontSize: 16, color: theme.success.main }} /> : ''}
       <Typography type = 'body2' style = {{ ...ellipsis, fontWeight: 600 }}>
         <RankedName name = {row.teamName} summary = {row.summary} rankKey = {rankKey} numberOfTeams = {numberOfTeams} />
       </Typography>
+      {/* after the name, so both teams' names still start on the same line */}
+      {chosen ? <CheckCircleIcon style = {{ flexShrink: 0, fontSize: 16, color: theme.success.main }} /> : ''}
     </div>
   );
 
