@@ -16,6 +16,7 @@ import CancelIcon from '@esmalley/react-material-icons/Cancel';
 import { Dates, Objector, Style, toast } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import Game from '@/components/helpers/Game';
+import OpeningRound from './OpeningRound';
 import QueryStatsIcon from '@esmalley/react-material-icons/QueryStats';
 import { Chip, IconButton, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { Fantasy, General } from '@srating-io/types';
@@ -835,6 +836,7 @@ const Bracket = () => {
         <Typography type = 'h5' style = {{ textAlign: 'center' }}>{fantasy_entry.name}</Typography>
         <Typography type = 'body2' style = {{ textAlign: 'center', color: theme.text.secondary }}>{picked_slot_count} of {slot_values.length} picked</Typography>
         <RoundBanner round_x_date = {round_x_date} />
+        <OpeningRound isLargeScreen = {true} />
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: 5 }}>
           <div style = {{ marginRight: 20 }}>
             {getRegionTitle(quadrants.topLeft, 'left')}
@@ -976,6 +978,7 @@ const Bracket = () => {
             className = {Style.getStyleClassName(transitionStyle)}
             style={{ width: '100%' }}
           >
+            {selectedRound === 1 ? <OpeningRound isLargeScreen = {false} /> : ''}
             <div style={{ marginBottom: 10 }}>
               {getRegionTitle(round_x_title[selectedRound], 'left')}
             </div>
