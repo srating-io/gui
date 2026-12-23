@@ -199,21 +199,11 @@ export const sortRows = (rows: SlateRow[], byProbability: boolean): SlateRow[] =
   });
 };
 
-/**
- * `rows` is what matched, in order; `all` is every row in the same order, which supplies the side of
- * a game that did not match. By conference, a game between two conferences is listed under both.
- */
-export const groupGames = (
-  rows: SlateRow[],
-  all: SlateRow[],
-  groupBy: 'day' | 'conference',
-  conferences: General.Conferences,
-): GameGroup[] => {
-  const groups: {[key: string]: GameGroup} = {};
-  const added = new Set<string>();
+/** Both rows of every game, in the order given. Kept apart from the filters, so a game's pair is stable. */
+export const getSides = (rows: SlateRow[]): {[game_id: string]: SlateRow[]} => {
   const game_id_x_sides: {[game_id: string]: SlateRow[]} = {};
 
-  for (const row of all) {
+  for (const row of rows) {
     const { game_id } = row.game;
 
     if (!(game_id in game_id_x_sides)) {
@@ -222,6 +212,22 @@ export const groupGames = (
 
     game_id_x_sides[game_id].push(row);
   }
+
+  return game_id_x_sides;
+};
+
+/**
+ * `rows` is what matched, in order; `game_id_x_sides` supplies the side of a game that did not match.
+ * By conference, a game between two conferences is listed under both.
+ */
+export const groupGames = (
+  rows: SlateRow[],
+  game_id_x_sides: {[game_id: string]: SlateRow[]},
+  groupBy: 'day' | 'conference',
+  conferences: General.Conferences,
+): GameGroup[] => {
+  const groups: {[key: string]: GameGroup} = {};
+  const added = new Set<string>();
 
   for (const row of rows) {
     let key: string;

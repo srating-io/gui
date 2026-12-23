@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import {
   Button, Paper, Skeleton, Typography, useTheme, useWindowDimensions,
 } from '@esmalley/react-material-ui';
@@ -15,7 +15,7 @@ import General from '@/components/helpers/General';
 import { getEdgeTier } from '@/components/helpers/FantasySlate';
 import { getBreakPoint } from '@/components/generic/DateBar';
 import {
-  FutureValue, GameGroup, SlateGame, SlateRow, SlateTeamSummary, getRank,
+  FutureValue, GameGroup, SlateRow, SlateTeamSummary, getRank,
 } from './rows';
 
 /** Games shown per group before "Show all", which keeps a 300 game slate light. */
@@ -248,21 +248,27 @@ const Side = (
 /**
  * A game the way the team schedule prints one. Opening it is all a click does, since a row naming
  * two teams cannot say which one a click would pick.
+ *
+ * Memoized, since a day can list over a hundred: its props only change for the game acted on.
  */
-const Game = (
-  { slateGame, open, onOpen, ...props }:
-  ListProps & { slateGame: SlateGame; open: boolean; onOpen: () => void },
+const Game = memo((
+  { itemKey, lead, sides, open, compact, stacked, onOpen, ...props }:
+  ListProps & {
+    itemKey: string;
+    lead: SlateRow;
+    sides: SlateRow[];
+    open: boolean;
+    compact: boolean;
+    stacked: boolean;
+    onOpen: (itemKey: string) => void;
+  },
 ) => {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
   const { selectedKey, byProbability, rankKey, numberOfTeams } = props;
 
-  const compact = width < getBreakPoint();
-  const stacked = width < STACK_WIDTH;
-
   // the pick goes first once there is one, so a closed row still says which side was taken
-  const chosen = slateGame.sides.find((row) => row.key === selectedKey) || null;
-  const row = chosen || slateGame.lead;
+  const chosen = sides.find((row) => row.key === selectedKey) || null;
+  const row = chosen || lead;
 
   const boxStyle: React.CSSProperties = {
     display: 'flex',
@@ -305,11 +311,11 @@ const Game = (
         tabIndex = {0}
         aria-expanded = {open}
         style = {{ display: 'flex', gap: 5, minHeight: stacked ? 48 : 40, cursor: 'pointer' }}
-        onClick = {onOpen}
+        onClick = {() => onOpen(itemKey)}
         onKeyDown = {(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            onOpen();
+            onOpen(itemKey);
           }
         }}
       >
@@ -341,20 +347,25 @@ const Game = (
               <MatchupButton row = {row} />
             </div>
             <div style = {{ display: 'flex', gap: compact ? 10 : 16 }}>
-              {slateGame.sides.map((side) => <Side key = {side.key} row = {side} {...props} />)}
+              {sides.map((side) => <Side key = {side.key} row = {side} {...props} />)}
             </div>
           </Paper>
         ) : ''
       }
     </div>
   );
-};
+});
+
+Game.displayName = 'Game';
 
 const SlateGames = ({ groups, ...props }: ListProps & { groups: GameGroup[] }) => {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
   const [expanded, setExpanded] = useState<{[key: string]: boolean}>({});
   // several can be open at once, since closing one above would move the list under a finger
   const [open, setOpen] = useState<{[key: string]: boolean}>({});
+
+  const handleOpen = useCallback((key: string) => setOpen((prev) => ({ ...prev, [key]: !prev[key] })), []);
 
   if (!groups.length) {
     return (
@@ -384,14 +395,22 @@ const SlateGames = ({ groups, ...props }: ListProps & { groups: GameGroup[] }) =
             </Typography>
             {visible.map((slateGame) => {
               const key = `${group.key}-${slateGame.game_id}`;
+              const isOpen = !!open[key];
 
               return (
                 <Game
                   key = {key}
-                  slateGame = {slateGame}
-                  open = {!!open[key]}
-                  onOpen = {() => setOpen((prev) => ({ ...prev, [key]: !prev[key] }))}
                   {...props}
+                  itemKey = {key}
+                  lead = {slateGame.lead}
+                  sides = {slateGame.sides}
+                  open = {isOpen}
+                  compact = {width < getBreakPoint()}
+                  stacked = {width < STACK_WIDTH}
+                  // only what this game shows, so a pick elsewhere leaves it alone
+                  selectedKey = {slateGame === chosen ? props.selectedKey : null}
+                  sending = {isOpen && props.sending}
+                  onOpen = {handleOpen}
                 />
               );
             })}

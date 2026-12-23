@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Fantasy, General } from '@srating-io/types';
 import { useAppSelector } from '@/redux/hooks';
@@ -10,7 +10,7 @@ import FilterBar from './FilterBar';
 import BestAvailable from './BestAvailable';
 import SlateGames from './SlateGames';
 import {
-  FutureValue, SlateTeamSummary, buildRows, filterRows, groupGames, sortRows,
+  FutureValue, SlateRow, SlateTeamSummary, buildRows, filterRows, getSides, groupGames, sortRows,
 } from './rows';
 
 /**
@@ -67,6 +67,15 @@ const Slate = (
     onSelected,
   });
 
+  // one function for good, since the rows are memoized and a new one would redraw them all
+  const toggleRef = useRef(toggle);
+
+  useEffect(() => {
+    toggleRef.current = toggle;
+  });
+
+  const handleToggle = useCallback((row: SlateRow) => toggleRef.current(row.game, row.team_id), []);
+
   const rows = useMemo(() => buildRows({
     games,
     teams,
@@ -88,7 +97,9 @@ const Slate = (
     hideUsed,
   }, selectedKey), [sorted, conferenceFilter, gamesFilter, rankKey, search, hideUsed, selectedKey]);
 
-  const groups = useMemo(() => groupGames(ordered, sorted, groupBy, conferences || {}), [ordered, sorted, groupBy, conferences]);
+  const sides = useMemo(() => getSides(sorted), [sorted]);
+
+  const groups = useMemo(() => groupGames(ordered, sides, groupBy, conferences || {}), [ordered, sides, groupBy, conferences]);
 
   const first = Object.values(games)[0];
 
@@ -126,7 +137,7 @@ const Slate = (
         byProbability = {byProbability}
         rankKey = {rankKey}
         numberOfTeams = {numberOfTeams}
-        onToggle = {(row) => toggle(row.game, row.team_id)}
+        onToggle = {handleToggle}
       />
       <SlateGames
         groups = {groups}
@@ -137,7 +148,7 @@ const Slate = (
         team_id_x_future_value = {team_id_x_future_value}
         rankKey = {rankKey}
         numberOfTeams = {numberOfTeams}
-        onToggle = {(row) => toggle(row.game, row.team_id)}
+        onToggle = {handleToggle}
       />
     </div>
   );

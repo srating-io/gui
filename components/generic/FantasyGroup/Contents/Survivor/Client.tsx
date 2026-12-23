@@ -40,6 +40,9 @@ type SlateData = {
   error?: string;
 };
 
+// one object for good, so its absence does not read as a change
+const NO_SUMMARIES: {[team_id: string]: SlateTeamSummary} = {};
+
 const ClientSkeleton = () => {
   const theme = useTheme();
 
@@ -266,6 +269,20 @@ const Client = (
     }
   }, [lockedSinceLoad, loadedSlateID, selectedSlateID, loadSlate]);
 
+  const used_team_ids = (fantasy_entry && slateData && slateData.fantasy_entry_id_x_used_team_ids[fantasy_entry.fantasy_entry_id]) || [];
+
+  // this entry's selection on the open slate, which is also what the picker renders as chosen; a
+  // cleared row has no team and is no selection
+  const own_selection = fantasy_entry && slateData
+    ? Object.values(slateData.fantasy_selections).find((row) => row.fantasy_entry_id === fantasy_entry.fantasy_entry_id && row.team_id)
+    : null;
+
+  // The api counts this slate's own pick as spent, which would disable the chosen tile and leave
+  // no way to click it off. TeamsRemaining keeps the full list. Memoized on the ids themselves,
+  // since a pick rewrites the list to the same teams and a new array rebuilds every row.
+  const choosableKey = used_team_ids.filter((team_id) => !own_selection || team_id !== own_selection.team_id).join(',');
+  const choosable_used_team_ids = useMemo(() => (choosableKey ? choosableKey.split(',') : []), [choosableKey]);
+
   if (!loadedSlates) {
     return <ClientSkeleton />;
   }
@@ -283,18 +300,6 @@ const Client = (
   }
 
   const fantasy_slate = slateData ? { ...slateData.fantasy_slate, ...(liveSlate || {}) } : null;
-  const used_team_ids = (fantasy_entry && slateData && slateData.fantasy_entry_id_x_used_team_ids[fantasy_entry.fantasy_entry_id]) || [];
-
-  // this entry's selection on the open slate, which is also what the picker renders as chosen; a
-  // cleared row has no team and is no selection
-  const own_selection = fantasy_entry && slateData
-    ? Object.values(slateData.fantasy_selections).find((row) => row.fantasy_entry_id === fantasy_entry.fantasy_entry_id && row.team_id)
-    : null;
-
-  // The api counts this slate's own pick as spent, which would disable the chosen tile and leave
-  // no way to click it off. TeamsRemaining keeps the full list.
-  const choosable_used_team_ids = own_selection ? used_team_ids.filter((team_id) => team_id !== own_selection.team_id) : used_team_ids;
-
   const locked = fantasy_slate ? +fantasy_slate.locked === 1 || !loadedBeforeLock || fantasy_slate.fantasy_slate_id === closedSlateID : true;
 
   // Merged rather than reloaded: select returns the one row it rewrote. The spent list swaps this
@@ -448,7 +453,7 @@ const Client = (
                 games = {slateData.games}
                 teams = {slateData.teams}
                 game_id_x_game_outlook = {slateData.game_id_x_game_outlook}
-                team_id_x_team_summary = {slateData.team_id_x_team_summary || {}}
+                team_id_x_team_summary = {slateData.team_id_x_team_summary || NO_SUMMARIES}
                 team_id_x_future_value = {futureValue}
                 used_team_ids = {choosable_used_team_ids}
                 selected_key = {own_selection && own_selection.team_id ? getRowKey(own_selection.game_id, own_selection.team_id) : null}
