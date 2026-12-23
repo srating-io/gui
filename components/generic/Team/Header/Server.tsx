@@ -30,7 +30,7 @@ const Server = async ({ organization_id, division_id, season, team_id }) => {
       organization_id,
     },
     cache: revalidateSeconds,
-  });
+  }) || {};
 
   const coach_team_seasons: General.CoachTeamSeasons = await useServerAPI({
     class: 'coach_team_season',

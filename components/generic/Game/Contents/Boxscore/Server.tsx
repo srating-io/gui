@@ -23,7 +23,7 @@ const Server = async (
     function: 'readPlayerBoxscore',
     arguments: { game_id, organization_id, division_id },
     cache: revalidateSeconds,
-  });
+  }) || {};
 
   const players_ids = Object.values(player_boxscores).filter((player_boxscore) => (player_boxscore.player_id)).map((player_boxscore) => player_boxscore.player_id);
 

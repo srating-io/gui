@@ -16,7 +16,7 @@ const Server = async ({ organization_id, division_id, coach_id }) => {
       coach_id,
     },
     cache: revalidateSeconds,
-  });
+  }) || {};
 
   const games: General.Games = await useServerAPI({
     class: 'game',
@@ -25,7 +25,7 @@ const Server = async ({ organization_id, division_id, coach_id }) => {
       game_id: Object.values(coach_elos).map((row: General.CoachElo) => row.game_id),
     },
     cache: revalidateSeconds,
-  });
+  }) || {};
 
   return (
     <>

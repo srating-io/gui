@@ -31,7 +31,7 @@ const Server = async ({ organization_id, division_id, season, conference_id }) =
       organization_id,
     },
     cache: revalidateSeconds,
-  });
+  }) || {};
 
 
   // the client reads the name out of the dictionary, which has not loaded on the server render
