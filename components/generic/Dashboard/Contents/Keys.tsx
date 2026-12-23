@@ -119,7 +119,8 @@ const Keys = () => {
     usage_limit: key.usage_limit,
     share: key.usage_limit ? share(key) : 0,
     access: access(key),
-    expires: day(key.expires),
+    // a calendar day, not a moment, so shifting it to the viewer's timezone would show the day before
+    expires: key.expires ? key.expires.slice(0, 10) : '',
     last_reset: day(key.last_reset),
   }));
 
