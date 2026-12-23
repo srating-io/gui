@@ -1,6 +1,7 @@
 'use client';
 
 import FantasyGroup from '@/components/helpers/FantasyGroup';
+import { formatCountdown } from '@/components/hooks/useCountdown';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/fantasy_group-slice';
@@ -54,21 +55,6 @@ const DraftOrBracketCountdown = () => {
     navigation.fantasyGroupView(subview ? { view, subview } : { view });
   };
 
-  const formatCountdown = (targetDateString: string | undefined | null) => {
-    if (!targetDateString) return 'TBD';
-    const difference = Dates.parse(targetDateString, true).getTime() - now.getTime();
-
-    // null rather than a negative clock, so the caller supplies its own in-progress copy
-    if (difference <= 0) return null;
-
-    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((difference / 1000 / 60) % 60);
-    const seconds = Math.floor((difference / 1000) % 60);
-
-    return `${days}d ${hours}h ${minutes}m ${seconds}s`;
-  };
-
   const formatMoment = (date: string, hasTime: boolean) => {
     return Dates.format(Dates.parse(date, true), hasTime ? 'M jS @ g:i a' : 'M jS, Y');
   };
@@ -83,7 +69,7 @@ const DraftOrBracketCountdown = () => {
       return 'TBD';
     }
 
-    return `${formatCountdown(step.date) || 'In progress'}; ${formatMoment(step.date, step.hasTime)}`;
+    return `${formatCountdown(step.date, now) || 'In progress'}; ${formatMoment(step.date, step.hasTime)}`;
   };
 
   const milestones = useMemo(() => {

@@ -4,7 +4,7 @@ import { useAppSelector } from '@/redux/hooks';
 import React, { useCallback, useEffect, useState } from 'react';
 import FiberManualRecordIcon from '@esmalley/react-material-icons/FiberManualRecord';
 import CheckIcon from '@esmalley/react-material-icons/Check';
-import { Dates } from '@esmalley/ts-utils';
+import { formatCountdown } from '@/components/hooks/useCountdown';
 import { Typography, useTheme } from '@esmalley/react-material-ui';
 
 const Title = () => {
@@ -38,20 +38,15 @@ const Title = () => {
       return data;
     }
 
-    const difference = Dates.parse(targetDateString, true).getTime() - new Date().getTime();
+    const countdown = formatCountdown(targetDateString, new Date());
 
-    if (difference <= 0) {
+    if (!countdown) {
       data.title = 'Draft in-progress!';
       data.icon = <FiberManualRecordIcon style = {{ color: theme.error.main, fontSize: 20 }} />;
       return data;
     }
 
-    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((difference / 1000 / 60) % 60);
-    const seconds = Math.floor((difference / 1000) % 60);
-
-    data.title = `Draft begins: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+    data.title = `Draft begins: ${countdown}`;
 
     return data;
   }, [targetDateString, fantasy_group.drafted]);

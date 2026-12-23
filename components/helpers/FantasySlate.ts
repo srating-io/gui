@@ -143,3 +143,41 @@ export const hasSurvivorDateBar = (
 
   return getEligibleDates(fantasy_group, seasonDates).length > 0;
 };
+
+
+export type EdgeTier = {
+  label: 'Heavy' | 'Solid' | 'Lean' | 'Toss-up' | 'Dog';
+  /** 0 to 4, how many bars to fill */
+  strength: number;
+};
+
+/**
+ * The free read on a survivor pick: a word from the elo gap, never a percentage, so it ranks the
+ * slate without standing in for the paid win probability.
+ *
+ * Thresholds are a first guess on the cbb elo scale (200 is roughly a 3 in 4 favorite); tune them
+ * per sport once a season of picks can check them.
+ */
+export const getEdgeTier = (eloGap: number | null): EdgeTier | null => {
+  if (eloGap === null) {
+    return null;
+  }
+
+  if (eloGap >= 200) {
+    return { label: 'Heavy', strength: 4 };
+  }
+
+  if (eloGap >= 100) {
+    return { label: 'Solid', strength: 3 };
+  }
+
+  if (eloGap >= 40) {
+    return { label: 'Lean', strength: 2 };
+  }
+
+  if (eloGap > -40) {
+    return { label: 'Toss-up', strength: 1 };
+  }
+
+  return { label: 'Dog', strength: 0 };
+};
