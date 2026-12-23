@@ -40,7 +40,8 @@ export type InitialState = {
   // survivor's spent teams, hidden from the slate. shared because the nav bar's settings menu
   // toggles it and the slate reads it
   hide_used_teams: boolean;
-  // the entry the survivor page opens on, anyone's. null is the user's own first one
+  // the entry the survivor page opens on, anyone's, and the one the swaps page changes.
+  // null is the user's own first one
   fantasy_entry_id: string | null;
   loadingView: boolean;
 };
