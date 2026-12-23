@@ -9,6 +9,7 @@ import RankTable from '@/components/generic/RankTable';
 import { Empty } from '../Panel';
 import { getColumns } from '../columns';
 import ErrorDetail from './ErrorDetail';
+import ErrorRules from './ErrorRules';
 import { Audit } from '@srating-io/types';
 import { Dates } from '@esmalley/ts-utils';
 
@@ -78,13 +79,30 @@ const columns = getColumns([
     width: 150,
   },
   {
+    id: 'triage',
+    label: 'Triage',
+    tooltip: 'new = not looked at yet, bug = ours to fix, noise = a bad client, bot or dropped connection',
+    width: 90,
+  },
+  {
     id: 'resolved',
     label: 'State',
     width: 100,
   },
 ]);
 
-const displayColumns = ['occurrences', 'name', 'route', 'source', 'release', 'last_seen', 'resolved'];
+const displayColumns = ['occurrences', 'name', 'route', 'source', 'release', 'last_seen', 'triage', 'resolved'];
+
+/** A row written before the triage column existed reads as untriaged. */
+const verdict = (bug: Audit.AuditGui): Audit.AuditGuiTriage => bug.triage || 'new';
+
+const matchesTriage = (bug: Audit.AuditGui, triage: string): boolean => {
+  if (triage === 'open') {
+    return verdict(bug) !== 'noise';
+  }
+
+  return triage === '' || verdict(bug) === triage;
+};
 
 
 const Errors = () => {
@@ -95,6 +113,7 @@ const Errors = () => {
   const errors = useAppSelector((state) => state.dashboardReducer.errors);
   const audit_gui_id = useAppSelector((state) => state.dashboardReducer.audit_gui_id);
   const resolved = useAppSelector((state) => state.dashboardReducer.resolved);
+  const triage = useAppSelector((state) => state.dashboardReducer.triage);
   const releases = useAppSelector((state) => state.dashboardReducer.releases);
   const sources = useAppSelector((state) => state.dashboardReducer.sources);
   const order_by = useAppSelector((state) => state.dashboardReducer.order_by);
@@ -120,6 +139,7 @@ const Errors = () => {
 
   const filteredBugs = allBugs.filter((bug) => {
     if (resolved !== '' && String(bug.resolved) !== resolved) return false;
+    if (!matchesTriage(bug, triage)) return false;
     if (releases.length && !releases.includes(bug.release)) return false;
     if (sources.length && !sources.includes(bug.source)) return false;
     return true;
@@ -134,11 +154,14 @@ const Errors = () => {
       source: bug.source,
       release: bug.release,
       last_seen: stamp(bug.last_seen),
+      triage: verdict(bug),
       resolved: bug.resolved ? 'resolved' : 'open',
     };
   });
 
-  const set = (key:'resolved' | 'releases' | 'sources' | 'order_by', value: string | string[]) => {
+  const noise = allBugs.filter((bug) => verdict(bug) === 'noise').length;
+
+  const set = (key:'resolved' | 'triage' | 'releases' | 'sources' | 'order_by', value: string | string[]) => {
     dispatch(setDataKey({ key, value }));
   };
 
@@ -152,7 +175,7 @@ const Errors = () => {
         title = 'Filters'
         style = {{ padding: 16 }}
       >
-        <Columns numberOfColumns={4} breakPoint={700}>
+        <Columns numberOfColumns={5} breakPoint={700}>
           <Select
             inputHandler={inputHandler}
             label = 'Status'
@@ -163,6 +186,19 @@ const Errors = () => {
               { value: '', label: 'All' },
             ]}
             onChange = {(value) => set('resolved', String(value))}
+          />
+          <Select
+            inputHandler={inputHandler}
+            label = 'Triage'
+            value = {triage}
+            options = {[
+              { value: 'open', label: 'Hide noise' },
+              { value: 'new', label: 'Needs triage' },
+              { value: 'bug', label: 'Bugs' },
+              { value: 'noise', label: `Noise (${noise})` },
+              { value: '', label: 'All' },
+            ]}
+            onChange = {(value) => set('triage', String(value))}
           />
           <Select
             inputHandler={inputHandler}
@@ -219,6 +255,7 @@ const Errors = () => {
           </>
           : <Empty message = 'No errors match those filters.' />
       }
+      <ErrorRules bugs = {allBugs} />
     </>
   );
 };
