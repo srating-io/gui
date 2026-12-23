@@ -8,7 +8,7 @@ import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
 import Organization from '@/components/helpers/Organization';
 import TableColumns from '@/components/helpers/TableColumns';
-import { Dates, Objector } from '@esmalley/ts-utils';
+import { Objector } from '@esmalley/ts-utils';
 import { LinearProgress, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
 
@@ -309,7 +309,7 @@ const Client = ({ game, momentumData, stats }) => {
                         const won = ((game_.home_score || 0) > (game_.away_score || 0) && game_.home_team_id === game.away_team_id) || ((game_.home_score || 0) < (game_.away_score || 0) && game_.away_team_id === game.away_team_id);
 
                         return (<tr>
-                          <td style = {{ padding: '0px 5px' }}><Typography type = 'caption'>{Dates.format(game_.start_datetime, 'n/j')}</Typography></td>
+                          <td style = {{ padding: '0px 5px' }}><Typography type = 'caption'>{G.getStartDate('n/j')}</Typography></td>
                           <td style = {{ padding: '0px 5px' }}><Typography type = 'caption'>{game_.away_team_id === game.away_team_id ? `@ ${G.getTeamName('home')}` : `vs ${G.getTeamName('away')}`}</Typography></td>
                           <td style = {{ padding: '0px 5px', textAlign: 'right' }}><Typography type = 'caption'>{won ? 'W' : 'L'} {game_.away_score} - {game_.home_score}</Typography></td>
                         </tr>);
@@ -334,7 +334,7 @@ const Client = ({ game, momentumData, stats }) => {
                         const won = ((game_.home_score || 0) > (game_.away_score || 0) && game_.home_team_id === game.home_team_id) || ((game_.home_score || 0) < (game_.away_score || 0) && game_.away_team_id === game.home_team_id);
 
                         return (<tr>
-                          <td style = {{ padding: '0px 5px' }}><Typography type = 'caption'>{Dates.format(game_.start_datetime, 'n/j')}</Typography></td>
+                          <td style = {{ padding: '0px 5px' }}><Typography type = 'caption'>{G.getStartDate('n/j')}</Typography></td>
                           <td style = {{ padding: '0px 5px' }}><Typography type = 'caption'>{game_.home_team_id === game.home_team_id ? `@ ${G.getTeamName('away')}` : `vs ${G.getTeamName('home')}`}</Typography></td>
                           <td style = {{ padding: '0px 5px', textAlign: 'right' }}><Typography type = 'caption'>{won ? 'W' : 'L'} {game_.away_score} - {game_.home_score}</Typography></td>
                         </tr>);

@@ -6,6 +6,7 @@ import { useAppSelector } from '@/redux/hooks';
 import Organization from '@/components/helpers/Organization';
 import Url from '@/components/helpers/Url';
 import HelperGame from '@/components/helpers/Game';
+import useDisplayTimeZone from '@/components/hooks/useDisplayTimeZone';
 import { Profiler, useState } from 'react';
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
@@ -53,6 +54,7 @@ const ClientSkeleton = () => {
 const Client = ({ organization_id, gamelogs }) => {
   const navigation = useNavigation();
   const theme = useTheme();
+  const timeZone = useDisplayTimeZone();
 
   // const player = useAppSelector((state) => state.playerReducer.player);
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
@@ -234,7 +236,7 @@ const Client = ({ organization_id, gamelogs }) => {
           {Dates.format(`${row.game.start_date.split('T')[0]} 12:00:00`, 'M jS Y')}
         </div>
         <div style = {{ color: theme.grey[500] }}>
-          {row.game.home_team_id !== row.team_id ? '@ ' : ''}{opponent} <span style = {spanStyle}>{Game.isFinal() ? (won ? 'W' : 'L') : Game.getTime()}</span> {`${row.game.home_score}-${row.game.away_score}`}
+          {row.game.home_team_id !== row.team_id ? '@ ' : ''}{opponent} <span style = {spanStyle}>{Game.isFinal() ? (won ? 'W' : 'L') : Game.getTime(timeZone)}</span> {`${row.game.home_score}-${row.game.away_score}`}
         </div>
       </div>
     );

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import HelperGame from '@/components/helpers/Game';
+import useDisplayTimeZone from '@/components/hooks/useDisplayTimeZone';
 import Url from '@/components/helpers/Url';
 
 import FavoriteIcon from '@esmalley/react-material-icons/Favorite';
@@ -56,6 +57,7 @@ export const getTileBaseStyle = (): {
 const Tile = ({ game, isLoadingWinPercentage }) => {
   const navigation = useNavigation();
   const theme = useTheme();
+  const timeZone = useDisplayTimeZone();
 
   const ref = useRef<HTMLDivElement>(null);
   const scrollRef = useScrollContext();
@@ -200,7 +202,7 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
 
     return (
       <div style = {flexContainer} >
-        <div style = {timeStyle}><Typography style = {{ display: 'inline-block', color: (Game.isInProgress() ? theme.info.dark : theme.text.secondary) }} type = 'overline'>{Game.getTime()}</Typography>{network}</div>
+        <div style = {timeStyle}><Typography style = {{ display: 'inline-block', color: (Game.isInProgress() ? theme.info.dark : theme.text.secondary) }} type = 'overline'>{Game.getTime(timeZone)}</Typography>{network}</div>
         {
           displayCardView === 'compact' && !Game.isFinal() && oddsTexts.length && hideOdds !== 1 ?
             <div><Tooltip onClickRemove text='Market lines'><IconButton value = 'vegas' onClick={handleOpenVegas} icon = {<AccountBalanceIcon style = {{ fontSize: 16, color: theme.amber[500] }} />} /></Tooltip></div>
@@ -513,7 +515,7 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
         <div style = {teamStyle}>
           {
             displayCardView === 'super_compact' ?
-              <div><Typography style = {{ display: 'inline-block', lineHeight: 'initial', color: (!Game.isFinal() ? theme.info.dark : theme.text.secondary) }} type = 'overline'>{Game.getTime()}{(!Game.isFinal() && !Game.isInProgress() ? <Typography key = {Game.getNetwork()} style = {{ display: 'inline-block', lineHeight: 'initial', color: theme.text.secondary }} type = 'overline'>{Game.getNetwork()}</Typography> : '')}</Typography></div>
+              <div><Typography style = {{ display: 'inline-block', lineHeight: 'initial', color: (!Game.isFinal() ? theme.info.dark : theme.text.secondary) }} type = 'overline'>{Game.getTime(timeZone)}{(!Game.isFinal() && !Game.isInProgress() ? <Typography key = {Game.getNetwork()} style = {{ display: 'inline-block', lineHeight: 'initial', color: theme.text.secondary }} type = 'overline'>{Game.getNetwork()}</Typography> : '')}</Typography></div>
               : ''
           }
           {getTeamLine('away')}

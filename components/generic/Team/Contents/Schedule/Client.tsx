@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 const GLANCE_COLLAPSED_KEY = 'TEAM.SCHEDULE.GLANCE_COLLAPSED';
 
 import Tile from '@/components/generic/Team/Contents/Schedule/Tile';
+import HelperGame from '@/components/helpers/Game';
 import HelperTeam from '@/components/helpers/Team';
 import { useSearchParams } from 'next/navigation';
 import Travel from './Travel';
@@ -12,7 +13,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import Differentials from './Differentials';
 import { useScrollContext } from '@/contexts/scrollContext';
 import TableView from './TableView';
-import { Color, Dates } from '@esmalley/ts-utils';
+import { Color } from '@esmalley/ts-utils';
 import Organization from '@/components/helpers/Organization';
 import Url from '@/components/helpers/Url';
 import HelperGeneral from '@/components/helpers/General';
@@ -236,7 +237,7 @@ const Client = (
       let markColor: string | undefined;
       let outcome: 'good' | 'bad' | null = null;
       let detail = '';
-      const title = Dates.format(Dates.parse(game.start_datetime, true), 'n/j');
+      const title = new HelperGame({ game }).getStartDate('n/j');
 
       if (played) {
         const result = won ? 'W' : 'L';
@@ -272,7 +273,7 @@ const Client = (
         outcome,
         href: getGameHref(game),
         onSelect: () => handleGameClick(game),
-        tooltip: `${Dates.format(game.start_datetime, 'M jS')} ${game.home_team_id === team_id ? 'vs' : '@'} ${opponentName}${rank ? ` (${rank})` : ''}${detail}`,
+        tooltip: `${new HelperGame({ game }).getStartDate()} ${game.home_team_id === team_id ? 'vs' : '@'} ${opponentName}${rank ? ` (${rank})` : ''}${detail}`,
       });
     }
 
@@ -287,11 +288,12 @@ const Client = (
   if (scheduleView === 'default') {
     for (let i = 0; i < sorted_games.length; i++) {
       const game = sorted_games[i];
+      const Game = new HelperGame({ game });
 
-      if (!lastMonth || lastMonth < +Dates.format(game.start_datetime, 'n') || (lastYear && lastYear < +Dates.format(game.start_datetime, 'Y'))) {
-        lastMonth = +Dates.format(game.start_datetime, 'n');
-        lastYear = +Dates.format(game.start_datetime, 'Y');
-        gameContainers.push(<Typography key = {i} style = {{ padding: 5 }} type = 'body1'>{Dates.format(game.start_datetime, 'F')}</Typography>);
+      if (!lastMonth || lastMonth < +Game.getStartDate('n') || (lastYear && lastYear < +Game.getStartDate('Y'))) {
+        lastMonth = +Game.getStartDate('n');
+        lastYear = +Game.getStartDate('Y');
+        gameContainers.push(<Typography key = {i} style = {{ padding: 5 }} type = 'body1'>{Game.getStartDate('F')}</Typography>);
       }
 
       if (!nextUpcomingGame && (game.status === 'pre' || game.status === 'live')) {

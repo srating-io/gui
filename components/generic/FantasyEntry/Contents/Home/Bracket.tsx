@@ -637,7 +637,7 @@ const BracketSlot = (
           })}
         >
           <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography type = 'caption' style={{ color: theme.info.main }}>{(fantasy_bracket_slot.game_id ? `${gameHelper.getNetwork() || ''} ${gameHelper.getStartDate('n/j g:i a')}` : 'TBD')}</Typography>
+            <Typography type = 'caption' style={{ color: theme.info.main }}>{(fantasy_bracket_slot.game_id ? `${gameHelper.getNetwork() || ''} ${gameHelper.getStartDatetime('n/j g:i a')}` : 'TBD')}</Typography>
             {
             !canNavigateToGame &&
             (

@@ -6,6 +6,7 @@ import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
 import CancelCircleIcon from '@esmalley/react-material-icons/Cancel';
 
 import HelperGame from '@/components/helpers/Game';
+import useDisplayTimeZone from '@/components/hooks/useDisplayTimeZone';
 import Url from '@/components/helpers/Url';
 import Organization from '@/components/helpers/Organization';
 import Odds from '@/components/helpers/Odds';
@@ -48,6 +49,7 @@ const percent = (value: number): string => (value * 100).toFixed(2);
 const Calculator = ({ games, date }) => {
   const navigation = useNavigation();
   const theme = useTheme();
+  const timeZone = useDisplayTimeZone();
   const { width } = useWindowDimensions();
 
   const dispatch = useAppDispatch();
@@ -254,7 +256,7 @@ const Calculator = ({ games, date }) => {
       <Tr key={pick.game_id} style={trStyle} onClick={() => { handleGame(pick.game_id); }}>
         <Td style = {teamCellStyle}><div>{pickRank ? <sup style = {{ marginRight: '5px' }}>{pickRank}</sup> : ''}{Game.getTeamName(pick.side)}</div></Td>
         <Td>{Odds.formatPrice(pick.price)}</Td>
-        <Td>{Game.getStartTime()}</Td>
+        <Td>{Game.getStartTime(timeZone)}</Td>
         <Td style = {{ cursor: 'pointer', whiteSpace: 'nowrap' }}>
           <div>{vsRank ? <sup style = {{ marginRight: '5px' }}>{vsRank}</sup> : ''}{Game.getTeamName(other)}</div>
         </Td>

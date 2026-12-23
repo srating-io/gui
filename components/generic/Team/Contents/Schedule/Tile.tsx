@@ -5,6 +5,7 @@ import {
 } from 'react';
 
 import HelperGame from '@/components/helpers/Game';
+import useDisplayTimeZone from '@/components/hooks/useDisplayTimeZone';
 import Url from '@/components/helpers/Url';
 
 import Locked from '@/components/generic/Billing/Locked';
@@ -44,6 +45,7 @@ const Tile = (
   const myRef: RefObject<HTMLDivElement | null> = useRef(null);
   const navigation = useNavigation();
   const theme = useTheme();
+  const timeZone = useDisplayTimeZone();
   // const [scrolled, setScrolled] = useState(false);
 
   const dispatch = useAppDispatch();
@@ -153,7 +155,7 @@ const Tile = (
   //   }
   // });
 
-  let scoreLineText: string | ReactElement = Game.getTime();
+  let scoreLineText: string | ReactElement = Game.getTime(timeZone);
 
   if (Game.isFinal()) {
     const leftScore = (game.home_score || 0) > (game.away_score || 0) ? (game.home_score || 0) : (game.away_score || 0);
