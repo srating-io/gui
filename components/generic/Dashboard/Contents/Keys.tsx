@@ -1,19 +1,25 @@
 'use client';
 
-import { useAppSelector } from '@/redux/hooks';
-import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { useState } from 'react';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { setDataKey } from '@/redux/features/dashboard-slice';
+import { Button, useTheme } from '@esmalley/react-material-ui';
+import AddIcon from '@esmalley/react-material-icons/Add';
 import VpnKeyIcon from '@esmalley/react-material-icons/VpnKey';
 import RankTable from '@/components/generic/RankTable';
-import { Empty } from '../Panel';
+import Panel, { Empty } from '../Panel';
 import { getColumns } from '../columns';
+import CreateKey from './CreateKey';
+import RevokeKey from './RevokeKey';
 import { Dashboard } from '@srating-io/types';
 import { Arithmetic, Dates } from '@esmalley/ts-utils';
 
 /**
  * Every api key, its quota and who owns it.
  *
- * The key itself is never fetched. It is the credential, and nothing this panel answers needs it --
- * the api selects every other column by name and leaves that one behind.
+ * The key itself is never in this list. It is the credential, and nothing this panel answers needs
+ * it -- the api copies every other column by name and leaves that one behind. A new bot key is the
+ * one exception, and `CreateKey` shows it once.
  */
 
 /** Year first, so the column sorts as text the way it reads. See `../columns`. */
@@ -37,6 +43,7 @@ const share = (row: Dashboard.DashboardApiKey): number => {
 const columns = getColumns([
   { id: 'api_key_id', label: 'ID', numeric: true, width: 80 },
   { id: 'username', label: 'Owner', sticky: true, width: 230 },
+  { id: 'name', label: 'Name', tooltip: 'What a bot key is for. Customer keys have none.', width: 180 },
   { id: 'pricing_name', label: 'Plan', width: 160 },
   { id: 'pricing_type', label: 'Type', width: 90 },
   { id: 'usage', label: 'Usage', numeric: true, width: 110 },
@@ -64,6 +71,12 @@ const columns = getColumns([
     label: 'Last reset',
     width: 130,
   },
+  {
+    id: 'actions',
+    label: 'Actions',
+    tooltip: 'Only a bot key can be revoked here',
+    width: 100,
+  },
 ]);
 
 /** Which capability bits are set, as words. */
@@ -88,6 +101,7 @@ const access = (row: Dashboard.DashboardApiKey): string => {
 const displayColumns = [
   'api_key_id',
   'username',
+  'name',
   'pricing_name',
   'pricing_type',
   'usage',
@@ -96,11 +110,16 @@ const displayColumns = [
   'access',
   'expires',
   'last_reset',
+  'actions',
 ];
 
 
 const Keys = () => {
   const theme = useTheme();
+  const dispatch = useAppDispatch();
+
+  const [creating, setCreating] = useState(false);
+  const [revoking, setRevoking] = useState<Dashboard.DashboardApiKey | null>(null);
 
   const keys = useAppSelector((state) => state.dashboardReducer.keys);
 
@@ -110,23 +129,50 @@ const Keys = () => {
 
   const data = keys as Exclude<Dashboard.apiKeysResults, { error: string }>;
 
+  const setRows = (updated: Dashboard.DashboardApiKey[]) => {
+    dispatch(setDataKey({ key: 'keys', value: { ...data, rows: updated } }));
+  };
+
+  const handleCreated = (row: Dashboard.DashboardApiKey) => {
+    setRows([...data.rows, row]);
+  };
+
+  const handleRevoked = (api_key_id: number) => {
+    setRevoking(null);
+    setRows(data.rows.filter((row) => row.api_key_id !== api_key_id));
+  };
+
   const rows = data.rows.map((key) => ({
     api_key_id: key.api_key_id,
     username: key.username,
-    pricing_name: key.pricing_name,
+    name: key.name,
+    pricing_name: key.internal ? 'Internal' : key.pricing_name,
     pricing_type: key.pricing_type,
     usage: key.usage,
     usage_limit: key.usage_limit,
     share: key.usage_limit ? share(key) : 0,
     access: access(key),
-    expires: day(key.expires),
+    // a calendar day, not a moment, so shifting it to the viewer's timezone would show the day before
+    expires: key.expires ? key.expires.slice(0, 10) : '',
     last_reset: day(key.last_reset),
+    actions: key.internal ? <Button title = 'Revoke' value = 'revoke' ink buttonStyle = {{ color: theme.error.main }} onClick = {() => setRevoking(key)} /> : '',
   }));
 
+  const action = (
+    <Button
+      title = 'Create key'
+      value = 'create'
+      ink
+      startIcon = {<AddIcon style = {{ fontSize: 20 }} />}
+      onClick = {() => setCreating(true)}
+    />
+  );
+
   return (
-    <Paper
-      elevation={0}
-      titleIcon={<VpnKeyIcon style = {{ color: theme.warning.main, fontSize: 24 }} />}
+    <Panel
+      paper = {false}
+      action = {action}
+      icon = {<VpnKeyIcon style = {{ color: theme.warning.main, fontSize: 24 }} />}
       title = {`API keys (${data.rows.length})`}
     >
       {
@@ -143,7 +189,9 @@ const Keys = () => {
           />
           : <Empty message = 'No api keys.' />
       }
-    </Paper>
+      {creating ? <CreateKey onCreated = {handleCreated} onClose = {() => setCreating(false)} /> : ''}
+      {revoking ? <RevokeKey apiKey = {revoking} onRevoked = {handleRevoked} onClose = {() => setRevoking(null)} /> : ''}
+    </Panel>
   );
 };
 
