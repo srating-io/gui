@@ -29,7 +29,6 @@ export type SlateRow = {
   key: string;
   game: General.Game;
   team_id: string;
-  opponent_id: string;
   /** false for the away side; a neutral site game still reads "vs" */
   atHome: boolean;
   teamName: string;
@@ -113,7 +112,6 @@ export const buildRows = (
         key: getRowKey(game_id, team_id),
         game,
         team_id,
-        opponent_id,
         atHome: isHome || +game.neutral_site === 1,
         teamName: nameOf(team_id),
         opponentName: nameOf(opponent_id),

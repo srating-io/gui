@@ -116,13 +116,14 @@ const Slate = (
 
   return (
     <div>
-      <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-        {
-          locked
-            ? 'This one is closed.'
-            : 'Pick one team to win. Open a game to pick either side, and pick it again to clear it.'
-        }
-      </Typography>
+      {
+        // the card above says why when picking is off
+        locked ? '' : (
+          <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
+            Pick one team to win. Open a game to pick either side, and pick it again to clear it.
+          </Typography>
+        )
+      }
       <FilterBar
         search = {search}
         onSearch = {setSearch}

@@ -80,6 +80,7 @@ const Client = (
   const [slateData, setSlateData] = useState<SlateData | null>(null);
   const [loadedSlates, setLoadedSlates] = useState(false);
   const [loadingSlate, setLoadingSlate] = useState(false);
+  const [slateFailed, setSlateFailed] = useState(false);
   // null while it loads, false when the api could not give it; it trails the slate, so the table
   // never waits on it
   const [futureValue, setFutureValue] = useState<{[team_id: string]: FutureValue} | null | false>(null);
@@ -129,6 +130,7 @@ const Client = (
   // quiet refreshes the slate on screen, so it keeps the page up and what it has if that fails
   const loadSlate = useCallback((fantasy_slate_id: string, quiet = false) => {
     setLoadingSlate(!quiet);
+    setSlateFailed(false);
     loadingSlateID.current = fantasy_slate_id;
 
     useClientAPI({
@@ -147,6 +149,7 @@ const Client = (
       if (!data || data.error) {
         if (!quiet) {
           setSlateData(null);
+          setSlateFailed(true);
         }
         return;
       }
@@ -161,6 +164,7 @@ const Client = (
       setLoadingSlate(false);
       if (!quiet) {
         setSlateData(null);
+        setSlateFailed(true);
       }
     });
   }, [session_id]);
@@ -411,9 +415,21 @@ const Client = (
       }
 
       {
-        loadingSlate || !slateData || !fantasy_slate
-          ? <ClientSkeleton />
-          : (
+        slateFailed && selectedSlateID ? (
+          <Paper style = {{ padding: 16 }}>
+            <Typography type = 'body1' style = {{ color: theme.text.secondary, marginBottom: 8 }}>Could not load these games.</Typography>
+            <Button title = 'Retry' value = 'retry' onClick = {() => loadSlate(selectedSlateID)} />
+          </Paper>
+        ) : ''
+      }
+
+      {
+        !slateFailed && (loadingSlate || !slateData) ? <ClientSkeleton /> : ''
+      }
+
+      {
+        !loadingSlate && slateData && fantasy_slate
+          ? (
             <>
               <div style = {{ marginBottom: 12 }}>
                 <Overview
@@ -427,6 +443,7 @@ const Client = (
                   revivals = {+fantasy_group.survivor_revivals || 0}
                   alive = {alive}
                   total = {total}
+                  hasEntry = {!!fantasy_entry}
                   eliminated = {!!fantasy_entry && +fantasy_entry.eliminated === 1}
                   usedCount = {used_team_ids.length}
                   showUsed = {showUsed}
@@ -462,6 +479,7 @@ const Client = (
               />
             </>
           )
+          : ''
       }
     </div>
   );

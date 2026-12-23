@@ -37,19 +37,17 @@ export const RankedName = (
     summary,
     rankKey,
     numberOfTeams,
-    showRecord = true,
   }:
   {
     name: string;
     summary: SlateTeamSummary | null;
     rankKey: string;
     numberOfTeams: number;
-    showRecord?: boolean;
   },
 ) => {
   const theme = useTheme();
   const rank = getRank(summary, rankKey);
-  const hasRecord = showRecord && summary && summary.wins !== null && summary.losses !== null;
+  const hasRecord = summary && summary.wins !== null && summary.losses !== null;
 
   return (
     <>
@@ -252,7 +250,9 @@ const Side = (
  * Memoized, since a day can list over a hundred: its props only change for the game acted on.
  */
 const Game = memo((
-  { itemKey, lead, sides, open, compact, stacked, onOpen, ...props }:
+  {
+    itemKey, lead, sides, open, compact, stacked, onOpen, ...props
+  }:
   ListProps & {
     itemKey: string;
     lead: SlateRow;

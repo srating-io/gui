@@ -47,6 +47,7 @@ const Overview = (
     revivals,
     alive,
     total,
+    hasEntry,
     eliminated,
     usedCount,
     showUsed,
@@ -68,6 +69,8 @@ const Overview = (
     /** entries not yet knocked out, of the total */
     alive: number;
     total: number;
+    /** false for someone looking in on a league they are not playing */
+    hasEntry: boolean;
     /** this entry has been knocked out */
     eliminated: boolean;
     usedCount: number;
@@ -98,7 +101,13 @@ const Overview = (
       game ? Dates.format(Dates.parse(game.start_datetime, true), 'D, M jS @ g:i a') : '',
       +fantasy_selection.auto === 1 ? 'picked for you' : '',
     ].filter((value) => !!value).join(' · ');
-  } else if (settling && autoSelect && !eliminated) {
+  } else if (!hasEntry) {
+    headline = 'Not playing';
+    detail = 'You do not have an entry in this league.';
+  } else if (eliminated) {
+    headline = 'No pick';
+    detail = 'This entry was knocked out.';
+  } else if (settling && autoSelect) {
     headline = 'Picking for you';
     detail = 'Time ran out, so the best team you have left is being picked.';
   } else if (locked) {
