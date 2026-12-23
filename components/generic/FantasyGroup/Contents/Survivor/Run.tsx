@@ -1,11 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { LinearProgress, Paper, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
-import { Fantasy, General } from '@srating-io/types';
-import { useClientAPI } from '@/components/clientAPI';
-import { useAppSelector } from '@/redux/hooks';
+import { Fantasy } from '@srating-io/types';
 import { getSlateLabel } from '@/components/helpers/FantasySlate';
+import { RunData } from './useRuns';
 
 /** How one settled selection went, in a word. `correct` is null until the round settles. */
 const describeOutcome = (row: Fantasy.FantasySelection): string => {
@@ -29,72 +27,29 @@ const describeOutcome = (row: Fantasy.FantasySelection): string => {
  * One entry's run: what it chose each round and how that went. loadEntry withholds a rival's team on
  * the round still open, so that one is left out here.
  */
-const Run = ({ fantasy_entry, title = 'This run' }: { fantasy_entry: Fantasy.FantasyEntry; title?: string }) => {
+const Run = (
+  { fantasy_entry, data, title = 'This run' }:
+  { fantasy_entry: Fantasy.FantasyEntry; data: RunData | null | undefined; title?: string },
+) => {
   const theme = useTheme();
 
-  const { fantasy_entry_id } = fantasy_entry;
-
-  // a new object whenever a round is broadcast, which is when there is something new to read
-  const live_fantasy_slates = useAppSelector((state) => state.fantasyGroupReducer.fantasy_slates);
-  const session_id = useAppSelector((state) => state.userReducer.session_id);
-
-  const [data, setData] = useState<{
-    fantasy_selections: Fantasy.FantasySelections;
-    fantasy_slates: Fantasy.FantasySlates;
-    teams: General.Teams;
-    used_team_ids: string[];
-  } | null>(null);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    let current = true;
-
-    useClientAPI({
-      class: 'fantasy_selection',
-      function: 'loadEntry',
-      arguments: { fantasy_entry_id },
-    }).then((result) => {
-      if (!current) {
-        return;
-      }
-
-      setLoaded(true);
-
-      if (!result || result.error) {
-        return;
-      }
-
-      setData(result);
-    }).catch(() => {
-      if (current) {
-        setLoaded(true);
-      }
-    });
-
-    return () => {
-      current = false;
-    };
-  }, [fantasy_entry_id, live_fantasy_slates, session_id]);
-
-  if (!loaded) {
+  if (data === undefined) {
     return <LinearProgress color = {theme.secondary.main} containerStyle={{ width: '50%', margin: 'auto' }} />;
   }
 
-  // An api older than this gui returns the selections without the slates or the teams they refer
-  // to, and indexing those threw before anything rendered. The two are deployed separately, so a
-  // missing key degrades the copy below rather than taking the whole page down.
-  const fantasy_slates = (data && data.fantasy_slates) || {};
-  const teams = (data && data.teams) || {};
+  if (!data) {
+    return <Typography type = 'body1' style = {{ color: theme.text.secondary }}>Could not load the picks for {fantasy_entry.name}.</Typography>;
+  }
+
+  const { fantasy_slates, teams } = data;
 
   // In the order they were played. The api returns them keyed by id, which is no order at all.
-  const selections = data
-    ? Object.values(data.fantasy_selections || {}).filter((row) => row.team_id).sort((a, b) => {
-      const first = fantasy_slates[a.fantasy_slate_id];
-      const second = fantasy_slates[b.fantasy_slate_id];
+  const selections = Object.values(data.fantasy_selections).filter((row) => row.team_id).sort((a, b) => {
+    const first = fantasy_slates[a.fantasy_slate_id];
+    const second = fantasy_slates[b.fantasy_slate_id];
 
-      return (first ? +first.ordinal : 0) - (second ? +second.ordinal : 0);
-    })
-    : [];
+    return (first ? +first.ordinal : 0) - (second ? +second.ordinal : 0);
+  });
 
   // correct is null until the round settles, so it cannot be coerced without a default
   const survived = selections.filter((row) => +(row.correct ?? 0) === 1).length;

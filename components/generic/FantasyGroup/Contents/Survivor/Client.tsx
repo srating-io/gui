@@ -12,6 +12,7 @@ import DateBar, { getBreakPoint, getDateBarHeight, getMarginTop } from '@/compon
 import { getNavHeaderHeight } from '@/components/generic/FantasyGroup/NavBar';
 import Overview from './Overview';
 import Run from './Run';
+import useRuns from './useRuns';
 import Slate from './Slate';
 import TeamsRemaining from './TeamsRemaining';
 import { FutureValue, SlateTeamSummary, getRowKey } from './rows';
@@ -107,6 +108,7 @@ const Client = (
 
   // someone else's entry, opened from the league page: what it did, and nothing to choose
   const readOnly = !!fantasy_entry && fantasy_entry.user_id !== user_id;
+  const runs = useRuns(readOnly && fantasy_entry ? [fantasy_entry.fantasy_entry_id] : []);
 
   const loadSlates = useCallback(() => {
     if (requesting.current) {
@@ -483,7 +485,7 @@ const Client = (
                 ) : ''
               }
               {
-                readOnly && fantasy_entry ? <Run key = {fantasy_entry.fantasy_entry_id} fantasy_entry = {fantasy_entry} /> : (
+                readOnly && fantasy_entry ? <Run fantasy_entry = {fantasy_entry} data = {runs[fantasy_entry.fantasy_entry_id]} /> : (
                   <Slate
                     // a pick in flight belongs to the entry it was made for
                     key = {fantasy_entry ? fantasy_entry.fantasy_entry_id : 'none'}

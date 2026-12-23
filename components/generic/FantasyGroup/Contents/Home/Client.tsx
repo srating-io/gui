@@ -17,6 +17,7 @@ import { useAppSelector } from '@/redux/hooks';
 import FantasyGroup from '@/components/helpers/FantasyGroup';
 import Rosters from './Rosters';
 import SurvivorStatus from './SurvivorStatus';
+import useOpenRound from './useOpenRound';
 import Winner from './Winner';
 import { Dates } from '@esmalley/ts-utils';
 import { Columns, LinearProgress, useTheme } from '@esmalley/react-material-ui';
@@ -59,6 +60,7 @@ const Client = () => {
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
 
   const fantasyHelper = new FantasyGroup({ fantasy_group });
+  const round = useOpenRound();
 
   const started = fantasy_group.started || (!!fantasy_group.start_date && Dates.parse(fantasy_group.start_date, true) < new Date());
   return (
@@ -69,7 +71,7 @@ const Client = () => {
       </div>
       <Columns numberOfColumns={2} style = {{ marginBottom: 20 }}>
         <Anchor id = {FANTASY_ANCHOR.entries}><MyEntries /></Anchor>
-        {started ? <Ranking /> : <DraftOrBracketCountdown />}
+        {started ? <Ranking /> : <DraftOrBracketCountdown round = {round} />}
       </Columns>
       {
         fantasyHelper.isDraft() && started ?
@@ -78,7 +80,7 @@ const Client = () => {
       }
       {
         fantasyHelper.isSurvivor() ?
-          <div style = {{ marginBottom: 20 }}><SurvivorStatus /></div>
+          <div style = {{ marginBottom: 20 }}><SurvivorStatus round = {round} /></div>
           : ''
       }
       <div style = {{ marginBottom: 20 }}>

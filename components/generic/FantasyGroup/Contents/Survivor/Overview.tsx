@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
 import HourglassBottomIcon from '@esmalley/react-material-icons/HourglassBottom';
 import InfoOutlinedIcon from '@esmalley/react-material-icons/InfoOutlined';
@@ -8,31 +8,10 @@ import { Button, IconButton, Paper, Typography, useTheme, useWindowDimensions } 
 import { Dates } from '@esmalley/ts-utils';
 import { Fantasy, General } from '@srating-io/types';
 import HelperTeam from '@/components/helpers/Team';
-import useCountdown from '@/components/hooks/useCountdown';
 import { getSlateLabel } from '@/components/helpers/FantasySlate';
 import { getBreakPoint } from '@/components/generic/DateBar';
 import AliveHelp from './AliveHelp';
-
-const Deadline = ({ lock_datetime, headingType, onClose }: { lock_datetime: string; headingType: 'h6' | 'body1'; onClose: () => void }) => {
-  const theme = useTheme();
-  const countdown = useCountdown(lock_datetime);
-  const passed = countdown === null;
-
-  useEffect(() => {
-    if (passed) {
-      onClose();
-    }
-  }, [passed, onClose]);
-
-  return (
-    <>
-      <Typography type = {headingType} style = {{ fontWeight: 600, whiteSpace: 'nowrap' }}>{countdown || 'Closed'}</Typography>
-      <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-        {Dates.format(Dates.parse(lock_datetime, true), 'D, M jS @ g:i a')}
-      </Typography>
-    </>
-  );
-};
+import Deadline from './Deadline';
 
 /** What this entry has picked for the slate, and how long it has left to change it. */
 const Overview = (
