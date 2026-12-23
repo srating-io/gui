@@ -1,14 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, LinearProgress, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Button, LinearProgress, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { Fantasy, General } from '@srating-io/types';
 import { useClientAPI } from '@/components/clientAPI';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/fantasy_group-slice';
 import { getOwnEntries } from '@/components/helpers/FantasyGroup';
 import { findSlateByDate, getEligibleDates, getSlateEasternRange, getSlateLabel, hasSurvivorDateBar } from '@/components/helpers/FantasySlate';
-import DateBar, { getDateBarHeight, getMarginTop } from '@/components/generic/DateBar';
+import DateBar, { getBreakPoint, getDateBarHeight, getMarginTop } from '@/components/generic/DateBar';
 import { getNavHeaderHeight } from '@/components/generic/FantasyGroup/NavBar';
 import Overview from './Overview';
 import Slate from './Slate';
@@ -67,6 +67,11 @@ const Client = (
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
   const user_id = useAppSelector((state) => state.userReducer.user.user_id);
   const session_id = useAppSelector((state) => state.userReducer.session_id);
+
+  const { width } = useWindowDimensions();
+  const compact = width < getBreakPoint();
+  // the entry and week buttons, which stacked up above the games on a phone
+  const choiceStyle: React.CSSProperties = compact ? { minWidth: 72, height: 32, padding: '0px 10px', fontSize: 13 } : {};
 
   const [selectedSlateID, setSelectedSlateID] = useState<string | null>(null);
   const [slateData, setSlateData] = useState<SlateData | null>(null);
@@ -331,9 +336,9 @@ const Client = (
     <div style = {{ padding: 5, paddingTop: showDateBar ? getDateBarHeight() + 5 : 5, maxWidth: 1200, margin: 'auto' }}>
       {
         own_fantasy_entrys.length > 1 ? (
-          <div style = {{ marginBottom: 12 }}>
-            <Typography type = 'caption' style = {{ color: theme.text.secondary }}>Choosing for</Typography>
-            <div style = {{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+          <div style = {{ display: compact ? 'flex' : 'block', alignItems: 'center', gap: 8, marginBottom: compact ? 6 : 12 }}>
+            <Typography type = 'caption' style = {{ flexShrink: 0, color: theme.text.secondary }}>Choosing for</Typography>
+            <div style = {{ display: 'flex', flexWrap: 'wrap', gap: compact ? 4 : 8, marginTop: compact ? 0 : 4 }}>
               {own_fantasy_entrys.map((row) => (
                 <Button
                   key = {row.fantasy_entry_id}
@@ -341,6 +346,7 @@ const Client = (
                   title = {`${row.name}${+row.eliminated === 1 ? ' (out)' : ''}`}
                   ink = {!fantasy_entry || row.fantasy_entry_id !== fantasy_entry.fantasy_entry_id}
                   outline = {!!fantasy_entry && row.fantasy_entry_id === fantasy_entry.fantasy_entry_id}
+                  buttonStyle = {choiceStyle}
                   onClick = {() => setSelectedEntryID(row.fantasy_entry_id)}
                 />
               ))}
@@ -365,7 +371,7 @@ const Client = (
             }}
           />
         ) : (
-          <div style = {{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+          <div style = {{ display: 'flex', flexWrap: 'wrap', gap: compact ? 4 : 8, marginBottom: compact ? 6 : 12 }}>
             {ordered.map((row) => (
               <Button
                 key = {row.fantasy_slate_id}
@@ -373,6 +379,7 @@ const Client = (
                 title = {getSlateLabel(row)}
                 ink = {row.fantasy_slate_id !== selectedSlateID}
                 outline = {row.fantasy_slate_id === selectedSlateID}
+                buttonStyle = {choiceStyle}
                 onClick = {() => setSelectedSlateID(row.fantasy_slate_id)}
               />
             ))}

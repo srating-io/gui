@@ -3,14 +3,15 @@
 import { useEffect } from 'react';
 import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
 import HourglassBottomIcon from '@esmalley/react-material-icons/HourglassBottom';
-import { Button, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Button, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { Dates } from '@esmalley/ts-utils';
 import { Fantasy, General } from '@srating-io/types';
 import HelperTeam from '@/components/helpers/Team';
 import useCountdown from '@/components/hooks/useCountdown';
 import { getSlateLabel } from '@/components/helpers/FantasySlate';
+import { getBreakPoint } from '@/components/generic/DateBar';
 
-const Deadline = ({ lock_datetime, onClose }: { lock_datetime: string; onClose: () => void }) => {
+const Deadline = ({ lock_datetime, headingType, onClose }: { lock_datetime: string; headingType: 'h6' | 'body1'; onClose: () => void }) => {
   const theme = useTheme();
   const countdown = useCountdown(lock_datetime);
   const passed = countdown === null;
@@ -23,7 +24,7 @@ const Deadline = ({ lock_datetime, onClose }: { lock_datetime: string; onClose: 
 
   return (
     <>
-      <Typography type = 'h6'>{countdown || 'Closed'}</Typography>
+      <Typography type = {headingType} style = {{ fontWeight: 600, whiteSpace: 'nowrap' }}>{countdown || 'Closed'}</Typography>
       <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
         {Dates.format(Dates.parse(lock_datetime, true), 'D, M jS @ g:i a')}
       </Typography>
@@ -64,6 +65,11 @@ const Overview = (
 ) => {
   const theme = useTheme();
 
+  const { width } = useWindowDimensions();
+  // smaller on a phone, so the pick and its deadline still fit side by side
+  const compact = width < getBreakPoint();
+  const headingType = compact ? 'body1' : 'h6';
+
   const nameOf = (team_id: string | null) => (team_id && teams[team_id] ? new HelperTeam({ team: teams[team_id] }).getName() : 'Unknown');
 
   let headline = 'No pick yet';
@@ -85,8 +91,8 @@ const Overview = (
   const labelStyle: React.CSSProperties = { display: 'block', color: theme.text.secondary, lineHeight: 'initial' };
 
   return (
-    <Paper title = {getSlateLabel(fantasy_slate)} style = {{ padding: 16 }}>
-      <div style = {{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 16 }}>
+    <Paper title = {getSlateLabel(fantasy_slate)} style = {{ padding: compact ? '10px 10px 4px 10px' : 16 }}>
+      <div style = {{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
         <div style = {{ minWidth: 0 }}>
           <Typography type = 'overline' style = {labelStyle}>Your pick</Typography>
           <div style = {{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -95,20 +101,20 @@ const Overview = (
                 ? <CheckCircleIcon style = {{ flexShrink: 0, fontSize: 20, color: theme.success.main }} />
                 : <HourglassBottomIcon style = {{ flexShrink: 0, fontSize: 20, color: locked ? theme.text.secondary : theme.warning.main }} />
             }
-            <Typography type = 'h6'>{headline}</Typography>
+            <Typography type = {headingType} style = {{ fontWeight: 600 }}>{headline}</Typography>
           </div>
           <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{detail}</Typography>
         </div>
-        <div>
+        <div style = {{ flexShrink: 0 }}>
           <Typography type = 'overline' style = {labelStyle}>{locked ? 'Picks' : 'Pick closes in'}</Typography>
           {
             locked || !fantasy_slate.lock_datetime
-              ? <Typography type = 'h6'>{locked ? 'Closed' : 'TBD'}</Typography>
-              : <Deadline key = {fantasy_slate.fantasy_slate_id} lock_datetime = {fantasy_slate.lock_datetime} onClose = {onClose} />
+              ? <Typography type = {headingType} style = {{ fontWeight: 600 }}>{locked ? 'Closed' : 'TBD'}</Typography>
+              : <Deadline key = {fantasy_slate.fantasy_slate_id} lock_datetime = {fantasy_slate.lock_datetime} headingType = {headingType} onClose = {onClose} />
           }
         </div>
       </div>
-      <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 8 }}>
+      <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: compact ? 0 : 8 }}>
         <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{status}</Typography>
         <Button
           value = 'used'
