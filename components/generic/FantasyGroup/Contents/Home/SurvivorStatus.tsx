@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Fantasy } from '@srating-io/types';
 import { useAppSelector } from '@/redux/hooks';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { getSlateLabel } from '@/components/helpers/FantasySlate';
@@ -50,6 +51,30 @@ const SurvivorStatus = ({ round }: { round: OpenRound }) => {
     return 'Needs a pick';
   };
 
+  const revivals = +fantasy_group.survivor_revivals || 0;
+
+  /** '' in a league without any, since there is nothing to run out of. */
+  const getChances = (row: Fantasy.FantasyEntry): string => {
+    if (!revivals) {
+      return '';
+    }
+
+    const left = Math.max(revivals - (+row.revivals_used || 0), 0);
+
+    return `${left || 'no'} second ${left === 1 ? 'chance' : 'chances'} left`;
+  };
+
+  // the user's own standing first: the league's count alone read as if it were about their entries
+  let standing = 'Create an entry to play.';
+
+  if (out) {
+    standing = `${own.length === 1 ? 'Your entry is' : 'All of your entries are'} out. You can still follow the rest of the field.`;
+  } else if (mine && own.length === 1) {
+    standing = ['Your entry is alive', getChances(mine)].filter((value) => !!value).join(' · ');
+  } else if (mine) {
+    standing = `${own_alive} of your ${own.length} entries ${own_alive === 1 ? 'is' : 'are'} alive`;
+  }
+
   const labelStyle: React.CSSProperties = { display: 'block', color: theme.text.secondary, lineHeight: 'initial' };
 
   let selectionTitle = 'View rounds';
@@ -61,21 +86,11 @@ const SurvivorStatus = ({ round }: { round: OpenRound }) => {
   return (
     <Paper style = {{ padding: 16 }}>
       <Typography type = 'h6'>Survivor</Typography>
-      <Typography type = 'body1'>
-        {all.length ? `${alive} of ${all.length} entries still alive` : 'No entries yet'}
-      </Typography>
+      <Typography type = 'body1'>{standing}</Typography>
       {
-        mine
-          ? (
-            <Typography type = 'caption' style = {{ color: out ? theme.text.secondary : undefined }}>
-              {
-                out
-                  ? `${own.length === 1 ? 'Your entry is' : 'All of your entries are'} out. You can still follow the rest of the field.`
-                  : `${own.length === 1 ? 'Your entry is' : `${own_alive} of your ${own.length} entries are`} still alive.`
-              }
-            </Typography>
-          )
-          : <Typography type = 'caption' style = {{ color: theme.text.secondary }}>Create an entry to play.</Typography>
+        all.length
+          ? <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{`League: ${alive} of ${all.length} ${all.length === 1 ? 'entry' : 'entries'} still alive`}</Typography>
+          : ''
       }
       {
         fantasy_slate ? (
@@ -89,7 +104,14 @@ const SurvivorStatus = ({ round }: { round: OpenRound }) => {
                       ? <CheckCircleIcon style = {{ flexShrink: 0, fontSize: 18, color: theme.success.main }} />
                       : <HourglassBottomIcon style = {{ flexShrink: 0, fontSize: 18, color: closed ? theme.text.secondary : theme.warning.main }} />
                   }
-                  <Typography type = 'body1'>{own.length > 1 ? `${row.fantasy_entry.name}: ${describe(row)}` : describe(row)}</Typography>
+                  <div>
+                    <Typography type = 'body1'>{own.length > 1 ? `${row.fantasy_entry.name}: ${describe(row)}` : describe(row)}</Typography>
+                    {
+                      own.length > 1 && revivals
+                        ? <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{getChances(row.fantasy_entry)}</Typography>
+                        : ''
+                    }
+                  </div>
                 </div>
               ))}
               {

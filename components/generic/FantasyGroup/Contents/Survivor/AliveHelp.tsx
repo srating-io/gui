@@ -16,7 +16,7 @@ const AliveHelp = (
   return (
     // taller than a phone viewport, and the modal does not scroll on its own
     <Modal open onClose = {onClose} paperStyle = {{ maxWidth: 520, maxHeight: 'calc(100vh - 128px)', overflowY: 'auto' }}>
-      <Typography type = 'h6'>{`${alive} of ${total} still alive`}</Typography>
+      <Typography type = 'h6'>{`${alive} of ${total} in the league still alive`}</Typography>
 
       <Typography type = 'body2' style = {{ ...bodyStyle, marginTop: 8 }}>
         {`This league has ${total} ${total === 1 ? 'entry' : 'entries'}, and ${alive} ${alive === 1 ? 'has' : 'have'} not been knocked out. One person can have more than one entry, and each one counts.`}

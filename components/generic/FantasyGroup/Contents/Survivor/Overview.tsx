@@ -134,7 +134,7 @@ const Overview = (
       <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: compact ? 0 : 8 }}>
         <div style = {{ display: 'flex', alignItems: 'center' }}>
           <Typography type = 'caption' style = {{ color: theme.text.secondary }}>
-            {`${alive} of ${total} still alive${eliminated ? ` · ${readOnly ? 'this' : 'your'} entry is out` : ''}`}
+            {`${alive} of ${total} in the league still alive${eliminated ? ` · ${readOnly ? 'this' : 'your'} entry is out` : ''}`}
           </Typography>
           <IconButton
             value = 'alive-help'
