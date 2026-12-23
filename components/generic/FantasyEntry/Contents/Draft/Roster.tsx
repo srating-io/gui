@@ -48,6 +48,8 @@ type PartialPlayerBoxscore = Partial<Basketball.PlayerBoxscore | Football.Player
   passing_rating_college?: string;
   // Not a column. The sort reads it to keep players with no games underneath ones with games.
   has_data?: boolean;
+  // Not a column. The row key, because one player can be dropped twice and so have two rows.
+  fantasy_entry_player_id?: string;
 };
 
 /**
@@ -107,8 +109,12 @@ const Roster = (
   const isRoto = fantasy_group.draft_scoring_terminology_id === TERMINOLOGY_ID.DRAFT_SCORING.ROTO;
   const defaultPlayerTableSort = isRoto ? 'points' : 'fantasy_points';
 
-  const handleClick = (player_id: string) => {
-    navigation.player(Url.player({ sport: path, slug: player_id }));
+  const handleClick = (fantasy_entry_player_id: string) => {
+    const player_team_season = player_team_seasons[fantasy_entry_players[fantasy_entry_player_id]?.player_team_season_id];
+
+    if (player_team_season) {
+      navigation.player(Url.player({ sport: path, slug: player_team_season.player_id }));
+    }
   };
 
 
@@ -214,6 +220,7 @@ const Roster = (
       const formattedRow = (row ? Objector.deepClone(row) : {}) as PartialPlayerBoxscore;
 
       formattedRow.player_id = player.player_id;
+      formattedRow.fantasy_entry_player_id = fantasy_entry_player.fantasy_entry_player_id;
       formattedRow.name = player_name;
       formattedRow.name_secondary = player_number;
       formattedRow.has_data = !!row;
@@ -223,6 +230,9 @@ const Roster = (
       if (fantasy_draft_order) {
         formattedRow.draft_pick = fantasy_draft_order.pick;
         formattedRow.draft_pick_secondary = `R${fantasy_draft_order.round}`;
+      } else {
+        // swapped in, so never picked; without this the table prints a 0
+        formattedRow.draft_pick = NO_DATA;
       }
 
       if (!row) {
@@ -313,7 +323,7 @@ const Roster = (
         footerRow={footerRow}
         columns={playerBoxscoreHeaderColumns}
         displayColumns={playerColumns}
-        rowKey = 'player_id'
+        rowKey = 'fantasy_entry_player_id'
         defaultSortOrder = 'asc'
         defaultSortOrderBy = {defaultPlayerTableSort}
         sessionStorageKey = {`${path}.DRAFT.BOXSCORE`}
