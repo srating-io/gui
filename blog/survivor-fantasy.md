@@ -31,7 +31,8 @@ NBA.
 - **Second chances.** A league can give each entry a few. A loss uses one up instead of knocking
   you out.
 - **Forgot to pick?** You get a reminder about an hour before the deadline. If you still miss it,
-  the best team you have left is picked for you.
+  you get one of the best teams you have left, at random, so not everyone who forgot ends up on the
+  same one.
 - **Postponed games don't hurt you.** You move on, and you get that team back.
 
 The last entry standing wins.
