@@ -26,10 +26,10 @@ const describeOutcome = (row: Fantasy.FantasySelection): string => {
 };
 
 /**
- * One entry's run: what it chose each closed round and how that went. The round still open is left to
- * the card above, which is where loadEntry withholds a rival's team.
+ * One entry's run: what it chose each round and how that went. loadEntry withholds a rival's team on
+ * the round still open, so that one is left out here.
  */
-const Run = ({ fantasy_entry }: { fantasy_entry: Fantasy.FantasyEntry }) => {
+const Run = ({ fantasy_entry, title = 'This run' }: { fantasy_entry: Fantasy.FantasyEntry; title?: string }) => {
   const theme = useTheme();
 
   const { fantasy_entry_id } = fantasy_entry;
@@ -102,7 +102,7 @@ const Run = ({ fantasy_entry }: { fantasy_entry: Fantasy.FantasyEntry }) => {
 
   return (
     <div>
-      <Typography type = 'h6'>This run</Typography>
+      <Typography type = 'h6'>{title}</Typography>
       <Paper style = {{ padding: 16 }}>
         {
           +fantasy_entry.eliminated === 1

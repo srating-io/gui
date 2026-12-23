@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import { Button, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { useAppSelector } from '@/redux/hooks';
 import { getOwnEntries } from '@/components/helpers/FantasyGroup';
 import { useNavigation } from '@/components/hooks/useNavigation';
+import History from '../Survivor/History';
 
 /**
  * The way into the survivor room, and where this entry stands.
@@ -14,6 +16,7 @@ import { useNavigation } from '@/components/hooks/useNavigation';
 const SurvivorStatus = () => {
   const theme = useTheme();
   const navigation = useNavigation();
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
   const user_id = useAppSelector((state) => state.userReducer.user.user_id);
@@ -47,7 +50,8 @@ const SurvivorStatus = () => {
           )
           : <Typography type = 'caption' style = {{ color: theme.text.secondary }}>Create an entry to play.</Typography>
       }
-      <div style = {{ textAlign: 'right', marginTop: 10 }}>
+      <div style = {{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
+        {mine ? <Button ink value = 'history' title = 'View history' onClick = {() => setHistoryOpen(true)} /> : ''}
         <Button
           ink
           value = 'survivor'
@@ -55,6 +59,7 @@ const SurvivorStatus = () => {
           onClick = {() => navigation.fantasyGroupView({ view: 'survivor' })}
         />
       </div>
+      {historyOpen ? <History fantasy_entrys = {own} onClose = {() => setHistoryOpen(false)} /> : ''}
     </Paper>
   );
 };
