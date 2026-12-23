@@ -4,6 +4,7 @@ import GroupsIcon from '@esmalley/react-material-icons/Groups';
 import { getTitle, innerBreakPoint, paperStyle } from '../Card';
 import { useAppSelector } from '@/redux/hooks';
 import FantasyGroup from '@/components/helpers/FantasyGroup';
+import { getSwapLimitText, getSwapRulesText } from '@/components/helpers/FantasySwap';
 import React, { useState } from 'react';
 import { Dates } from '@esmalley/ts-utils';
 import { Button, Columns, Modal, Paper, Slab, Typography, useTheme } from '@esmalley/react-material-ui';
@@ -83,6 +84,11 @@ const DraftSettings = (
               />
               : ''
           }
+          <Slab
+            label='Player swaps'
+            primary={getSwapLimitText(fantasy_group)}
+            info={getSwapRulesText(fantasy_group)}
+          />
         </Columns>
       </div>
       <div style = {{ textAlign: 'right' }}>
