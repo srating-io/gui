@@ -28,6 +28,7 @@ const RankTable = (
     customSortComparator,
     useAlternateLabel = false,
     groupBy,
+    isHighlighted,
   }:
   {
     rows: object[],
@@ -47,6 +48,7 @@ const RankTable = (
     useAlternateLabel?: boolean;
     /** draws a line where this column's value changes, while the table is sorted by it */
     groupBy?: string;
+    isHighlighted?: (row: object) => boolean;
   },
 ) => {
   const breakPoint = 425;
@@ -157,6 +159,11 @@ const RankTable = (
 
     if (theme.mode === 'light') {
       tdColor = b % 2 === 0 ? theme.grey[200] : theme.grey[300];
+    }
+
+    if (isHighlighted && isHighlighted(row)) {
+      const shades = theme.mode === 'light' ? [100, 200] : [800, 900];
+      tdColor = theme.blue[shades[b % 2]];
     }
 
     b++;
