@@ -1,36 +1,70 @@
 'use client';
 
-import { Typography } from '@esmalley/react-material-ui';
+import { useState } from 'react';
+import SearchIcon from '@esmalley/react-material-icons/Search';
+import Team from '@/components/helpers/Team';
+import { Inputs, TextInput, Typography, useTheme } from '@esmalley/react-material-ui';
 import type { BracketProjectionData } from '../load.server';
+import ConferenceBids from './ConferenceBids';
 import TeamTable from './TeamTable';
 
 /**
- * The whole seed list, after the conferences that send more than one team.
+ * The whole seed list, searchable, under the number of bids each conference gets.
  */
 const Field = ({ data, path }: { data: BracketProjectionData; path: string; }) => {
+  const theme = useTheme();
+  const inputHandler = new Inputs();
+  const [search, setSearch] = useState('');
+  const [conference_id, setConferenceID] = useState<string | null>(null);
+
   const { field } = data.projection;
   const conference_id_x_bids: { [conference_id: string]: number } = {};
 
-  for (const { conference_id } of field) {
-    if (conference_id) {
-      conference_id_x_bids[conference_id] = (conference_id_x_bids[conference_id] || 0) + 1;
+  for (const row of field) {
+    if (row.conference_id) {
+      conference_id_x_bids[row.conference_id] = (conference_id_x_bids[row.conference_id] || 0) + 1;
     }
   }
 
-  const all = Object.entries(conference_id_x_bids).sort((a, b) => b[1] - a[1]);
-  const multiple = all.filter(([, bids]) => bids > 1);
+  const conferences = Object.entries(conference_id_x_bids)
+    .map(([id, bids]) => ({ conference_id: id, name: data.conference_id_x_code[id] || 'Unknown', bids }))
+    .sort((a, b) => b.bids - a.bids || a.name.localeCompare(b.name));
+
+  const terms = search.toLowerCase().trim().split(/\s+/).filter(Boolean);
+
+  const rows = field.filter((row) => {
+    const team = data.teams[row.team_id];
+    // the full name too, so "north carolina state" finds N.C. State
+    const text = [new Team({ team }).getName(), team.name, data.conference_id_x_code[row.conference_id || '']].join(' ').toLowerCase();
+
+    return terms.every((term) => text.includes(term));
+  });
 
   return (
     <div style = {{ maxWidth: 1100, margin: '0 auto' }}>
       <Typography type = 'h6' style = {{ marginTop: 20 }}>Bids by conference</Typography>
-      <div style = {{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', marginTop: 5 }}>
-        {multiple.map(([conference_id, bids]) => (
-          <Typography key = {conference_id} type = 'body2'>{data.conference_id_x_code[conference_id] || 'Unknown'} <b>{bids}</b></Typography>
-        ))}
-        <Typography type = 'body2'>{all.length - multiple.length} others <b>1</b></Typography>
+      <Typography type = 'caption' style = {{ color: theme.text.secondary }}>Select a conference to highlight its teams.</Typography>
+      <ConferenceBids conferences = {conferences} selected = {conference_id} onSelect = {setConferenceID} />
+      <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '20px 0px 8px 0px' }}>
+        <Typography type = 'h6'>Seed list</Typography>
+        <div style = {{ width: 200 }}>
+          <TextInput
+            inputHandler = {inputHandler}
+            value = {search}
+            placeholder = 'Search'
+            onChange = {(value) => setSearch(String(value || ''))}
+            icon = {<SearchIcon style = {{ fontSize: 20 }} />}
+            variant = 'filled'
+            showError = {false}
+            transformPlaceholder = {false}
+            placeholderStyle = {{ top: 7 }}
+            style = {{ borderRadius: '4px', height: 32, maxHeight: 32, paddingTop: '7px' }}
+          />
+        </div>
       </div>
-      <Typography type = 'h6' style = {{ marginTop: 20 }}>Seed list</Typography>
-      <TeamTable rows = {field} data = {data} path = {path} sortKey = 'FIELD' groupBySeed />
+      {rows.length ?
+        <TeamTable rows = {rows} data = {data} path = {path} sortKey = 'FIELD' groupBySeed highlight_conference_id = {conference_id} /> :
+        <Typography type = 'body2' style = {{ padding: 20, textAlign: 'center', color: theme.text.secondary }}>No team in the field matches that search.</Typography>}
     </div>
   );
 };

@@ -72,8 +72,8 @@ const getComparator = (order: string, orderBy: string, direction?: string) => (a
 };
 
 const TeamTable = (
-  { rows, data, path, sortKey, showBid = true, groupBySeed = false }:
-  { rows: ProjectedTeam[]; data: BracketProjectionData; path: string; sortKey: string; showBid?: boolean; groupBySeed?: boolean; },
+  { rows, data, path, sortKey, showBid = true, groupBySeed = false, highlight_conference_id = null }:
+  { rows: ProjectedTeam[]; data: BracketProjectionData; path: string; sortKey: string; showBid?: boolean; groupBySeed?: boolean; highlight_conference_id?: string | null; },
 ) => {
   const navigation = useNavigation();
 
@@ -82,6 +82,7 @@ const TeamTable = (
 
   const tableRows = rows.map(({ team_id, conference_id, overall_seed, seed, bid, rank, resume }) => ({
     team_id,
+    conference_id,
     overall_seed,
     name: new Team({ team: data.teams[team_id] }).getName(),
     seed,
@@ -124,6 +125,7 @@ const TeamTable = (
       handleRowClick = {(team_id) => navigation.team(getTeamHref(team_id))}
       getRowHref = {getTeamHref}
       customSortComparator = {getComparator}
+      isHighlighted = {(row: { conference_id?: string }) => !!highlight_conference_id && row.conference_id === highlight_conference_id}
     />
   );
 };
