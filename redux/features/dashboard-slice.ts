@@ -23,6 +23,9 @@ type InitialState = {
   days: number,
   /** Which logging classes the shisha log panel is showing. Empty means all of them. */
   log_classes: string[],
+  /** The api keys panel hides both kinds unless asked. */
+  showTrialKeys: boolean,
+  showLapsedKeys: boolean,
 
   loadingView: boolean,
   /**
@@ -57,7 +60,7 @@ stateController.set_url_param_type_x_keys({
   string: ['view', 'audit_gui_id', 'resolved', 'triage', 'release', 'source', 'search', 'order_by', 'order'],
   number: ['days'],
   array: ['log_classes'],
-  boolean: [],
+  boolean: ['showTrialKeys', 'showLapsedKeys'],
 });
 
 /**
@@ -81,6 +84,8 @@ stateController.setInitialState({
   order: 'desc',
   days: 7,
   log_classes: [],
+  showTrialKeys: false,
+  showLapsedKeys: false,
 
   loadingView: true,
   denied: false,

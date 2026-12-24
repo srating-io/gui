@@ -14,7 +14,7 @@ import { Dashboard } from '@srating-io/types';
 import { Dates } from '@esmalley/ts-utils';
 
 /**
- * Subscriptions and what is about to renew.
+ * Paid subscriptions and what is about to renew. The api leaves trials out.
  *
  * Read entirely from our own tables, never from Stripe. That means these figures are what the
  * database believes -- which is the useful thing for an operational view, because a disagreement
@@ -36,10 +36,9 @@ const subscriptionColumns = getColumns([
   { id: 'pricing_type', label: 'Type', width: 100 },
   { id: 'expires', label: 'Expires', width: 140 },
   { id: 'renewed', label: 'Renewed', width: 140 },
-  { id: 'date_of_entry', label: 'Started', width: 140 },
 ]);
 
-/** The api payload with its three timestamps formatted, which is what `RankTable` renders. */
+/** The api payload with its timestamps formatted, which is what `RankTable` renders. */
 const toRows = (subscriptions: Dashboard.RevenueSubscription[]): object[] => (
   subscriptions.map((subscription) => ({
     subscription_id: subscription.subscription_id,
@@ -48,7 +47,6 @@ const toRows = (subscriptions: Dashboard.RevenueSubscription[]): object[] => (
     pricing_type: subscription.pricing_type,
     expires: day(subscription.expires),
     renewed: day(subscription.renewed),
-    date_of_entry: day(subscription.date_of_entry),
   }))
 );
 
@@ -82,7 +80,6 @@ const Revenue = () => {
     .map((date) => ({ date: date.slice(5), created: data.date_x_created[date] }));
 
   const renewalRows = toRows(data.renewals);
-  const trialRows = toRows(data.trials);
 
   const planRows = Object.keys(data.pricing).map((pricing_id) => {
     const pricing = data.pricing[pricing_id];
@@ -178,28 +175,6 @@ const Revenue = () => {
               sessionStorageKey = 'dashboard_renewals'
             />
             : <Empty message = 'Nothing due in the next 30 days.' />
-        }
-      </Paper>
-
-      <Paper
-        elevation={0}
-        titleIcon = {<PaymentsIcon style = {{ color: theme.warning.main, fontSize: 24 }} />}
-        title = 'Active trials'
-        style = {{ marginBottom: 16 }}
-      >
-        {
-          trialRows.length ?
-            <RankTable
-              rows = {trialRows}
-              columns = {subscriptionColumns}
-              displayColumns = {['username', 'pricing_name', 'date_of_entry', 'expires']}
-              rowKey = 'subscription_id'
-              defaultSortOrder = 'desc'
-              defaultSortOrderBy = 'date_of_entry'
-              defaultEmpty = ''
-              sessionStorageKey = 'dashboard_trials'
-            />
-            : <Empty message = 'No trials running.' />
         }
       </Paper>
 

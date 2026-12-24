@@ -10,6 +10,7 @@ import RankTable from '@/components/generic/RankTable';
 import Panel, { Empty } from '../Panel';
 import { getColumns } from '../columns';
 import CreateKey from './CreateKey';
+import KeysOptions from './KeysOptions';
 import RevokeKey from './RevokeKey';
 import { Dashboard } from '@srating-io/types';
 import { Arithmetic, Dates } from '@esmalley/ts-utils';
@@ -20,6 +21,8 @@ import { Arithmetic, Dates } from '@esmalley/ts-utils';
  * The key itself is never in this list. It is the credential, and nothing this panel answers needs
  * it -- the api copies every other column by name and leaves that one behind. A new bot key is the
  * one exception, and `CreateKey` shows it once.
+ *
+ * Trial keys, and keys whose subscription ended, are hidden until `KeysOptions` turns them on.
  */
 
 /** Year first, so the column sorts as text the way it reads. See `../columns`. */
@@ -38,6 +41,18 @@ const share = (row: Dashboard.DashboardApiKey): number => {
   }
 
   return Arithmetic.round((+(row.usage || 0) / +row.usage_limit) * 100, 2);
+};
+
+/** A lapsed trial is still a trial, so exactly one toggle controls each key. */
+const isTrial = (row: Dashboard.DashboardApiKey): boolean => row.pricing_type === 'trial';
+const isLapsed = (row: Dashboard.DashboardApiKey): boolean => !isTrial(row) && !!row.lapsed;
+
+const plan = (row: Dashboard.DashboardApiKey): string | null => {
+  if (row.internal) {
+    return 'Internal';
+  }
+
+  return row.lapsed ? `${row.pricing_name || 'Unknown'} (lapsed)` : row.pricing_name;
 };
 
 const columns = getColumns([
@@ -122,6 +137,8 @@ const Keys = () => {
   const [revoking, setRevoking] = useState<Dashboard.DashboardApiKey | null>(null);
 
   const keys = useAppSelector((state) => state.dashboardReducer.keys);
+  const showTrialKeys = useAppSelector((state) => state.dashboardReducer.showTrialKeys);
+  const showLapsedKeys = useAppSelector((state) => state.dashboardReducer.showLapsedKeys);
 
   if (!keys || 'error' in keys) {
     return <Empty message = 'Nothing to show yet.' />;
@@ -142,11 +159,16 @@ const Keys = () => {
     setRows(data.rows.filter((row) => row.api_key_id !== api_key_id));
   };
 
-  const rows = data.rows.map((key) => ({
+  const visible = data.rows.filter((key) => (
+    (showTrialKeys || !isTrial(key)) &&
+    (showLapsedKeys || !isLapsed(key))
+  ));
+
+  const rows = visible.map((key) => ({
     api_key_id: key.api_key_id,
     username: key.username,
     name: key.name,
-    pricing_name: key.internal ? 'Internal' : key.pricing_name,
+    pricing_name: plan(key),
     pricing_type: key.pricing_type,
     usage: key.usage,
     usage_limit: key.usage_limit,
@@ -159,21 +181,28 @@ const Keys = () => {
   }));
 
   const action = (
-    <Button
-      title = 'Create key'
-      value = 'create'
-      ink
-      startIcon = {<AddIcon style = {{ fontSize: 20 }} />}
-      onClick = {() => setCreating(true)}
-    />
+    <>
+      <Button
+        title = 'Create key'
+        value = 'create'
+        ink
+        startIcon = {<AddIcon style = {{ fontSize: 20 }} />}
+        onClick = {() => setCreating(true)}
+      />
+      <KeysOptions trials = {data.rows.filter(isTrial).length} lapsed = {data.rows.filter(isLapsed).length} />
+    </>
   );
+
+  const title = data.rows.length > rows.length ?
+    `API keys (${rows.length} of ${data.rows.length})` :
+    `API keys (${data.rows.length})`;
 
   return (
     <Panel
       paper = {false}
       action = {action}
       icon = {<VpnKeyIcon style = {{ color: theme.warning.main, fontSize: 24 }} />}
-      title = {`API keys (${data.rows.length})`}
+      title = {title}
     >
       {
         rows.length ?
@@ -187,7 +216,7 @@ const Keys = () => {
             defaultEmpty = ''
             sessionStorageKey = 'dashboard_keys'
           />
-          : <Empty message = 'No api keys.' />
+          : <Empty message = {data.rows.length ? 'Every key is hidden. Show them from the options menu.' : 'No api keys.'} />
       }
       {creating ? <CreateKey onCreated = {handleCreated} onClose = {() => setCreating(false)} /> : ''}
       {revoking ? <RevokeKey apiKey = {revoking} onRevoked = {handleRevoked} onClose = {() => setRevoking(null)} /> : ''}
