@@ -1,14 +1,45 @@
 'use client';
 
+import Organization from '@/components/helpers/Organization';
 import Team from '@/components/helpers/Team';
 import Url from '@/components/helpers/Url';
+import RankTable from '@/components/generic/RankTable';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import type { ProjectedTeam, Record } from '@/lib/bracket/types';
-import { Objector } from '@esmalley/ts-utils';
-import { Table, Tbody, Td, Thead, Tr, useTheme } from '@esmalley/react-material-ui';
+import { TableColumnsType } from '@esmalley/react-material-ui';
 import type { BracketProjectionData } from '../load.server';
 
 const bid_x_label = { auto: 'Automatic', at_large: 'At-large', out: '-' };
+
+const getColumn = (id: string, label: string, tooltip: string, width: number, sort: 'lower' | 'higher' = 'lower', sticky = false) => ({
+  id,
+  numeric: true,
+  sort,
+  sticky,
+  organization_ids: [Organization.getCBBID()],
+  graphable: false,
+  widths: { default: width },
+  getLabel: () => label,
+  getTooltip: () => tooltip,
+  getViews: () => ['team'],
+});
+
+// every column has a width, so the tables stacked on the bubble tab line up
+const columns: TableColumnsType = {
+  overall_seed: getColumn('overall_seed', '#', 'Place on the seed list', 40, 'lower', true),
+  name: getColumn('name', 'Team', 'Team name', 130, 'lower', true),
+  seed: getColumn('seed', 'Seed', 'Seed in the region', 55),
+  conference: getColumn('conference', 'Conf.', 'Conference', 90),
+  bid: getColumn('bid', 'Bid', 'Automatic or at-large bid', 85),
+  record: getColumn('record', 'W/L', 'Win/Loss', 60, 'higher'),
+  conf_record: getColumn('conf_record', 'C W/L', 'Conference win/loss', 65, 'higher'),
+  rank: getColumn('rank', 'Rk', 'sRating rank', 50),
+  wab: getColumn('wab', 'WAB', 'Wins above bubble: wins beyond what a team on the edge of the field would expect from the same schedule', 60, 'higher'),
+  q1: getColumn('q1', 'Q1', 'Quadrant 1 record, the hardest games', 50, 'higher'),
+  q2: getColumn('q2', 'Q2', 'Quadrant 2 record', 50, 'higher'),
+  q3: getColumn('q3', 'Q3', 'Quadrant 3 record', 50, 'higher'),
+  q4: getColumn('q4', 'Q4', 'Quadrant 4 record, the easiest games', 50, 'higher'),
+};
 
 const getRecord = ({ wins, losses }: Record): string => `${wins}-${losses}`;
 
@@ -23,51 +54,77 @@ const getWab = (wab: number): string => {
   return wab > 0 ? `+${text}` : text;
 };
 
-const TeamTable = ({ rows, data, path }: { rows: ProjectedTeam[]; data: BracketProjectionData; path: string; }) => {
-  const theme = useTheme();
+type SortValue = string | number;
+
+/** Records and signed numbers are shown as text, so the sort reads the values behind them. */
+const getComparator = (order: string, orderBy: string, direction?: string) => (a, b): number => {
+  const a_values: SortValue[] = a.sort_values[orderBy] || [a[orderBy]];
+  const b_values: SortValue[] = b.sort_values[orderBy] || [b[orderBy]];
+  const sign = (order === 'desc' ? -1 : 1) * (direction === 'higher' ? -1 : 1);
+
+  for (let i = 0; i < a_values.length; i++) {
+    if (a_values[i] !== b_values[i]) {
+      return a_values[i] < b_values[i] ? -sign : sign;
+    }
+  }
+
+  return a.overall_seed - b.overall_seed;
+};
+
+const TeamTable = (
+  { rows, data, path, sortKey, showBid = true, groupBySeed = false }:
+  { rows: ProjectedTeam[]; data: BracketProjectionData; path: string; sortKey: string; showBid?: boolean; groupBySeed?: boolean; },
+) => {
   const navigation = useNavigation();
 
-  const cellStyle = { padding: '6px 8px', textAlign: 'center', whiteSpace: 'nowrap' };
-  const nameStyle = { ...cellStyle, textAlign: 'left' };
-  const headStyle = { ...cellStyle, fontWeight: 600, color: theme.text.secondary };
+  // fewer losses is better, so they count against the wins
+  const getRecordSort = ({ wins, losses }: Record): SortValue[] => [wins, -losses];
 
-  const columns: { label: string; style?: object; get: (row: ProjectedTeam) => React.ReactNode }[] = [
-    { label: '#', get: (row) => row.overall_seed },
-    { label: 'Seed', get: (row) => row.seed || '-' },
-    { label: 'Team', style: nameStyle, get: (row) => new Team({ team: data.teams[row.team_id] }).getName() },
-    { label: 'Conf', get: (row) => (row.conference_id && data.conference_id_x_code[row.conference_id]) || '-' },
-    { label: 'Bid', get: (row) => bid_x_label[row.bid] },
-    { label: 'Record', get: (row) => getRecord(row.resume.record) },
-    { label: 'Conf record', get: (row) => getRecord(row.resume.conference_record) },
-    { label: 'sRating rank', get: (row) => row.rank },
-    { label: 'Wins above bubble', get: (row) => getWab(row.resume.wab) },
-    { label: 'Q1', get: (row) => getRecord(row.resume.quads[1]) },
-    { label: 'Q2', get: (row) => getRecord(row.resume.quads[2]) },
-    { label: 'Q3', get: (row) => getRecord(row.resume.quads[3]) },
-    { label: 'Q4', get: (row) => getRecord(row.resume.quads[4]) },
-  ];
+  const tableRows = rows.map(({ team_id, conference_id, overall_seed, seed, bid, rank, resume }) => ({
+    team_id,
+    overall_seed,
+    name: new Team({ team: data.teams[team_id] }).getName(),
+    seed,
+    conference: (conference_id && data.conference_id_x_code[conference_id]) || '-',
+    bid: bid_x_label[bid],
+    record: getRecord(resume.record),
+    conf_record: getRecord(resume.conference_record),
+    rank,
+    wab: getWab(resume.wab),
+    q1: getRecord(resume.quads[1]),
+    q2: getRecord(resume.quads[2]),
+    q3: getRecord(resume.quads[3]),
+    q4: getRecord(resume.quads[4]),
+    sort_values: {
+      // a team left out has no seed
+      seed: [seed || 99],
+      record: getRecordSort(resume.record),
+      conf_record: getRecordSort(resume.conference_record),
+      wab: [resume.wab],
+      q1: getRecordSort(resume.quads[1]),
+      q2: getRecordSort(resume.quads[2]),
+      q3: getRecordSort(resume.quads[3]),
+      q4: getRecordSort(resume.quads[4]),
+    },
+  }));
+
+  const getTeamHref = (team_id: string) => Url.team({ sport: path, team: data.teams[team_id] });
 
   return (
-    <div style = {{ overflowX: 'auto' }}>
-      <Table>
-        <Thead>
-          <Tr>
-            {columns.map(({ label, style }) => <Td key = {label} style = {Objector.extender({}, headStyle, style ? { textAlign: 'left' } : {})}>{label}</Td>)}
-          </Tr>
-        </Thead>
-        <Tbody>
-          {rows.map((row) => (
-            <Tr
-              key = {row.team_id}
-              style = {{ cursor: 'pointer', '&:hover': { backgroundColor: theme.action.hover } }}
-              onClick = {() => navigation.team(Url.team({ sport: path, team: data.teams[row.team_id] }))}
-            >
-              {columns.map(({ label, style, get }) => <Td key = {label} style = {style || cellStyle}>{get(row)}</Td>)}
-            </Tr>
-          ))}
-        </Tbody>
-      </Table>
-    </div>
+    <RankTable
+      rows = {tableRows}
+      columns = {columns}
+      displayColumns = {Object.keys(columns).filter((id) => showBid || id !== 'bid')}
+      rowKey = 'team_id'
+      defaultSortOrder = 'asc'
+      defaultSortOrderBy = {groupBySeed ? 'seed' : 'overall_seed'}
+      groupBy = {groupBySeed ? 'seed' : undefined}
+      defaultEmpty = '-'
+      sessionStorageKey = {`${path}.BRACKET.${sortKey}`}
+      handleRowClick = {(team_id) => navigation.team(getTeamHref(team_id))}
+      getRowHref = {getTeamHref}
+      customSortComparator = {getComparator}
+    />
   );
 };
 

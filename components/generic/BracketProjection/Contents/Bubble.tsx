@@ -27,7 +27,7 @@ const Bubble = ({ data, path }: { data: BracketProjectionData; path: string; }) 
         <div key = {title} style = {{ marginTop: 20 }}>
           <Typography type = 'h6'>{title}</Typography>
           {caption ? <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{caption}</Typography> : ''}
-          <TeamTable rows = {rows} data = {data} path = {path} />
+          <TeamTable rows = {rows} data = {data} path = {path} sortKey = {title} showBid = {false} />
         </div>
       ))}
     </div>

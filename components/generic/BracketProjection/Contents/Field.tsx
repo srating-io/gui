@@ -30,7 +30,7 @@ const Field = ({ data, path }: { data: BracketProjectionData; path: string; }) =
         <Typography type = 'body2'>{all.length - multiple.length} others <b>1</b></Typography>
       </div>
       <Typography type = 'h6' style = {{ marginTop: 20 }}>Seed list</Typography>
-      <TeamTable rows = {field} data = {data} path = {path} />
+      <TeamTable rows = {field} data = {data} path = {path} sortKey = 'FIELD' groupBySeed />
     </div>
   );
 };
