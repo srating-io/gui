@@ -27,8 +27,8 @@ const getColumn = (id: string, label: string, tooltip: string, width: number, so
 // every column has a width, so the tables stacked on the bubble tab line up
 const columns: TableColumnsType = {
   overall_seed: getColumn('overall_seed', '#', 'Place on the seed list', 40, 'lower', true),
+  seed: getColumn('seed', 'Seed', 'Seed in the region', 60, 'lower', true),
   name: getColumn('name', 'Team', 'Team name', 130, 'lower', true),
-  seed: getColumn('seed', 'Seed', 'Seed in the region', 55),
   conference: getColumn('conference', 'Conf.', 'Conference', 90),
   bid: getColumn('bid', 'Bid', 'Automatic or at-large bid', 85),
   record: getColumn('record', 'W/L', 'Win/Loss', 60, 'higher'),

@@ -45,7 +45,7 @@ const RankTable = (
     getRowHref?: (id: string) => string,
     customSortComparator?: (order: string, orderBy: string, direction?: string) => (a: unknown, b: unknown) => number,
     useAlternateLabel?: boolean;
-    /** leaves a gap where this column's value changes, while the table is sorted by it */
+    /** draws a line where this column's value changes, while the table is sorted by it */
     groupBy?: string;
   },
 ) => {
@@ -172,7 +172,7 @@ const RankTable = (
     };
 
     if (groupBy && orderBy === groupBy && index > 0 && row[groupBy] !== sortedRows[index - 1][groupBy]) {
-      tdStyle.borderTop = `8px solid ${theme.background.main}`;
+      tdStyle.borderTop = `2px solid ${theme.mode === 'light' ? theme.info.light : theme.info.dark}`;
     }
 
     if (width <= breakPoint) {
