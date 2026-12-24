@@ -55,6 +55,13 @@ class FantasyGroup {
   }
 
   /**
+   * What the ncaa calls the play-in games: renamed when the field went from 68 teams to 76
+   */
+  getPlayInRoundName(): string {
+    return this.getFantasyGroup().season <= 2026 ? 'First Four' : 'Opening Round';
+  }
+
+  /**
    * Is this fantasy group a survivor league?
    *
    * Note for anything branching on these: they are not two sided any more. `isDraft() ? a : b`

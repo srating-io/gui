@@ -895,7 +895,8 @@ class FantasyGroupExplainer {
   }
 
   private bracketSection(): ExplainerSection {
-    const lead = 'You call every game before the tournament starts, and the bracket locks when the first game tips off.';
+    const playInRound = this.groupHelper.getPlayInRoundName();
+    const lead = 'You call every game from the first round on, and the bracket locks when the first round tips off.';
 
     const points: ExplainerPoint[] = [
       {
@@ -905,6 +906,10 @@ class FantasyGroupExplainer {
       {
         text: 'One bonus point for the exact combined score of the championship game.',
         info: 'It is also what separates two brackets on the same score.',
+      },
+      {
+        text: `${playInRound} games are not scored.`,
+        info: `A first-round line with two teams on it is waiting on its ${playInRound} game. Call it, and you get whichever team wins.`,
       },
     ];
 
