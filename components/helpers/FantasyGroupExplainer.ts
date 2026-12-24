@@ -1,6 +1,6 @@
 import { Dates, Numbers } from '@esmalley/ts-utils';
 import { Fantasy, General } from '@srating-io/types';
-import { TERMINOLOGY_ID } from '@srating-io/common';
+import { Division, TERMINOLOGY_ID } from '@srating-io/common';
 import FantasyGroup, { DRAFT_ROUNDS } from './FantasyGroup';
 import Payment from './Payment';
 
@@ -818,6 +818,18 @@ class FantasyGroupExplainer {
         info: 'One deadline for the whole round, so nobody gets to choose after seeing an earlier result.',
       },
     ];
+
+    const { division_id } = this.fantasy_group;
+
+    // the nba only plays itself, so the rule would only raise a question there
+    if (Division.isD1(division_id) || Division.isFBS(division_id)) {
+      const division = Division.isFBS(division_id) ? 'FBS' : 'D1';
+
+      points.push({
+        text: `Only games between two ${division} teams count.`,
+        info: `A game against a team outside ${division} is too easy a pick, so it is left off the list.`,
+      });
+    }
 
     if (+this.fantasy_group.auto_select === 1) {
       points.push({
