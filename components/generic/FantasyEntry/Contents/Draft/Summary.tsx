@@ -6,14 +6,14 @@ import { ChartRankStrip, ChartSequenceStrip } from '@/components/generic/Chart';
 import type { SequenceCell } from '@/components/generic/Chart';
 import ArrowUpwardIcon from '@esmalley/react-material-icons/ArrowUpward';
 import ArrowDownwardIcon from '@esmalley/react-material-icons/ArrowDownward';
-import { isOnRoster, isReleased } from '@/components/helpers/FantasyScoring';
+import { getDailyPoints, getRecentForm, isOnRoster, isReleased } from '@/components/helpers/FantasyScoring';
 import { Divider, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Dates, Numbers } from '@esmalley/ts-utils';
 import { Fantasy } from '@srating-io/types';
 import React from 'react';
 
 
-/** Days of form in the strip. One extra snapshot is read, because each cell is a difference. */
+/** Calendar days of form in the strip, ending yesterday. */
 const HISTORY_SHOWN = 14;
 
 
@@ -36,6 +36,7 @@ const Summary = () => {
   const games = useAppSelector((state) => state.fantasyEntryReducer.games);
   const fantasy_group = useAppSelector((state) => state.fantasyEntryReducer.fantasy_group);
   const player_team_seasons = useAppSelector((state) => state.fantasyEntryReducer.player_team_seasons);
+  const player_boxscores = useAppSelector((state) => state.fantasyEntryReducer.player_boxscores);
 
   const { fantasy_entry_id } = fantasy_entry;
 
@@ -224,31 +225,25 @@ const Summary = () => {
 
 
   const getForm = (): React.JSX.Element | null => {
-    const history = Object.values(fantasy_ranking_history || {})
-      .filter((row) => row.fantasy_entry_id === fantasy_entry_id)
-      .sort((a, b) => Dates.parse(a.date_of_rank, true).getTime() - Dates.parse(b.date_of_rank, true).getTime());
+    const days = getRecentForm({
+      daily_points: getDailyPoints({
+        fantasy_entry,
+        fantasy_group,
+        fantasy_entry_players,
+        player_team_seasons,
+        games,
+        player_boxscores,
+      }),
+      fantasy_group,
+      fantasy_rankings: Object.values(fantasy_ranking_history || {}).filter((row) => row.fantasy_entry_id === fantasy_entry_id),
+      length: HISTORY_SHOWN,
+    });
 
-    if (history.length < 2) {
+    if (!days.some((day) => day.gained !== null)) {
       return null;
     }
 
-    // One more row than there are cells, because every cell is a difference against the day before.
-    const shown = history.slice(-(HISTORY_SHOWN + 1));
-
-    const days: { row: Fantasy.FantasyRanking; gained: number; move: number }[] = [];
-
-    for (let i = 1; i < shown.length; i++) {
-      const row = shown[i];
-      const previous = shown[i - 1];
-
-      days.push({
-        row,
-        gained: +(+(row.points || 0) - +(previous.points || 0)).toFixed(1),
-        move: (+previous.rank || 0) - (+row.rank || 0),
-      });
-    }
-
-    const best = Math.max(...days.map((day) => day.gained));
+    const best = Math.max(...days.map((day) => day.gained || 0));
 
     const cells: SequenceCell[] = days.map((day): SequenceCell => {
       const getOutcome = (): SequenceCell['outcome'] => {
@@ -259,24 +254,40 @@ const Summary = () => {
         return day.move > 0 ? 'good' : 'bad';
       };
 
-      const date = Dates.format(day.row.date_of_rank, 'M jS');
+      const getIntensity = (): number | null => {
+        if (day.gained === null) {
+          return null;
+        }
+
+        return best > 0 ? Math.max(day.gained / best, 0) : 0;
+      };
+
+      const date = Dates.format(`${day.date} 12:00:00`, 'M jS');
+      const parts = [day.gained === null ? 'no games' : `${day.gained > 0 ? '+' : ''}${day.gained} pts`];
+
+      if (day.total !== null) {
+        parts.push(`${day.total} total`);
+      }
+
+      if (day.rank) {
+        parts.push(Numbers.formatOrdinal(day.rank));
+      }
 
       return {
-        key: day.row.fantasy_ranking_id,
+        key: day.date,
         title: date,
-        // The history carries a running total, which only ever climbs - so the bar is the day's
-        // gain. Painting the total would make every cell taller than the last and say nothing.
-        intensity: best > 0 ? Math.min(Math.max(day.gained / best, 0), 1) : 0,
+        // The day's gain rather than the running total, which only ever climbs.
+        intensity: getIntensity(),
         mark: getMovement(day.move, 12) || '·',
         outcome: getOutcome(),
-        tooltip: `${date}: ${day.gained > 0 ? '+' : ''}${day.gained} pts, ${day.row.points} total, ${Numbers.formatOrdinal(day.row.rank)}`,
+        tooltip: `${date}: ${parts.join(', ')}`,
       };
     });
 
     return (
       <ChartSequenceStrip
         cells = {cells}
-        title = {`Last ${cells.length} days`}
+        title = {`Last ${cells.length} day${cells.length === 1 ? '' : 's'}`}
         scaleLow = 'fewer pts'
         scaleHigh = 'more pts'
       />

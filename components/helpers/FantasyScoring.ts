@@ -226,3 +226,134 @@ export const getDailyPoints = (
 
   return Object.values(date_x_day).sort((a, b) => (a.date < b.date ? 1 : -1));
 };
+
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const shiftDay = (date: string, days: number): string => {
+  return new Date((toMs(date) as number) + (days * DAY_MS)).toISOString().slice(0, 10);
+};
+
+/**
+ * The last day of games a standings row holds. The writer runs at 6am Eastern and stamps the row
+ * with that morning, so its points are through the day before.
+ */
+export const getRankedDay = (date_of_rank: string): string => {
+  const ms = toMs(date_of_rank);
+
+  return ms === null ? date_of_rank : shiftDay(new Date(ms).toISOString().slice(0, 10), -1);
+};
+
+export type FormDay = {
+  /** the Eastern date */
+  date: string;
+  /** null when nobody on the roster played, or under roto when there is no change to measure */
+  gained: number | null;
+  /** the running total through this day, null before the first roto standings row */
+  total: number | null;
+  /** null until the standings have run */
+  rank: number | null;
+  /** places climbed that day, negative for a fall */
+  move: number;
+};
+
+/**
+ * What an entry earned on each of its last `length` finished days, oldest first. Points come from
+ * the boxscores, so they match the by day tab whenever the standings ran or were corrected; only
+ * rank, and all of roto, is read off the standings rows.
+ */
+export const getRecentForm = (
+  {
+    daily_points,
+    fantasy_group,
+    fantasy_rankings,
+    length,
+    now = new Date(),
+  }:
+  {
+    daily_points: DailyPoints[];
+    fantasy_group: Fantasy.FantasyGroup;
+    /** this entry's own rows, in any order */
+    fantasy_rankings: Fantasy.FantasyRanking[];
+    length: number;
+    now?: Date;
+  },
+): FormDay[] => {
+  // today is still being played, and the standings do not count it yet
+  const yesterday = shiftDay(getEasternDate(now.toISOString()) as string, -1);
+  const league_start = getEasternDate(fantasy_group.start_date);
+  const league_end = getEasternDate(fantasy_group.end_date);
+
+  const last = league_end && league_end < yesterday ? league_end : yesterday;
+  const window_start = shiftDay(last, 1 - length);
+  const first = league_start && league_start > window_start ? league_start : window_start;
+
+  const isRoto = isRotoScoring(fantasy_group.draft_scoring_terminology_id);
+
+  const date_x_points: { [date: string]: number } = {};
+  let total: number | null = isRoto ? null : 0;
+
+  for (const day of daily_points) {
+    if (day.total === null) {
+      continue;
+    }
+
+    date_x_points[day.date] = day.total;
+
+    if (day.date < first) {
+      total = (total || 0) + day.total;
+    }
+  }
+
+  const date_x_ranking: { [date: string]: Fantasy.FantasyRanking } = {};
+  let previous: Fantasy.FantasyRanking | null = null;
+
+  for (const row of fantasy_rankings) {
+    const date = getRankedDay(row.date_of_rank);
+
+    date_x_ranking[date] = row;
+
+    if (date < first && (!previous || date > getRankedDay(previous.date_of_rank))) {
+      previous = row;
+    }
+  }
+
+  if (isRoto && previous) {
+    total = +(previous.points || 0);
+  }
+
+  const days: FormDay[] = [];
+
+  for (let date = first; date <= last; date = shiftDay(date, 1)) {
+    // no row means the standings did not run, so the last known rank still stands
+    const ranking: Fantasy.FantasyRanking | null = date_x_ranking[date] || null;
+    let gained: number | null = null;
+
+    if (isRoto) {
+      if (ranking) {
+        const points = +(ranking.points || 0);
+
+        gained = total === null ? null : +(points - total).toFixed(1);
+        total = points;
+      }
+    } else if (date in date_x_points) {
+      gained = date_x_points[date];
+      total = +((total || 0) + gained).toFixed(1);
+    }
+
+    const rank = +((ranking || previous)?.rank || 0) || null;
+    const previous_rank = +(previous?.rank || 0);
+
+    days.push({
+      date,
+      gained,
+      total: total === null ? null : +total.toFixed(1),
+      rank,
+      move: rank && previous_rank ? previous_rank - rank : 0,
+    });
+
+    previous = ranking || previous;
+  }
+
+  return days;
+};
