@@ -46,7 +46,7 @@ export const getBoxscoreScore = (
 
 
 /** A UTC DATETIME off the wire: ISO with a Z, or a bare 'Y-m-d H:i:s' that is also UTC. */
-const toMs = (value: string | Date | null | undefined): number | null => {
+export const toMs = (value: string | Date | null | undefined): number | null => {
   if (!value) {
     return null;
   }

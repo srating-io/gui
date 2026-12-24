@@ -153,6 +153,16 @@ const ContentsWrapper = (
           }
 
           if (
+            event.detail.toast.table === 'fantasy_entry_player' &&
+            object !== null
+          ) {
+            const { fantasy_entrys, player_team_seasons, players } = store.getState().fantasyGroupReducer;
+            const player = players[player_team_seasons[object.player_team_season_id]?.player_id];
+
+            toast.info(`${fantasy_entrys[object.fantasy_entry_id]?.name || 'A team'} added ${player ? `${player.first_name || ''} ${player.last_name}`.trim() : 'a player'}`);
+          }
+
+          if (
             event.detail.toast.table === 'fantasy_draft_order' &&
             object !== null &&
             object.picked === 1

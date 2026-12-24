@@ -2,6 +2,7 @@ import { Dates, Numbers } from '@esmalley/ts-utils';
 import { Fantasy, General } from '@srating-io/types';
 import { TERMINOLOGY_ID } from '@srating-io/common';
 import FantasyGroup, { DRAFT_ROUNDS } from './FantasyGroup';
+import { getSwapLimitText, getSwapRulesText, hasSwaps } from './FantasySwap';
 import Payment from './Payment';
 
 
@@ -690,10 +691,21 @@ class FantasyGroupExplainer {
     const ended = this.formatDate(end_date);
     const count = this.eligibleEntryCount();
 
-    const lead = `Your roster is ${DRAFT_ROUNDS} players, one from each round, and what you draft is what scores${ended ? ` until ${ended}` : ''}.`;
+    const swaps = hasSwaps(this.fantasy_group);
+
+    const lead = swaps ?
+      `Your roster is ${DRAFT_ROUNDS} players, one from each round, and once the draft is over you can swap a player for one from the pool.`
+      : `Your roster is ${DRAFT_ROUNDS} players, one from each round, and what you draft is what scores${ended ? ` until ${ended}` : ''}.`;
+
+    if (swaps) {
+      points.push({
+        text: 'Swaps are first come, first served.',
+        info: `${this.isFreeForAll() ? 'You can add anyone who is not already on your roster.' : 'You can add anyone who is not on a roster, and a player you drop goes back to the pool for everyone.'} You keep the points a dropped player earned for you.`,
+      });
+    }
 
     points.push({
-      text: 'No trades, no waivers, no lineup to set.',
+      text: swaps ? 'No trades between teams, and no lineup to set.' : 'No trades, no waivers, no lineup to set.',
       info: `There is no bench and no reserve, and positions are not enforced, so ${DRAFT_ROUNDS} guards is a legal roster here.`,
     });
 
@@ -730,6 +742,7 @@ class FantasyGroupExplainer {
 
     const facts: ExplainerFact[] = [
       { label: 'Roster size', primary: `${DRAFT_ROUNDS} players` },
+      ...(swaps ? [{ label: 'Player swaps', primary: getSwapLimitText(this.fantasy_group), info: getSwapRulesText(this.fantasy_group) }] : []),
       { label: 'Scoring metric', primary: scoring?.name || 'Not set', info: scoring?.description },
     ];
 

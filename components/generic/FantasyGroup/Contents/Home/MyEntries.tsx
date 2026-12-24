@@ -10,7 +10,9 @@ import CreateEntry from './CreateEntry';
 import StadiumIcon from '@esmalley/react-material-icons/Stadium';
 import FantasyGroup from '@/components/helpers/FantasyGroup';
 import FantasyMode from '@/components/helpers/FantasyMode';
+import { getSwapClosedReason } from '@/components/helpers/FantasySwap';
 import useViewEntry from '@/components/hooks/useViewEntry';
+import { useNavigation } from '@/components/hooks/useNavigation';
 import { Button, IconButton, Paper, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Fantasy } from '@srating-io/types';
 
@@ -21,7 +23,9 @@ const MyEntries = () => {
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
   const user = useAppSelector((state) => state.userReducer.user);
 
+  const navigation = useNavigation();
   const viewEntry = useViewEntry(fantasy_group);
+  const canSwap = !getSwapClosedReason(fantasy_group);
 
   const fantasyHelper = new FantasyGroup({ fantasy_group });
 
@@ -56,6 +60,9 @@ const MyEntries = () => {
           // still taking up one of the user's slots. billing resumes it rather than duplicating it.
           ...(fantasy_group.entry_fee && !row.paid ? [
             <Button key = {`pay-${row.fantasy_entry_id}`} title = 'Pay now' value = {row.fantasy_entry_id} ink onClick={handlePay} />,
+          ] : []),
+          ...(canSwap ? [
+            <Button key = {`swap-${row.fantasy_entry_id}`} title = 'Swap' value = {row.fantasy_entry_id} ink onClick={() => navigation.fantasyGroupView({ view: 'swaps', fantasy_entry_id: row.fantasy_entry_id })} />,
           ] : []),
           <Button key = {row.fantasy_entry_id} title = 'View' value = {row.fantasy_entry_id} ink onClick={handleTileClick} />,
         ]}

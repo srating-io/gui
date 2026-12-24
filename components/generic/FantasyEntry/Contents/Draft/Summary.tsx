@@ -6,6 +6,7 @@ import { ChartRankStrip, ChartSequenceStrip } from '@/components/generic/Chart';
 import type { SequenceCell } from '@/components/generic/Chart';
 import ArrowUpwardIcon from '@esmalley/react-material-icons/ArrowUpward';
 import ArrowDownwardIcon from '@esmalley/react-material-icons/ArrowDownward';
+import { isOnRoster, isReleased } from '@/components/helpers/FantasyScoring';
 import { Divider, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Dates, Numbers } from '@esmalley/ts-utils';
 import { Fantasy } from '@srating-io/types';
@@ -33,6 +34,8 @@ const Summary = () => {
   const fantasy_entry_players = useAppSelector((state) => state.fantasyEntryReducer.fantasy_entry_players);
   const fantasy_entry_player_statistic_rankings = useAppSelector((state) => state.fantasyEntryReducer.fantasy_entry_player_statistic_rankings);
   const games = useAppSelector((state) => state.fantasyEntryReducer.games);
+  const fantasy_group = useAppSelector((state) => state.fantasyEntryReducer.fantasy_group);
+  const player_team_seasons = useAppSelector((state) => state.fantasyEntryReducer.player_team_seasons);
 
   const { fantasy_entry_id } = fantasy_entry;
 
@@ -47,13 +50,10 @@ const Summary = () => {
   const my_index = standings.findIndex((row) => row.fantasy_entry_id === fantasy_entry_id);
   const my_ranking = my_index > -1 ? standings[my_index] : null;
 
-  let picks_total = 0;
-
-  for (const fantasy_entry_player_id in fantasy_entry_players) {
-    if (fantasy_entry_players[fantasy_entry_player_id].fantasy_entry_id === fantasy_entry_id) {
-      picks_total++;
-    }
-  }
+  // who is on the roster now; a dropped player only adds the points he already earned
+  const roster = Object.values(fantasy_entry_players).filter((row) => row.fantasy_entry_id === fantasy_entry_id && !isReleased(row));
+  const roster_ids = new Set(roster.map((row) => row.fantasy_entry_player_id));
+  const picks_total = roster.length;
 
   let picks_with_data = 0;
   let scored_total = 0;
@@ -62,7 +62,10 @@ const Summary = () => {
     const row = fantasy_entry_player_statistic_rankings[id];
 
     if (row.fantasy_entry_id === fantasy_entry_id) {
-      picks_with_data++;
+      if (roster_ids.has(row.fantasy_entry_player_id)) {
+        picks_with_data++;
+      }
+
       scored_total += +(row.rating || 0);
     }
   }
@@ -76,6 +79,16 @@ const Summary = () => {
 
   for (const game_id in games) {
     const row = games[game_id];
+
+    const counts = roster.some((roster_row) => {
+      const team_id = player_team_seasons[roster_row.player_team_season_id]?.team_id;
+
+      return !!team_id && (team_id === row.home_team_id || team_id === row.away_team_id) && isOnRoster(roster_row, fantasy_group, row);
+    });
+
+    if (!counts) {
+      continue;
+    }
 
     // The schedule tab's own classification, so the count and that list can never disagree.
     if (row.status === 'live' || now <= Dates.parse(row.start_datetime, true) || row.status === 'pre') {

@@ -293,17 +293,13 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
     });
   }
 
-  // updateGroup refuses a league that has started, so only offer it while it can still be changed
-  if (
-    isOwner &&
-    !fantasy_group.locked &&
-    !fantasy_group.started &&
-    !fantasy_group.drafted &&
-    !fantasy_group.finished
-  ) {
+  const isLocked = !!(fantasy_group.locked || fantasy_group.started || fantasy_group.drafted);
+
+  // once a league has started updateGroup only takes swap settings, which only a draft has
+  if (isOwner && !fantasy_group.finished && (!isLocked || fantasyHelper.isDraft())) {
     options.push({
       value: 'edit',
-      label: 'Edit league',
+      label: isLocked ? 'Swap settings' : 'Edit league',
       selectable: true,
       onSelect: () => {
         setEditOpen(true);
@@ -322,7 +318,7 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
         setModalOpen(true);
         setModalData({
           title: 'Lock league?',
-          message: 'After locking the league, you can not change it. People can not join a locked league. This action can not be undone. The draft will be generated and will begin at the configured time.',
+          message: 'After locking the league, only its swap settings can be changed. People can not join a locked league. This action can not be undone. The draft will be generated and will begin at the configured time.',
           button: 'Confirm',
           action: handleLock,
         });

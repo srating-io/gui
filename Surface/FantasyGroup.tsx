@@ -14,6 +14,8 @@ import { Client as HomeClient } from '@/components/generic/FantasyGroup/Contents
 
 import DraftClientWrapper from '@/components/generic/FantasyGroup/Contents/Draft/ClientWrapper';
 import { Client as DraftClient } from '@/components/generic/FantasyGroup/Contents/Draft/Client';
+import SwapsClientWrapper from '@/components/generic/FantasyGroup/Contents/Swaps/ClientWrapper';
+import { Client as SwapsClient } from '@/components/generic/FantasyGroup/Contents/Swaps/Client';
 import SurvivorClientWrapper from '@/components/generic/FantasyGroup/Contents/Survivor/ClientWrapper';
 import { Client as SurvivorClient } from '@/components/generic/FantasyGroup/Contents/Survivor/Client';
 import Surface from '../Surface';
@@ -133,8 +135,8 @@ class FantasyGroup extends Surface {
     }) : []) || [];
 
     const getContents = () => {
-      if (view === 'draft') {
-        // The draft board's player ranking is loaded in the browser, so its ttl is signed here
+      if (view === 'draft' || view === 'swaps') {
+        // The player pool's ranking is loaded in the browser, so its ttl is signed here
         // rather than sent from there. Same call as the ranking page, so the same grant shape.
         //
         // One per stat view the table can show, because the hash covers the arguments and a
@@ -154,6 +156,17 @@ class FantasyGroup extends Surface {
           cache: 60 * 60,
           public: true,
         });
+
+        if (view === 'swaps') {
+          return (
+            <SwapsClientWrapper>
+              <SwapsClient
+                rankingGrant={mintRankingGrant(0, 0)}
+                rankingCareerActiveGrant={mintRankingGrant(0, 1)}
+              />
+            </SwapsClientWrapper>
+          );
+        }
 
         return (
           <DraftClientWrapper>
