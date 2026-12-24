@@ -3,12 +3,10 @@
 import Team from '@/components/helpers/Team';
 import Url from '@/components/helpers/Url';
 import Game from '@/components/helpers/Game';
-import FantasyGroup from '@/components/helpers/FantasyGroup';
-import Organization from '@/components/helpers/Organization';
-import { useAppSelector } from '@/redux/hooks';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
+import { useBracket } from './context';
 
 type PlayIn = {
   bracket_teams: General.BracketTeam[];
@@ -55,9 +53,7 @@ const getPlayIns = (bracket_teams: General.BracketTeams, games: General.Games): 
 const PlayInCard = ({ playIn }: { playIn: PlayIn; }) => {
   const theme = useTheme();
   const navigation = useNavigation();
-  const teams = useAppSelector((state) => state.fantasyEntryReducer.teams);
-  const fantasy_group = useAppSelector((state) => state.fantasyEntryReducer.fantasy_group);
-  const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
+  const { teams, path } = useBracket();
 
   const { bracket_teams, game } = playIn;
   const { region, seed, predicted } = bracket_teams[0];
@@ -101,7 +97,6 @@ const PlayInCard = ({ playIn }: { playIn: PlayIn; }) => {
       hover = {!!game}
       onClick = {() => {
         if (game) {
-          const path = Organization.getPath({ organizations, organization_id: fantasy_group.organization_id });
           navigation.game(Url.game({ sport: path, slug: game.game_id }));
         }
       }}
@@ -120,9 +115,7 @@ const PlayInCard = ({ playIn }: { playIn: PlayIn; }) => {
  * "A / B" line in round 1 already follows whichever of the two wins here.
  */
 const OpeningRound = ({ isLargeScreen }: { isLargeScreen: boolean; }) => {
-  const bracket_teams = useAppSelector((state) => state.fantasyEntryReducer.bracket_teams);
-  const games = useAppSelector((state) => state.fantasyEntryReducer.games);
-  const fantasy_group = useAppSelector((state) => state.fantasyEntryReducer.fantasy_group);
+  const { bracket_teams, games, playInRoundName } = useBracket();
 
   const playIns = getPlayIns(bracket_teams, games);
 
@@ -132,7 +125,7 @@ const OpeningRound = ({ isLargeScreen }: { isLargeScreen: boolean; }) => {
 
   return (
     <div style = {{ marginBottom: 20 }}>
-      <Typography type = 'h6' style = {{ textAlign: 'center', marginBottom: 5 }}>{new FantasyGroup({ fantasy_group }).getPlayInRoundName()}</Typography>
+      <Typography type = 'h6' style = {{ textAlign: 'center', marginBottom: 5 }}>{playInRoundName}</Typography>
       <div
         style = {{
           display: 'flex',
