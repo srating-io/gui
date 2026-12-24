@@ -3,7 +3,10 @@ import type { BracketSeason } from './seasons';
 import { getAutoBids } from './autoBids';
 import { getResumes } from './resume';
 
-/** How much of a team's score is our rank, the rest is its wins above bubble. */
+/**
+ * How much of a team's score is our rank, the rest is its wins above bubble. Replaying 2023-2026, an
+ * even blend missed 14 teams of the real fields and rank alone missed 21.
+ */
 export const RANK_WEIGHT = 0.5;
 
 /** Teams listed past the last one in: first four out, next four out. */
