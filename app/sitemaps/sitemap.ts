@@ -190,6 +190,7 @@ export default async function sitemap(
       { url: getAbsoluteUrl(`/${sport}/ranking`), changeFrequency: 'daily', priority: 1 },
       { url: getAbsoluteUrl(`/${sport}/games`), changeFrequency: 'daily', priority: 0.9 },
       { url: getAbsoluteUrl(`/${sport}/projections`), changeFrequency: 'daily', priority: 0.8 },
+      ...(sport === 'cbb' ? [{ url: getAbsoluteUrl(`/${sport}/bracket`), changeFrequency: 'daily' as const, priority: 0.8 }] : []),
       { url: getAbsoluteUrl(`/${sport}/compare`), changeFrequency: 'weekly', priority: 0.5 },
     ];
   }
