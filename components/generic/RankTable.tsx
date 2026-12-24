@@ -27,6 +27,7 @@ const RankTable = (
     getRowHref,
     customSortComparator,
     useAlternateLabel = false,
+    groupBy,
   }:
   {
     rows: object[],
@@ -44,6 +45,8 @@ const RankTable = (
     getRowHref?: (id: string) => string,
     customSortComparator?: (order: string, orderBy: string, direction?: string) => (a: unknown, b: unknown) => number,
     useAlternateLabel?: boolean;
+    /** leaves a gap where this column's value changes, while the table is sorted by it */
+    groupBy?: string;
   },
 ) => {
   const breakPoint = 425;
@@ -149,7 +152,7 @@ const RankTable = (
     return 0;
   };
 
-  const row_containers = sortedRows.slice().map((row) => {
+  const row_containers = sortedRows.slice().map((row, index) => {
     let tdColor = (b % 2 === 0 ? theme.grey[800] : theme.grey[900]);
 
     if (theme.mode === 'light') {
@@ -167,6 +170,10 @@ const RankTable = (
       borderBottom: 0,
       whiteSpace: 'nowrap',
     };
+
+    if (groupBy && orderBy === groupBy && index > 0 && row[groupBy] !== sortedRows[index - 1][groupBy]) {
+      tdStyle.borderTop = `8px solid ${theme.background.main}`;
+    }
 
     if (width <= breakPoint) {
       tdStyle.fontSize = '12px';
