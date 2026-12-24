@@ -123,9 +123,9 @@ class Coach extends Surface {
         coach_id: coach.coach_id,
       },
       cache: revalidateSeconds,
-    });
+    }) || {};
 
-    const team_season_conference: General.TeamSeasonConference = await useServerAPI({
+    const team_season_conference: General.TeamSeasonConference | undefined = await useServerAPI({
       class: 'team_season_conference',
       function: 'get',
       arguments: {
@@ -136,7 +136,7 @@ class Coach extends Surface {
       cache: revalidateSeconds,
     });
 
-    const division_id = team_season_conference.division_id || null;
+    const division_id = team_season_conference?.division_id || null;
 
     const teams: General.Teams = await useServerAPI({
       class: 'team',
@@ -145,7 +145,7 @@ class Coach extends Surface {
         team_id: Object.values(coach_team_seasons).map((row) => row.team_id),
       },
       cache: revalidateSeconds,
-    });
+    }) || {};
 
     const statistic_rankings: Basketball.StatisticRankings | Football.StatisticRankings = await useServerAPI({
       class: 'statistic_ranking',
@@ -158,7 +158,7 @@ class Coach extends Surface {
         current: '1',
       },
       cache: revalidateSeconds,
-    });
+    }) || {};
 
     return { coach, coach_team_seasons, teams, statistic_rankings, division_id };
   }

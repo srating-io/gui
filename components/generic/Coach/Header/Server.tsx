@@ -21,7 +21,7 @@ const Server = async ({
       current: '1',
     },
     cache: revalidateSeconds,
-  });
+  }) || {};
 
 
   return (
