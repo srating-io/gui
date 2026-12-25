@@ -42,7 +42,7 @@ const QuadGrid = (
   return (
     <div style = {{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
       {QUADS.map((quad) => (
-        <Paper key = {quad} elevation = {2} style = {{ padding: '8px 12px', minWidth: 80, textAlign: 'center' }}>
+        <Paper key = {quad} elevation = {2} style = {{ padding: '8px 10px', minWidth: 80, textAlign: 'center' }}>
           <Tooltip text = {'sRating quadrant: srating.io\'s own ranking of the opponent, not the NCAA NET'} position = 'top'>
             <Typography type = 'caption' style = {{ color: colors[quad], fontWeight: 600 }}>Q{quad}</Typography>
           </Tooltip>
