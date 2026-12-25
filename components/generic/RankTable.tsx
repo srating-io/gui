@@ -163,7 +163,7 @@ const RankTable = (
 
     if (isHighlighted && isHighlighted(row)) {
       const shades = theme.mode === 'light' ? [100, 200] : [800, 900];
-      tdColor = theme.purple[shades[b % 2]];
+      tdColor = theme.green[shades[b % 2]];
     }
 
     b++;
