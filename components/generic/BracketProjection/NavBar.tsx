@@ -28,7 +28,7 @@ const NavBar = ({ view: serverView }: { view: string }) => {
   const loadingView = useAppSelector((state) => state.bracketReducer.loadingView);
 
   const view = loadingView ? storeView : serverView;
-  const backgroundColor = theme.header.main;
+  const backgroundColor = theme.background.main;
 
   return (
     <div className = {Style.getStyleClassName({ ...Style.getNavBar(), backgroundColor })}>

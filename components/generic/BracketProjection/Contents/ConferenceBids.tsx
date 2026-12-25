@@ -21,7 +21,7 @@ const ConferenceBids = (
   const single = conferences.filter(({ bids }) => bids === 1);
 
   const getButton = ({ key, name, count, active, onClick }: { key: string; name: string; count?: number; active: boolean; onClick: () => void; }) => {
-    const accent = theme.mode === 'light' ? theme.blue[700] : theme.blue[800];
+    const accent = theme.mode === 'light' ? theme.purple[700] : theme.purple[800];
 
     return (
       <button
@@ -55,6 +55,7 @@ const ConferenceBids = (
               minWidth: 30,
               fontSize: 14,
               fontWeight: 700,
+              color: active ? '#fff' : theme.blue[theme.mode === 'light' ? 800 : 300],
               backgroundColor: active ? 'rgba(0, 0, 0, 0.25)' : theme.grey[theme.mode === 'light' ? 300 : 800],
             }}
           >
