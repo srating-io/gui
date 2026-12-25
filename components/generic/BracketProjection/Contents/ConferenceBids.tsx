@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Color } from '@esmalley/ts-utils';
 import { Chip, useTheme } from '@esmalley/react-material-ui';
 
 export type ConferenceBid = { conference_id: string; name: string; bids: number; };
@@ -19,10 +20,15 @@ const ConferenceBids = (
   const multiple = conferences.filter(({ bids }) => bids > 1);
   const single = conferences.filter(({ bids }) => bids === 1);
 
-  // neutral outline, so the blue counts are what stands out
+  // neutral outline and a grey with a little blue in it, so the counts do not outshine the names
   const outline: React.CSSProperties = {
     color: theme.text.primary,
     border: `1px solid ${theme.grey[theme.mode === 'light' ? 400 : 700]}`,
+  };
+
+  const countStyle: React.CSSProperties = {
+    color: theme.text.primary,
+    backgroundColor: Color.lerpColor(theme.grey[theme.mode === 'light' ? 300 : 800], theme.blue[700], 0.25),
   };
 
   const getChip = ({ conference_id, name, bids }: ConferenceBid) => {
@@ -37,6 +43,7 @@ const ConferenceBids = (
         square
         filled = {active}
         style = {active ? {} : outline}
+        countStyle = {active ? {} : countStyle}
         onClick = {() => onSelect(active ? null : conference_id)}
       />
     );
