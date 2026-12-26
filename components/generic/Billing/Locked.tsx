@@ -74,9 +74,8 @@ const Locked = (
   const handleClose = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    e.nativeEvent.preventDefault();
-    e.nativeEvent.stopPropagation();
-    e.nativeEvent.stopImmediatePropagation();
+    // escape hands over the native event, which has no nativeEvent of its own
+    e.nativeEvent?.stopImmediatePropagation();
     setOpenDialog(false);
   };
 
