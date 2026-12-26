@@ -15,7 +15,7 @@ import TableColumns from '@/components/helpers/TableColumns';
 import HelperGeneral from '@/components/helpers/General';
 import { Color, Objector, Style, Textor } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { LinearProgress, Paper, ToggleGroup, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { Avatar, LinearProgress, Paper, ToggleGroup, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
 
 
@@ -304,24 +304,6 @@ const Client = (
           padding: '0px 10px',
         };
 
-        let avatarWidth = 50;
-
-        if (width <= 425) {
-          avatarWidth = 40;
-        }
-
-        const avatarStyle = {
-          width: avatarWidth,
-          height: avatarWidth,
-          borderRadius: '50%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: color,
-          color: Color.getTextColor('#ffffff', color),
-          fontSize: width <= 425 ? '12px' : '14px',
-        };
-
         const statsContainerStyle = {
           width: '100%',
           paddingLeft: '8px',
@@ -352,9 +334,13 @@ const Client = (
 
             {/* Player Avatar */}
             <div className={Style.getStyleClassName(avatarContainerStyle)}>
-              <div className={Style.getStyleClassName(avatarStyle)}>
-                {initials}
-              </div>
+              <Avatar
+                // the name is printed beside it, and would get the initials of a "Jr." wrong
+                icon = {<>{initials}</>}
+                color = {color}
+                size = {width <= 425 ? 40 : 50}
+                style = {{ color: Color.getTextColor('#ffffff', color), fontSize: width <= 425 ? 12 : 14 }}
+              />
             </div>
 
             {/* Player Name and Stats */}
