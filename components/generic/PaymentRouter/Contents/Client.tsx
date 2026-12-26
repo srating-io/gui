@@ -5,14 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useStripe } from '@stripe/react-stripe-js';
 
 
-import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
-import HourglassBottomIcon from '@esmalley/react-material-icons/HourglassBottom';
-import WarningIcon from '@esmalley/react-material-icons/Warning';
-import ErrorIcon from '@esmalley/react-material-icons/Error';
 import { PaymentIntent, SetupIntent } from '@stripe/stripe-js';
 import { useAppSelector } from '@/redux/hooks';
 import { useClientAPI } from '@/components/clientAPI';
 import { useNavigation } from '@/components/hooks/useNavigation';
+import PaymentStatus from '@/components/generic/Billing/PaymentStatus';
 import { Button, CircularProgress, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 
 
@@ -25,7 +22,7 @@ const Client = () => {
   const payment_router = useAppSelector((state) => state.paymentRouterReducer.payment_router);
 
   const [status, setStatus] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [isSetup, setIsSetup] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
   const [amount, setAmount] = useState(0);
   const [fantasyGroupID, setFantasyGroupID] = useState<string | null>(null);
@@ -52,16 +49,6 @@ const Client = () => {
     });
   }, [status, payment_router.table, payment_router.id]);
 
-  const getStatusMessage = (status: string, isSetup: boolean) => {
-    const messages: Record<string, string> = {
-      succeeded: isSetup ? 'Success! Subscription set up.' : 'Success! Payment received.',
-      processing: "Payment processing. We'll update you when payment is received.",
-      requires_payment_method: 'Payment failed. Please try another method.',
-      default: 'An error occurred. Please try again later.',
-    };
-    return messages[status] || messages.default;
-  };
-
   useEffect(() => {
     if (!stripe) {
       return;
@@ -71,27 +58,26 @@ const Client = () => {
     const piSecret = params.get('payment_intent_client_secret');
     const siSecret = params.get('setup_intent_client_secret');
 
-    const handleResult = (intent: PaymentIntent | SetupIntent | undefined, isSetup = false) => {
+    const handleResult = (intent: PaymentIntent | SetupIntent | undefined) => {
       // Anything that leaves `status` null spins forever, so every path below has to land on a
       // status - a missing client secret, a rejected lookup and a lookup that returns no intent
       // included.
       if (!intent) {
         setStatus('error');
-        setMessage(getStatusMessage('default', isSetup));
         return;
       }
 
       setStatus(intent.status || 'error');
       setAmount('amount' in intent ? intent.amount : 0);
       setReference(intent.id);
-      setMessage(getStatusMessage(intent.status, isSetup));
     };
 
-    const handleFailure = (error: unknown, isSetup = false) => {
+    const handleFailure = (error: unknown) => {
       console.log(error);
       setStatus('error');
-      setMessage(getStatusMessage('default', isSetup));
     };
+
+    setIsSetup(!piSecret && Boolean(siSecret));
 
     if (piSecret) {
       stripe.retrievePaymentIntent(piSecret)
@@ -99,29 +85,13 @@ const Client = () => {
         .catch((error) => handleFailure(error));
     } else if (siSecret) {
       stripe.retrieveSetupIntent(siSecret)
-        .then(({ setupIntent }) => handleResult(setupIntent, true))
-        .catch((error) => handleFailure(error, true));
+        .then(({ setupIntent }) => handleResult(setupIntent))
+        .catch((error) => handleFailure(error));
     } else {
       handleResult(undefined);
     }
   }, [stripe]); // Only runs when stripe instance is ready
 
-
-  /**
-   * Get an icon based on the status
-   * @return Icon
-   */
-  const getIcon = () => {
-    if (status === 'succeeded') {
-      return <CheckCircleIcon style = {{ fontSize: 24, color: theme.success.main }} />;
-    } if (status === 'processing') {
-      return <HourglassBottomIcon style = {{ fontSize: 24, color: theme.info.main }} />;
-    } if (status === 'requires_payment_method') {
-      return <WarningIcon style = {{ fontSize: 24, color: theme.warning.main }} />;
-    }
-
-    return <ErrorIcon style = {{ fontSize: 24, color: theme.error.main }} />;
-  };
 
   const getButton = () => {
     if (payment_router.table === 'fantasy_entry') {
@@ -152,9 +122,7 @@ const Client = () => {
             <Typography type='h6'>{title}</Typography>
           </div>
           <Paper elevation={3} style = {{ padding: 16, maxWidth: 500, margin: '0 auto' }}>
-            <div style = {{ display: 'flex', justifyContent: 'center', alignContent: 'center', alignItems: 'center' }}>
-              <div style = {{ display: 'flex', alignItems: 'center', marginRight: 10 }}>{getIcon()}</div><Typography type='body1'>{message}</Typography>
-            </div>
+            <PaymentStatus status = {status} isSetup = {isSetup} />
 
             <div style={{ marginBottom: 5 }}>
               <Typography type='subtitle2' style = {{ color: theme.text.secondary }}>Amount Paid</Typography>
