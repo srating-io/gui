@@ -10,7 +10,7 @@ import TableColumns from '@/components/helpers/TableColumns';
 import { ChartPercentileRadar, RadarSpoke } from '@/components/generic/Chart';
 import AdditionalOptions from '../../AdditionalOptions';
 import { useAppSelector } from '@/redux/hooks';
-import { LinearProgress, Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Divider, LinearProgress, Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 
 /**
  * The main wrapper div for all the contents
@@ -266,7 +266,7 @@ const Client = ({ organization_id, division_id, season, player_statistic_ranking
               max = {maxPlayers}
               caption = {`percentile among ${maxPlayers} ranked players · the numbers beside the shape are the ones to use`}
             />
-            <hr />
+            <Divider style = {{ margin: '8px 0px' }} />
           </> :
           ''
       }
@@ -280,7 +280,7 @@ const Client = ({ organization_id, division_id, season, player_statistic_ranking
                   return getStatBlock(key);
                 })}
               </div>
-              {sectionIndex < sections.length - 1 ? <hr /> : ''}
+              {sectionIndex < sections.length - 1 ? <Divider style = {{ margin: '8px 0px' }} /> : ''}
             </div>
           );
         })}

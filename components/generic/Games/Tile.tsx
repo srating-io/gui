@@ -24,7 +24,7 @@ import General from '@/components/helpers/General';
 import { Color, Style } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import {
-  IconButton, Modal, Paper, Skeleton, Tooltip, Typography, useTheme, useWindowDimensions,
+  Divider, IconButton, Modal, Paper, Skeleton, Tooltip, Typography, useTheme, useWindowDimensions,
 } from '@esmalley/react-material-ui';
 
 
@@ -565,7 +565,7 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
         ref = {ref}
       >
         <div>{getTeamLines()}</div>
-        <hr className = {Style.getStyleClassName({ margin: 0, backgroundColor: (theme.mode === 'dark' ? theme.grey[800] : theme.grey[400]), border: 'none', height: 1 })} />
+        <Divider style = {{ borderColor: theme.grey[theme.mode === 'dark' ? 800 : 400] }} />
       </div>
     );
   }
@@ -587,7 +587,7 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
             {
               displayCardView === 'large' ?
                 <div style = {{ padding: '0px 10px 10px 10px' }}>
-                  <hr style ={{ marginTop: 0 }} />
+                  <Divider style = {{ marginBottom: 8 }} />
                   {hideOdds !== 1 ? getOddsLine() : ''}
                 </div>
                 : ''

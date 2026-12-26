@@ -5,7 +5,7 @@ import { useAppSelector } from '@/redux/hooks';
 import { ChartDivergingBars, ChartDumbbell, ChartRankStrip, DivergingBar, DumbbellRow, RankStripRow } from '@/components/generic/Chart';
 import Organization from '@/components/helpers/Organization';
 import TableColumns from '@/components/helpers/TableColumns';
-import { Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Divider, Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Basketball, Football } from '@srating-io/types';
 
 
@@ -338,7 +338,7 @@ const Team = ({ organization_id, division_id, season, teamStats }: { organizatio
         stripRows.length && maxTeams > 1 ?
           <>
             <ChartRankStrip rows = {stripRows} max = {maxTeams} />
-            <hr />
+            <Divider style = {{ margin: '8px 0px' }} />
           </> :
           ''
       }
@@ -349,7 +349,7 @@ const Team = ({ organization_id, division_id, season, teamStats }: { organizatio
                 hold in mind at once; past that the list stops being a summary and becomes the
                 grid again */}
             <ChartDivergingBars bars = {standoutBars} limit = {12} />
-            <hr />
+            <Divider style = {{ margin: '8px 0px' }} />
           </> :
           ''
       }
@@ -364,7 +364,7 @@ const Team = ({ organization_id, division_id, season, teamStats }: { organizatio
               title = 'Same team, different week'
               unit = ''
             />
-            <hr />
+            <Divider style = {{ margin: '8px 0px' }} />
           </> :
           ''
       }
@@ -377,7 +377,7 @@ const Team = ({ organization_id, division_id, season, teamStats }: { organizatio
                 return getStatBlock(column);
               })}
             </div>
-            {sectionIndex < sections.length - 1 ? <hr /> : ''}
+            {sectionIndex < sections.length - 1 ? <Divider style = {{ margin: '8px 0px' }} /> : ''}
           </div>
         );
       })}

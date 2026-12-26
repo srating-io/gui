@@ -13,7 +13,7 @@ import ShowChartIcon from '@esmalley/react-material-icons/ShowChart';
 import IntegrationInstructionsIcon from '@esmalley/react-material-icons/IntegrationInstructions';
 import Billing from './Billing';
 import { Color, Style } from '@esmalley/ts-utils';
-import { Columns, Paper, ToggleGroup, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { Columns, Divider, Paper, ToggleGroup, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
 type priceOption = {
   code: string;
@@ -183,7 +183,7 @@ const Pricing = ({ view }: { view: string | null; }) => {
           {option.features.map((feature) => {
             return (
               <div key = {feature}>
-                <hr />
+                <Divider style = {{ margin: '8px 0px' }} />
                 <Typography type = 'body2'>{feature}</Typography>
               </div>
             );
@@ -191,7 +191,7 @@ const Pricing = ({ view }: { view: string | null; }) => {
           {option.missing_features.map((missing) => {
             return (
               <div key = {missing}>
-                <hr />
+                <Divider style = {{ margin: '8px 0px' }} />
                 <Typography style = {{ textDecoration: 'line-through', color: theme.text.secondary }} type = 'body2'>{missing}</Typography>
               </div>
             );
