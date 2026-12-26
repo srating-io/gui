@@ -6,7 +6,7 @@ import { Game, General } from '@srating-io/types';
 
 // this is the /sport/games/abc path
 
-type InitialState = {
+export type InitialState = {
   game: Game.GameWithOddsAndTeams,
   coaches: General.Coaches,
   coach_team_seasons: General.CoachTeamSeasons,
@@ -27,7 +27,7 @@ type InitialState = {
   trendsColumn: string | null,
 };
 
-type InitialStateKeys = keyof InitialState;
+export type InitialStateKeys = keyof InitialState;
 
 type ActionPayload<K extends keyof InitialState> = {
   key: K;

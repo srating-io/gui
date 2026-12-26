@@ -2,12 +2,12 @@
 
 import { updateDataKey as updateDataKeyDisplay } from '@/redux/features/display-slice';
 import { InitialState as InitialStatePlayer, InitialStateKeys as InitialStateKeysPlayer, resetDataKey as resetDataKeyPlayer, reset as resetPlayer, setDataKey as setDataKeyPlayer } from '@/redux/features/player-slice';
-import { reset as resetCompare } from '@/redux/features/compare-slice';
-import { reset as resetCoach } from '@/redux/features/coach-slice';
-import { reset as resetConference } from '@/redux/features/conference-slice';
-import { reset as resetTeam } from '@/redux/features/team-slice';
+import { reset as resetCompare, setDataKey as setDataKeyCompare, InitialStateKeys as InitialStateKeysCompare, InitialState as InitialStateCompare } from '@/redux/features/compare-slice';
+import { reset as resetCoach, setDataKey as setDataKeyCoach, InitialStateKeys as InitialStateKeysCoach, InitialState as InitialStateCoach } from '@/redux/features/coach-slice';
+import { reset as resetConference, setDataKey as setDataKeyConference, InitialStateKeys as InitialStateKeysConference, InitialState as InitialStateConference } from '@/redux/features/conference-slice';
+import { reset as resetTeam, setDataKey as setDataKeyTeam, InitialStateKeys as InitialStateKeysTeam, InitialState as InitialStateTeam } from '@/redux/features/team-slice';
 import { reset as resetGames } from '@/redux/features/games-slice';
-import { reset as resetGame } from '@/redux/features/game-slice';
+import { reset as resetGame, setDataKey as setDataKeyGame, InitialStateKeys as InitialStateKeysGame, InitialState as InitialStateGame } from '@/redux/features/game-slice';
 import { reset as resetPicks, setDataKey as setDataKeyPicks, InitialStateKeys as InitialStateKeysPicks, InitialState as InitialStatePicks } from '@/redux/features/picks-slice';
 import { AppDispatch } from '@/redux/store';
 import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
@@ -600,6 +600,132 @@ class Navigation {
 
     this.startTransition(() => {
       this.router[pushState ? 'push' : 'replace'](`${this.pathName}${query}`);
+      if (onRouter) {
+        onRouter();
+      }
+    });
+  }
+
+  /**
+   * Navigate to something on a team view. Must already be navigated to a team
+   */
+  public teamView<K extends InitialStateKeysTeam>(args: Pick<InitialStateTeam, K>, onRouter: null | undefined | (() => void) = null) {
+    if (!this.pathName.includes('team')) {
+      throw new Error('teamView only usable when already navigated to a team');
+    }
+
+    for (const key in args) {
+      this.dispatch(setDataKeyTeam({ key, value: args[key] }));
+    }
+
+    // these MUST always be set this way if the view changes
+    if ('view' in args) {
+      this.dispatch(setDataKeyTeam({ key: 'subview', value: null }));
+    }
+
+    this.dispatch(setDataKeyTeam({ key: 'loadingView', value: true }));
+
+    this.replaceCurrent(onRouter);
+  }
+
+  /**
+   * Navigate to something on a conference view. Must already be navigated to a conference
+   */
+  public conferenceView<K extends InitialStateKeysConference>(args: Pick<InitialStateConference, K>, onRouter: null | undefined | (() => void) = null) {
+    if (!this.pathName.includes('conference')) {
+      throw new Error('conferenceView only usable when already navigated to a conference');
+    }
+
+    for (const key in args) {
+      this.dispatch(setDataKeyConference({ key, value: args[key] }));
+    }
+
+    // these MUST always be set this way if the view changes
+    if ('view' in args) {
+      this.dispatch(setDataKeyConference({ key: 'subview', value: null }));
+    }
+
+    this.dispatch(setDataKeyConference({ key: 'loadingView', value: true }));
+
+    this.replaceCurrent(onRouter);
+  }
+
+  /**
+   * Navigate to something on a coach view. Must already be navigated to a coach
+   */
+  public coachView<K extends InitialStateKeysCoach>(args: Pick<InitialStateCoach, K>, onRouter: null | undefined | (() => void) = null) {
+    if (!this.pathName.includes('coach')) {
+      throw new Error('coachView only usable when already navigated to a coach');
+    }
+
+    for (const key in args) {
+      this.dispatch(setDataKeyCoach({ key, value: args[key] }));
+    }
+
+    // these MUST always be set this way if the view changes
+    if ('view' in args) {
+      this.dispatch(setDataKeyCoach({ key: 'subview', value: null }));
+    }
+
+    this.dispatch(setDataKeyCoach({ key: 'loadingView', value: true }));
+
+    this.replaceCurrent(onRouter);
+  }
+
+  /**
+   * Navigate to something on a game view. Must already be navigated to a game
+   */
+  public gameView<K extends InitialStateKeysGame>(args: Pick<InitialStateGame, K>, onRouter: null | undefined | (() => void) = null) {
+    if (!this.pathName.includes('games')) {
+      throw new Error('gameView only usable when already navigated to a game');
+    }
+
+    for (const key in args) {
+      this.dispatch(setDataKeyGame({ key, value: args[key] }));
+    }
+
+    // these MUST always be set this way if the view changes
+    if ('view' in args) {
+      this.dispatch(setDataKeyGame({ key: 'subview', value: null }));
+    }
+
+    this.dispatch(setDataKeyGame({ key: 'loadingView', value: true }));
+
+    this.replaceCurrent(onRouter);
+  }
+
+  /**
+   * Navigate to something on a compare view. Must already be navigated to a compare
+   */
+  public compareView<K extends InitialStateKeysCompare>(args: Pick<InitialStateCompare, K>, onRouter: null | undefined | (() => void) = null) {
+    if (!this.pathName.includes('compare')) {
+      throw new Error('compareView only usable when already navigated to compare');
+    }
+
+    for (const key in args) {
+      this.dispatch(setDataKeyCompare({ key, value: args[key] }));
+    }
+
+    // these MUST always be set this way if the view changes
+    if ('view' in args) {
+      this.dispatch(setDataKeyCompare({ key: 'subview', value: null }));
+    }
+
+    this.dispatch(setDataKeyCompare({ key: 'loadingView', value: true }));
+    this.dispatch(setDataKeyCompare({ key: 'scrollTop', value: 0 }));
+
+    this.replaceCurrent(onRouter);
+  }
+
+  /**
+   * The slices write the url as they are set, this hands that same url to the nextjs router
+   */
+  private replaceCurrent(onRouter: null | undefined | (() => void) = null) {
+    const search = new URLSearchParams(window.location.search).toString();
+    const query = search ? `?${search}` : '';
+
+    this.startTransition(() => {
+      this.router.replace(`${this.pathName}${query}`);
       if (onRouter) {
         onRouter();
       }
