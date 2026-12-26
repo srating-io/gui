@@ -10,13 +10,12 @@ import { getNavHeaderHeight, getSubNavHeaderHeight } from '@/components/generic/
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
 import Organization from '@/components/helpers/Organization';
-// import ButtonSwitch from '../../ButtonSwitch';
 import RankTable from '@/components/generic/RankTable';
 import TableColumns from '@/components/helpers/TableColumns';
 import HelperGeneral from '@/components/helpers/General';
 import { Color, Objector, Style, Textor } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Chip, LinearProgress, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { LinearProgress, Paper, ToggleGroup, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
 
 
@@ -594,13 +593,17 @@ const Client = (
 
   const getPlayerBoxscoreContents = (): React.JSX.Element => {
     const picker = (
-      <>
-        {/* <ButtonSwitch leftTitle={Game.getTeamName('away')} rightTitle={Game.getTeamName('home')} selected = {boxscore_team_id === 'away' ? 'left' : 'right'} handleClick={() => { set_boxscore_team_id(boxscore_team_id === 'away' ? 'home' : 'away'); }} /> */}
-          <div style = {{ display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '4px 0px' }}>
-            <Chip style = {{ margin: '0px 10px 0px 10px' }} filled = {boxscore_team_id === game.away_team_id} value = {game.away_team_id} onClick= {() => { set_boxscore_team_id(game.away_team_id); }} title = {Game.getTeamName('away')} />
-            <Chip style = {{ margin: '0px 10px 0px 10px' }} filled = {boxscore_team_id === game.home_team_id} value = {game.home_team_id} onClick= {() => { set_boxscore_team_id(game.home_team_id); }} title = {Game.getTeamName('home')} />
-          </div>
-      </>
+      <div style = {{ display: 'flex', justifyContent: 'center', margin: '4px 0px' }}>
+        <ToggleGroup
+          options = {[
+            { value: game.away_team_id, label: Game.getTeamName('away') },
+            { value: game.home_team_id, label: Game.getTeamName('home') },
+          ]}
+          value = {boxscore_team_id}
+          onChange = {set_boxscore_team_id}
+          ariaLabel = 'Team'
+        />
+      </div>
     );
 
     if (game.organization_id === Organization.getCBBID() || game.organization_id === Organization.getNBAID()) {

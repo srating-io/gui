@@ -11,7 +11,7 @@ import SyncAltIcon from '@esmalley/react-material-icons/SyncAlt';
 import ClassSpan from '@/components/generic/ClassSpan';
 import { Dates, Objector, Style, Textor } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Chip, Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
+import { ToggleGroup, Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
 
 
@@ -231,23 +231,6 @@ const Roster = ({ organization_id, rosterStats, player_team_seasons, season }) =
       ];
     }
 
-    const chipContainerStyle = { display: 'flex', justifyContent: 'center' };
-
-    const statDisplayChips: React.JSX.Element[] = [];
-
-    for (let i = 0; i < statDisplay.length; i++) {
-      statDisplayChips.push(
-        <Chip
-          key = {statDisplay[i].value}
-          style = {{ margin: '5px 5px 10px 5px' }}
-          filled = {view === statDisplay[i].value}
-          value = {statDisplay[i].value}
-          onClick = {() => { handleView(statDisplay[i].value); }}
-          title = {statDisplay[i].label}
-        />,
-      );
-    }
-
 
     if (
       organization_id === Organization.getCBBID() ||
@@ -255,7 +238,11 @@ const Roster = ({ organization_id, rosterStats, player_team_seasons, season }) =
     ) {
       return (
         <>
-          <div className={Style.getStyleClassName(chipContainerStyle)}>{statDisplayChips}</div>
+          {statDisplay.length ?
+            <div style = {{ display: 'flex', justifyContent: 'center', margin: '5px 0px 10px 0px' }}>
+              <ToggleGroup options = {statDisplay} value = {view} onChange = {handleView} ariaLabel = 'Stats shown' />
+            </div>
+            : ''}
           {getPlayerTableContent('all', grouped_position_x_playerRows.all, getColumns('all'))}
           {traded_playerRows.length ? getPlayerTableContent('traded players (stats when on team)', traded_playerRows, getColumns('all', true)) : ''}
         </>
@@ -265,7 +252,6 @@ const Roster = ({ organization_id, rosterStats, player_team_seasons, season }) =
     if (organization_id === Organization.getCFBID()) {
       return (
         <>
-        <div className={Style.getStyleClassName(chipContainerStyle)}>{statDisplayChips}</div>
         {getPlayerTableContent('passing', grouped_position_x_playerRows.passing, getColumns('passing'))}
         {getPlayerTableContent('rushing', grouped_position_x_playerRows.rushing, getColumns('rushing'))}
         {getPlayerTableContent('receiving', grouped_position_x_playerRows.receiving, getColumns('receiving'))}

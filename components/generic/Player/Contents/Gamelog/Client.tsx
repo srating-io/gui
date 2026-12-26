@@ -15,7 +15,7 @@ import RankTable from '@/components/generic/RankTable';
 import TableColumns from '@/components/helpers/TableColumns';
 import { Dates, Objector } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Chip, LinearProgress, useTheme } from '@esmalley/react-material-ui';
+import { LinearProgress, ToggleGroup, useTheme } from '@esmalley/react-material-ui';
 import { Basketball, Football } from '@srating-io/types';
 
 /**
@@ -351,10 +351,17 @@ const Client = ({ organization_id, gamelogs }) => {
 
   if (organization_id === Organization.getCFBID()) {
     picker = (
-      <div style = {{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
-        <Chip style = {{ margin: '0px 10px 0px 10px' }} filled = {position === 'passing'} value = {'passing'} onClick= {() => { setPosition('passing'); }} title = {'Passing'} />
-        <Chip style = {{ margin: '0px 10px 0px 10px' }} filled = {position === 'rushing'} value = {'rushing'} onClick= {() => { setPosition('rushing'); }} title = {'Rushing'} />
-        <Chip style = {{ margin: '0px 10px 0px 10px' }} filled = {position === 'receiving'} value = {'receiving'} onClick= {() => { setPosition('receiving'); }} title = {'Receiving'} />
+      <div style = {{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
+        <ToggleGroup
+          options = {[
+            { value: 'passing', label: 'Passing' },
+            { value: 'rushing', label: 'Rushing' },
+            { value: 'receiving', label: 'Receiving' },
+          ]}
+          value = {position}
+          onChange = {setPosition}
+          ariaLabel = 'Stat type'
+        />
       </div>
     );
   }

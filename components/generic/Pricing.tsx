@@ -12,9 +12,8 @@ import DataObjectIcon from '@esmalley/react-material-icons/DataObject';
 import ShowChartIcon from '@esmalley/react-material-icons/ShowChart';
 import IntegrationInstructionsIcon from '@esmalley/react-material-icons/IntegrationInstructions';
 import Billing from './Billing';
-import ButtonSwitch from './ButtonSwitch';
 import { Color, Style } from '@esmalley/ts-utils';
-import { Columns, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { Columns, Paper, ToggleGroup, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
 type priceOption = {
   code: string;
@@ -37,15 +36,7 @@ const Pricing = ({ view }: { view: string | null; }) => {
   const [billingOpen, setBillingOpen] = useState(false);
   const [selectedPricing, setSelectedPricing] = useState({});
 
-  const leftSwitch = 'Projections';
-  const rightSwitch = 'API';
-
-  let s = leftSwitch;
-  if (view === 'api') {
-    s = rightSwitch;
-  }
-
-  const [selectedView, setSelectedView] = useState(s);
+  const [selectedView, setSelectedView] = useState<'projections' | 'api'>(view === 'api' ? 'api' : 'projections');
 
   const handleBilling = (priceOption: priceOption) => {
     setSelectedPricing(priceOption);
@@ -264,9 +255,16 @@ const Pricing = ({ view }: { view: string | null; }) => {
   return (
     <div>
       <Billing open = {billingOpen} closeHandler = {handleBillingClose} pricing = {selectedPricing} />
-      <ButtonSwitch leftTitle={leftSwitch} rightTitle={rightSwitch} selected = {selectedView} handleClick={(e) => setSelectedView(e)} />
+      <ToggleGroup
+        fullWidth
+        options = {[{ value: 'projections', label: 'Projections' }, { value: 'api', label: 'API' }]}
+        value = {selectedView}
+        onChange = {setSelectedView}
+        ariaLabel = 'Plan type'
+        style = {{ width: '100%', maxWidth: 300, margin: 'auto' }}
+      />
       {
-      selectedView === leftSwitch ?
+      selectedView === 'projections' ?
       <>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 8 }}>
           <Typography type='body1' style={{ maxWidth: '600px', margin: 'auto', color: theme.text.secondary }}>

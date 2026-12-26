@@ -8,13 +8,12 @@ import HelperTeam from '@/components/helpers/Team';
 import Url from '@/components/helpers/Url';
 import { useAppSelector } from '@/redux/hooks';
 import Organization from '@/components/helpers/Organization';
-import ButtonSwitch from '@/components/generic/ButtonSwitch';
 import Locked from '@/components/generic/Billing/Locked';
 import RankTable from '@/components/generic/RankTable';
 import TableColumns from '@/components/helpers/TableColumns';
 import { Objector } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Skeleton } from '@esmalley/react-material-ui';
+import { Skeleton, ToggleGroup } from '@esmalley/react-material-ui';
 import { Basketball, Football } from '@srating-io/types';
 
 
@@ -25,15 +24,7 @@ const Client = ({ organization_id, division_id, conference_id, season, subView }
   const pathName = usePathname();
   const searchParams = useSearchParams();
 
-  const leftSwitch = 'Live';
-  const rightSwitch = 'Predicted';
-
-  let s = leftSwitch;
-  if (subView === 'predicted') {
-    s = rightSwitch;
-  }
-
-  const [view, setView] = useState<string>(s);
+  const [view, setView] = useState<string>(subView === 'predicted' ? 'Predicted' : 'Live');
   const teams = useAppSelector((state) => state.conferenceReducer.teams);
   // const team_season_conferences = useAppSelector((state) => state.conferenceReducer.team_season_conferences);
   const og_statistic_rankings = useAppSelector((state) => state.conferenceReducer.statistic_rankings);
@@ -232,7 +223,15 @@ const Client = ({ organization_id, division_id, conference_id, season, subView }
 
   return (
     <div style = {{ padding: '0px 5px 20px 5px', textAlign: 'center' }}>
-      <ButtonSwitch leftTitle={leftSwitch} rightTitle={rightSwitch} selected={view} handleClick={handleView} fontSize='0.7rem' style = {{ paddingBottom: '10px' }} />
+      <ToggleGroup
+        fullWidth
+        options = {[{ value: 'Live', label: 'Live' }, { value: 'Predicted', label: 'Predicted' }]}
+        value = {view}
+        onChange = {handleView}
+        ariaLabel = 'Standings'
+        style = {{ width: '100%', maxWidth: 300, margin: '0px auto 10px auto' }}
+        buttonStyle = {{ fontSize: '0.75rem', minHeight: 28 }}
+      />
       <RankTable
         rows={rows}
         columns={columns}

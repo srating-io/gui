@@ -1,8 +1,8 @@
 'use client';
 
-import ButtonSwitch from '../ButtonSwitch';
 import { setDataKey } from '@/redux/features/ranking-slice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { ToggleGroup } from '@esmalley/react-material-ui';
 
 /**
  * Table or chart, said out loud.
@@ -27,12 +27,8 @@ const ViewSwitch = ({ view }: { view: string }) => {
     return null;
   }
 
-  const handleClick = (value: string) => {
-    const wantsChart = value === 'Chart';
-
-    if (wantsChart === chartView) {
-      return;
-    }
+  const handleChange = (value: 'table' | 'chart') => {
+    const wantsChart = value === 'chart';
 
     dispatch(setDataKey({ key: 'chartView', value: wantsChart }));
 
@@ -45,13 +41,13 @@ const ViewSwitch = ({ view }: { view: string }) => {
   };
 
   return (
-    <ButtonSwitch
-      leftTitle = 'Table'
-      rightTitle = 'Chart'
-      selected = {chartView ? 'Chart' : 'Table'}
-      handleClick = {handleClick}
-      fontSize = '0.75rem'
-      style = {{ width: 'auto', margin: '0px 8px 0px 0px' }}
+    <ToggleGroup
+      options = {[{ value: 'table', label: 'Table' }, { value: 'chart', label: 'Chart' }]}
+      value = {chartView ? 'chart' : 'table'}
+      onChange = {handleChange}
+      ariaLabel = 'Ranking view'
+      style = {{ marginRight: 8 }}
+      buttonStyle = {{ fontSize: '0.75rem', minHeight: 28 }}
     />
   );
 };
