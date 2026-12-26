@@ -12,7 +12,7 @@ import { useClientAPI } from '@/components/clientAPI';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setLoading } from '@/redux/features/loading-slice';
 import { StripePaymentElementOptions } from '@stripe/stripe-js';
-import { Button, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Button, Info, Typography, useTheme } from '@esmalley/react-material-ui';
 
 
 const CheckoutForm = ({ entryName }) => {
@@ -178,7 +178,7 @@ const CheckoutForm = ({ entryName }) => {
         disabled={sending || loading || !stripe || !elements}
         title = {sending ? 'Processing...' : `Pay ${fantasy_group.entry_fee}`} value = 'pay'
       />
-      {paymentError && <div id="payment-message" style = {{ color: theme.error.main }}>Error: {paymentError}</div>}
+      {paymentError ? <Info type = 'error' style = {{ marginTop: 10 }}>{paymentError}</Info> : ''}
     </form>
   );
 };

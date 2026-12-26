@@ -8,7 +8,7 @@ import { useClientAPI } from '@/components/clientAPI';
 import FantasyGroupHelper from '@/components/helpers/FantasyGroup';
 import { Dates } from '@esmalley/ts-utils';
 import {
-  Button, Columns, DateInput, Inputs, Modal, TextInput, Typography, useTheme,
+  Button, Columns, DateInput, Info, Inputs, Modal, TextInput, Typography,
 } from '@esmalley/react-material-ui';
 
 /**
@@ -28,7 +28,6 @@ const EditGroup = (
     closeHandler: () => void;
   },
 ) => {
-  const theme = useTheme();
   const dispatch = useAppDispatch();
 
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
@@ -238,7 +237,7 @@ const EditGroup = (
             : ''
         }
 
-        {errorMessage ? <Typography type = 'body2' style = {{ color: theme.error.main }}>{errorMessage}</Typography> : ''}
+        {errorMessage ? <Info type = 'error' style = {{ marginTop: 10 }}>{errorMessage}</Info> : ''}
 
         <div style = {{ textAlign: 'right', marginTop: 10 }}>
           <Button ink title={sending ? 'Saving...' : 'Save'} value = 'save' disabled={sending} onClick={handleSave} />

@@ -10,7 +10,7 @@ import { useClientAPI } from '@/components/clientAPI';
 import { handleData } from '../../ReduxWrapper';
 import { getStore } from '@/app/StoreProvider';
 import { Dates, toast } from '@esmalley/ts-utils';
-import { Button, Paper, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Button, Info, Paper, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
 
 
 const DraftZonePick = ({ selectedRow, onPick, fantasy_entry_id_x_pre_pick_row, onSelect }) => {
@@ -248,7 +248,7 @@ const DraftZonePick = ({ selectedRow, onPick, fantasy_entry_id_x_pre_pick_row, o
         </div>
         {
           errorMessage ?
-            <Typography type = 'caption' style = {{ color: theme.error.main }}>{errorMessage}</Typography>
+            <Info type = 'error' style = {{ marginTop: 10 }}>{errorMessage}</Info>
             : ''
         }
       </>

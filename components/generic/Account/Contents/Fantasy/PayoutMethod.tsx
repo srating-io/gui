@@ -15,7 +15,7 @@ import { setLoading } from '@/redux/features/loading-slice';
 import { StripeCardElement } from '@stripe/stripe-js';
 import { Objector } from '@esmalley/ts-utils';
 import {
-  Button, Columns, IconButton, Inputs, MultiPicker, Paper, TextInput, Tile, Typography, useTheme,
+  Button, Columns, IconButton, Info, Inputs, MultiPicker, Paper, TextInput, Tile, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 
 
@@ -136,7 +136,7 @@ const BankAccountForm = (
           value = {routingNumber}
         />
       </Columns>
-      {errorMessage ? <Typography type = 'body1' style = {{ color: theme.error.main }}>{errorMessage}</Typography> : ''}
+      {errorMessage ? <Info type = 'error' style = {{ margin: '10px 0px' }}>{errorMessage}</Info> : ''}
       <div style = {{ display: 'flex', justifyContent: 'space-between' }}>
         <div>{backButton}</div>
         <Button title='Add bank account' value = 'add' onClick={handleClick} />
@@ -259,7 +259,7 @@ const DebitCardForm = (
         <div style = {{ padding: 16 }}>
           <CardElement options={{ hidePostalCode: true, style: cardStyle }} />
         </div>
-        {errorMessage ? <Typography type = 'body1' style = {{ color: theme.error.main }}>{errorMessage}</Typography> : ''}
+        {errorMessage ? <Info type = 'error' style = {{ margin: '10px 0px' }}>{errorMessage}</Info> : ''}
         <div style = {{ display: 'flex', justifyContent: 'space-between' }}>
           <div>{backButton}</div>
           <Button title='Add debit card' value = 'add' onClick={handleSubmit} />
@@ -480,7 +480,7 @@ const PayoutMethod = () => {
         {debit_cards}
         {bank_accounts.length ? <Typography type = 'caption'>Bank accounts</Typography> : ''}
         {bank_accounts}
-        {errorMessage ? <Typography type = 'body1' style = {{ color: theme.error.main }}>{errorMessage}</Typography> : ''}
+        {errorMessage ? <Info type = 'error' style = {{ margin: '10px 0px' }}>{errorMessage}</Info> : ''}
       </Paper>
     );
   };

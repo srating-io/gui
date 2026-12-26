@@ -14,7 +14,7 @@ import { useAppDispatch } from '@/redux/hooks';
 import { setLoading } from '@/redux/features/loading-slice';
 import { StripePaymentElementOptions } from '@stripe/stripe-js';
 import { setDataKey } from '@/redux/features/user-slice';
-import { Button, CircularProgress, Inputs, TextInput, useTheme } from '@esmalley/react-material-ui';
+import { Button, CircularProgress, Info, Inputs, TextInput, useTheme } from '@esmalley/react-material-ui';
 
 
 const CheckoutForm = ({ pricing }) => {
@@ -195,7 +195,7 @@ const CheckoutForm = ({ pricing }) => {
         disabled={isLoading || !stripe || !elements}
         title = {`Pay $${pricing.price}`} value = 'pay'
       />
-      {errorMessage && <div id="payment-message">{errorMessage}</div>}
+      {errorMessage ? <Info type = 'error' style = {{ marginTop: 10 }}>{errorMessage}</Info> : ''}
     </form>
   );
 };

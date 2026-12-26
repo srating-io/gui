@@ -2,17 +2,15 @@
 
 import { useState } from 'react';
 
-import CheckCircleIcon from '@esmalley/react-material-icons/CheckCircle';
 import { useClientAPI } from '@/components/clientAPI';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setLoading } from '@/redux/features/loading-slice';
 import { setDataKey } from '@/redux/features/user-slice';
-import { Button, Columns, Inputs, Paper, TextInput, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Button, Columns, Info, Inputs, Paper, TextInput, Typography } from '@esmalley/react-material-ui';
 
 
 
 const Settings = () => {
-  const theme = useTheme();
   const dispatch = useAppDispatch();
 
   const user = useAppSelector((state) => state.userReducer.user);
@@ -199,7 +197,7 @@ const Settings = () => {
           />
           <div style = {{ textAlign: 'right', marginTop: 10 }}>{
             reset ?
-            <div style = {{ display: 'flex', justifyContent: 'end', alignItems: 'center' }}><CheckCircleIcon style = {{ fontSize: 24, color: theme.success.main }} /><Typography type='body1' style={{ display: 'inline-block', marginLeft: 10, color: theme.success.main }}>Password reset!</Typography></div>
+            <Info type = 'success' style = {{ textAlign: 'left' }}>Password reset!</Info>
               :
             <Button
               disabled = {isReseting} onClick={handleResetPassword} title = {'Change password'} value = 'change-password' />
@@ -237,7 +235,7 @@ const Settings = () => {
 
           <div style = {{ textAlign: 'right', marginTop: 10 }}>{
             updated ?
-            <div style = {{ display: 'flex', justifyContent: 'end', alignItems: 'center' }}><CheckCircleIcon style = {{ fontSize: 24, color: theme.success.main }} /><Typography type='body1' style={{ display: 'inline-block', marginLeft: 10, color: theme.success.main }}>Updated!</Typography></div>
+            <Info type = 'success' style = {{ textAlign: 'left' }}>Updated!</Info>
               :
             <Button disabled = {isUpdating} onClick={handleUpdateAccount} title = {'Update'} value = 'update-account' />
           }</div>
