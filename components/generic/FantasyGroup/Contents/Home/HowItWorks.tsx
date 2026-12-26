@@ -5,10 +5,11 @@ import ExpandLessIcon from '@esmalley/react-material-icons/ExpandLess';
 import ExpandMoreIcon from '@esmalley/react-material-icons/ExpandMore';
 import HelpIcon from '@esmalley/react-material-icons/Help';
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Columns, IconButton, Paper, Slab, Typography, useTheme } from '@esmalley/react-material-ui';
+import {
+  Accordion, Button, Columns, Divider, IconButton, Paper, Slab, Typography, useTheme,
+} from '@esmalley/react-material-ui';
 import { innerBreakPoint, paperStyle } from '../../Card';
 import { FANTASY_ANCHOR } from '../../anchors';
-import Collapsible from '@/components/generic/Collapsible';
 import FantasyGroupExplainer, { ExplainerSection, ExplainerStatus } from '@/components/helpers/FantasyGroupExplainer';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
@@ -82,9 +83,9 @@ const HowItWorks = () => {
   // until someone clicks, follow whatever the league's own state says is worth reading
   const activeId = touched ? openId : explainer.defaultOpenSectionId;
 
-  const handleToggle = (id: string) => {
+  const handleToggle = (id: string, open: boolean) => {
     setTouched(true);
-    setOpenId(activeId === id ? null : id);
+    setOpenId(open ? id : null);
   };
 
   const handleDismiss = () => {
@@ -172,20 +173,19 @@ const HowItWorks = () => {
           {explainer.summary}
         </Typography>
         {isExpanded ? explainer.sections.map((section, index) => (
-          <Collapsible
-            key = {section.id}
-            id = {section.id}
-            title = {section.title}
-            marker = {
-              <Typography type = 'caption' style = {{ color: getMarkerColor(section.status), fontWeight: 'bold' }}>
+          <div key = {section.id}>
+          <Accordion
+            title = {<span style = {{ fontSize: '0.875rem' }}>{section.title}</span>}
+            icon = {
+              <Typography type = 'caption' style = {{ minWidth: 20, textAlign: 'center', color: getMarkerColor(section.status), fontWeight: 'bold' }}>
                 {section.status === 'done' ? '✓' : index + 1}
               </Typography>
             }
-            badge = {section.badge}
-            badgeColor = {getMarkerColor(section.status)}
+            endContent = {section.badge ? <Typography type = 'caption' style = {{ color: getMarkerColor(section.status), whiteSpace: 'nowrap' }}>{section.badge}</Typography> : ''}
             open = {activeId === section.id}
-            onToggle = {handleToggle}
-            divider = {index < explainer.sections.length - 1}
+            onToggle = {(open) => handleToggle(section.id, open)}
+            headerStyle = {{ minHeight: 36 }}
+            contentStyle = {{ padding: '0px 8px 12px 36px' }}
           >
             <Typography type = 'body2' style = {{ color: theme.text.secondary, marginBottom: 8 }}>{section.lead}</Typography>
             {(section.points || []).map((point, p) => {
@@ -222,7 +222,9 @@ const HowItWorks = () => {
                 : null
             }
             {getActions(section)}
-          </Collapsible>
+          </Accordion>
+          {index < explainer.sections.length - 1 ? <Divider style = {{ margin: '2px 0px' }} /> : ''}
+          </div>
         )) : null}
       </Paper>
     </div>
