@@ -7,7 +7,7 @@ import {
 } from '@esmalley/react-material-ui';
 import ArticleIcon from '@esmalley/react-material-icons/Article';
 import RankTable from '@/components/generic/RankTable';
-import { Empty } from '../Panel';
+import Blank from '@/components/generic/Blank';
 import { getColumns } from '../columns';
 import { Audit } from '@srating-io/types';
 
@@ -88,7 +88,7 @@ const ShishaLogs = () => {
   ];
 
   if (!logs || 'error' in logs) {
-    return <Empty message = 'Nothing to show yet.' />;
+    return <Blank text = 'Nothing to show yet.' />;
   }
 
   // the counts come from the whole window, not just the rows returned, so the filter lists every
@@ -175,7 +175,7 @@ const ShishaLogs = () => {
             defaultEmpty = ''
             sessionStorageKey = 'dashboard_shisha_logs'
           />
-          : <Empty message = 'No log lines match those filters.' />
+          : <Blank text = 'No log lines match those filters.' />
       }
     </>
   );

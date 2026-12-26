@@ -4,7 +4,7 @@ import { useAppSelector } from '@/redux/hooks';
 import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import VpnKeyIcon from '@esmalley/react-material-icons/VpnKey';
 import RankTable from '@/components/generic/RankTable';
-import { Empty } from '../Panel';
+import Blank from '@/components/generic/Blank';
 import { getColumns } from '../columns';
 import { Dashboard } from '@srating-io/types';
 import { Arithmetic, Dates } from '@esmalley/ts-utils';
@@ -105,7 +105,7 @@ const Keys = () => {
   const keys = useAppSelector((state) => state.dashboardReducer.keys);
 
   if (!keys || 'error' in keys) {
-    return <Empty message = 'Nothing to show yet.' />;
+    return <Blank text = 'Nothing to show yet.' />;
   }
 
   const data = keys as Exclude<Dashboard.apiKeysResults, { error: string }>;
@@ -141,7 +141,7 @@ const Keys = () => {
             defaultEmpty = ''
             sessionStorageKey = 'dashboard_keys'
           />
-          : <Empty message = 'No api keys.' />
+          : <Blank text = 'No api keys.' />
       }
     </Paper>
   );

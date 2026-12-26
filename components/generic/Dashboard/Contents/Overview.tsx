@@ -6,7 +6,8 @@ import BugReportIcon from '@esmalley/react-material-icons/BugReport';
 import ApiIcon from '@esmalley/react-material-icons/Api';
 import PaymentsIcon from '@esmalley/react-material-icons/Payments';
 import VpnKeyIcon from '@esmalley/react-material-icons/VpnKey';
-import { Empty, innerBreakPoint } from '../Panel';
+import Blank from '@/components/generic/Blank';
+import { innerBreakPoint } from '../Panel';
 import { Dashboard } from '@srating-io/types';
 
 /**
@@ -23,7 +24,7 @@ const Overview = () => {
   const overview = useAppSelector((state) => state.dashboardReducer.overview);
 
   if (!overview || 'error' in overview) {
-    return <Empty message = 'Nothing to show yet.' />;
+    return <Blank text = 'Nothing to show yet.' />;
   }
 
   const data = overview as Exclude<Dashboard.overviewResults, { error: string }>;

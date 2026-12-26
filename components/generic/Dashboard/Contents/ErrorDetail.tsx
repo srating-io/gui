@@ -8,7 +8,8 @@ import {
   Columns, IconButton, Paper, Slab, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import BugReportIcon from '@esmalley/react-material-icons/BugReport';
-import { Empty, innerBreakPoint } from '../Panel';
+import Blank from '@/components/generic/Blank';
+import { innerBreakPoint } from '../Panel';
 import { Dates } from '@esmalley/ts-utils';
 import CheckIcon from '@esmalley/react-material-icons/Check';
 import UndoIcon from '@esmalley/react-material-icons/Undo';
@@ -80,7 +81,7 @@ const ErrorDetail = () => {
   const [saving, setSaving] = useState(false);
 
   if (!row) {
-    return <Empty message = 'That error is not there any more.' />;
+    return <Blank text = 'That error is not there any more.' />;
   }
 
   const handleResolve = async () => {

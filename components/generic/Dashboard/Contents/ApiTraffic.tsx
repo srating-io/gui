@@ -9,7 +9,7 @@ import SpeedIcon from '@esmalley/react-material-icons/Speed';
 import VpnKeyIcon from '@esmalley/react-material-icons/VpnKey';
 import { ChartLine, getCategorical } from '@/components/generic/Chart';
 import RankTable from '@/components/generic/RankTable';
-import { Empty } from '../Panel';
+import Blank from '@/components/generic/Blank';
 import { getColumns } from '../columns';
 import { Audit, Dashboard } from '@srating-io/types';
 import { Dates } from '@esmalley/ts-utils';
@@ -86,7 +86,7 @@ const ApiTraffic = () => {
   const days = useAppSelector((state) => state.dashboardReducer.days);
 
   if (!traffic || 'error' in traffic) {
-    return <Empty message = 'Nothing to show yet.' />;
+    return <Blank text = 'Nothing to show yet.' />;
   }
 
   const data = traffic as Exclude<Dashboard.apiTrafficResults, { error: string }>;
@@ -176,7 +176,7 @@ const ApiTraffic = () => {
               YAxisProps = {{ allowDecimals: false, width: 70 }}
             />
           </>
-            : <Empty message = 'No public api requests in this window.' />
+            : <Blank text = 'No public api requests in this window.' />
         }
       </Paper>
 
@@ -204,7 +204,7 @@ const ApiTraffic = () => {
               YAxisLabel = 'Failures'
               YAxisProps = {{ allowDecimals: false, width: 70 }}
             />
-            : <Empty message = 'No api failures in this window. Good.' />
+            : <Blank text = 'No api failures in this window. Good.' />
         }
       </Paper>
 
@@ -226,7 +226,7 @@ const ApiTraffic = () => {
               defaultEmpty = ''
               sessionStorageKey = 'dashboard_traffic_classes'
             />
-            : <Empty message = 'Nothing in this window.' />
+            : <Blank text = 'Nothing in this window.' />
         }
       </Paper>
 
@@ -248,7 +248,7 @@ const ApiTraffic = () => {
               defaultEmpty = ''
               sessionStorageKey = 'dashboard_traffic_keys'
             />
-            : <Empty message = 'Nothing in this window.' />
+            : <Blank text = 'Nothing in this window.' />
         }
       </Paper>
 
@@ -270,7 +270,7 @@ const ApiTraffic = () => {
               defaultEmpty = ''
               sessionStorageKey = 'dashboard_traffic_failures'
             />
-            : <Empty message = 'No failures in this window.' />
+            : <Blank text = 'No failures in this window.' />
         }
       </Paper>
 
@@ -297,7 +297,7 @@ const ApiTraffic = () => {
                 The website does not write these -- only calls that presented an api key.
               </Typography>
             </>
-            : <Empty message = 'No requests recorded.' />
+            : <Blank text = 'No requests recorded.' />
         }
       </Paper>
 
@@ -319,7 +319,7 @@ const ApiTraffic = () => {
               defaultEmpty = ''
               sessionStorageKey = 'dashboard_traffic_recent_errors'
             />
-            : <Empty message = 'No failures recorded.' />
+            : <Blank text = 'No failures recorded.' />
         }
       </Paper>
     </>

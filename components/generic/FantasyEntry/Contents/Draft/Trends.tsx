@@ -1,7 +1,8 @@
 'use client';
 
 import { useAppSelector } from '@/redux/hooks';
-import Panel, { Empty } from '@/components/generic/Dashboard/Panel';
+import Blank from '@/components/generic/Blank';
+import Panel from '@/components/generic/Dashboard/Panel';
 import { ChartLine, getChartPalette } from '@/components/generic/Chart';
 import { isRotoScoring } from '@/components/helpers/FantasyScoring';
 import ShowChartIcon from '@esmalley/react-material-icons/ShowChart';
@@ -75,11 +76,11 @@ const Trends = () => {
 
   const getShare = (): React.JSX.Element => {
     if (isRoto) {
-      return <Empty message = 'Roto scores the whole entry at once, so there is no per player share.' />;
+      return <Blank text = 'Roto scores the whole entry at once, so there is no per player share.' />;
     }
 
     if (!share_rows.length || total <= 0) {
-      return <Empty message = 'No player has scored yet.' />;
+      return <Blank text = 'No player has scored yet.' />;
     }
 
     return (
@@ -132,7 +133,7 @@ const Trends = () => {
             YAxisLabel = 'Points'
             YAxisProps = {{ allowDecimals: false, width: 70 }}
           />
-        ) : <Empty message = 'Not enough history yet to draw a trend.' />}
+        ) : <Blank text = 'Not enough history yet to draw a trend.' />}
       </Panel>
 
       <Panel icon = {<LeaderboardIcon style = {{ color: theme.info.main, fontSize: 24 }} />} title = 'Rank over time'>
@@ -154,7 +155,7 @@ const Trends = () => {
             YAxisLabel = 'Rank'
             YAxisProps = {{ allowDecimals: false, width: 70, reversed: true }}
           />
-        ) : <Empty message = 'Not enough history yet to draw a trend.' />}
+        ) : <Blank text = 'Not enough history yet to draw a trend.' />}
       </Panel>
     </div>
   );

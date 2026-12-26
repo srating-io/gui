@@ -1,6 +1,6 @@
 'use client';
 
-import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Paper, Typography } from '@esmalley/react-material-ui';
 
 /**
  * The chrome every dashboard panel sits in: a heading above a Paper, with an icon.
@@ -58,26 +58,6 @@ const Panel = (
     <div>
       {heading}
       {paper ? <Paper style={{ padding: paperStyle.padding }}>{children}</Paper> : children}
-    </div>
-  );
-};
-
-/**
- * What a panel shows when the query came back with nothing. A panel whose data failed to load
- * returns empty rather than throwing, so this covers both "none yet" and "could not read it".
- */
-export const Empty = ({ message }: { message: string }) => {
-  const theme = useTheme();
-
-  return (
-    <div style = {{
-      padding: 16,
-      display: 'flex',
-      justifyContent: 'center',
-      fontStyle: 'italic',
-      color: theme.text.secondary,
-    }}>
-      <Typography type = 'body2' style = {{ color: theme.text.secondary }}>{message}</Typography>
     </div>
   );
 };

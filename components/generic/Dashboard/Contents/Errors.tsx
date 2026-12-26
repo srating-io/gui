@@ -6,7 +6,7 @@ import { useNavigation } from '@/components/hooks/useNavigation';
 import { Columns, Inputs, MultiSelect, Paper, Select, Typography, useTheme } from '@esmalley/react-material-ui';
 import BugReportIcon from '@esmalley/react-material-icons/BugReport';
 import RankTable from '@/components/generic/RankTable';
-import { Empty } from '../Panel';
+import Blank from '@/components/generic/Blank';
 import { getColumns } from '../columns';
 import ErrorDetail from './ErrorDetail';
 import { Audit } from '@srating-io/types';
@@ -106,7 +106,7 @@ const Errors = () => {
   }
 
   if (!errors || 'error' in errors) {
-    return <Empty message = 'Nothing to show yet.' />;
+    return <Blank text = 'Nothing to show yet.' />;
   }
 
   const allBugs: Audit.AuditGui[] = (
@@ -217,7 +217,7 @@ const Errors = () => {
               }}
             />
           </>
-          : <Empty message = 'No errors match those filters.' />
+          : <Blank text = 'No errors match those filters.' />
       }
     </>
   );

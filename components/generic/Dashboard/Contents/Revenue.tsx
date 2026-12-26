@@ -8,7 +8,8 @@ import TrendingUpIcon from '@esmalley/react-material-icons/TrendingUp';
 import WarningIcon from '@esmalley/react-material-icons/Warning';
 import { ChartLine, getCategorical } from '@/components/generic/Chart';
 import RankTable from '@/components/generic/RankTable';
-import Panel, { Empty, innerBreakPoint } from '../Panel';
+import Blank from '@/components/generic/Blank';
+import Panel, { innerBreakPoint } from '../Panel';
 import { getColumns } from '../columns';
 import { Dashboard } from '@srating-io/types';
 import { Dates } from '@esmalley/ts-utils';
@@ -68,7 +69,7 @@ const Revenue = () => {
   const revenue = useAppSelector((state) => state.dashboardReducer.revenue);
 
   if (!revenue || 'error' in revenue) {
-    return <Empty message = 'Nothing to show yet.' />;
+    return <Blank text = 'Nothing to show yet.' />;
   }
 
   const data = revenue as Exclude<Dashboard.revenueResults, { error: string }>;
@@ -155,7 +156,7 @@ const Revenue = () => {
               YAxisLabel = 'Started'
               YAxisProps = {{ allowDecimals: false, width: 70 }}
             />
-            : <Empty message = 'No subscriptions started in the last 30 days.' />
+            : <Blank text = 'No subscriptions started in the last 30 days.' />
         }
       </Paper>
 
@@ -177,7 +178,7 @@ const Revenue = () => {
               defaultEmpty = ''
               sessionStorageKey = 'dashboard_renewals'
             />
-            : <Empty message = 'Nothing due in the next 30 days.' />
+            : <Blank text = 'Nothing due in the next 30 days.' />
         }
       </Paper>
 
@@ -199,7 +200,7 @@ const Revenue = () => {
               defaultEmpty = ''
               sessionStorageKey = 'dashboard_trials'
             />
-            : <Empty message = 'No trials running.' />
+            : <Blank text = 'No trials running.' />
         }
       </Paper>
 
@@ -221,7 +222,7 @@ const Revenue = () => {
               defaultEmpty = ''
               sessionStorageKey = 'dashboard_plans'
             />
-            : <Empty message = 'No plans configured.' />
+            : <Blank text = 'No plans configured.' />
         }
       </Paper>
     </>
