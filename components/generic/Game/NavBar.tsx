@@ -1,13 +1,11 @@
 'use client';
 
 import { getHeaderHeight, getMarginTop } from './Header/ClientWrapper';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useAppSelector } from '@/redux/hooks';
 import HelperGame from '@/components/helpers/Game';
-import { setDataKey } from '@/redux/features/game-slice';
-import { startTransition } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { Style } from '@esmalley/ts-utils';
-import { Tab, useTheme } from '@esmalley/react-material-ui';
+import { useNavigation } from '@/components/hooks/useNavigation';
+import NavTabs from '@/components/generic/NavTabs';
+import { TabOption, Tabs, useTheme } from '@esmalley/react-material-ui';
 
 
 const getNavHeaderHeight = () => {
@@ -19,10 +17,8 @@ const getSubNavHeaderHeight = () => 48;
 export { getNavHeaderHeight, getSubNavHeaderHeight };
 
 const NavBar = () => {
-  const dispatch = useAppDispatch();
+  const navigation = useNavigation();
   const theme = useTheme();
-  const router = useRouter();
-  const pathName = usePathname();
 
   const game = useAppSelector((state) => state.gameReducer.game);
 
@@ -33,124 +29,53 @@ const NavBar = () => {
   const view = useAppSelector((state) => state.gameReducer.view) || (Game.isInProgress() || Game.isFinal() ? 'game_details' : 'matchup');
   const subview = useAppSelector((state) => state.gameReducer.subview) || (view === 'game_details' ? 'boxscore' : null) || (view === 'trends' ? 'stat_compare' : null);
 
-  let tabOrder = ['matchup', 'trends'];
+  const tabs: TabOption<string>[] = [
+    { value: 'matchup', label: 'Matchup' },
+    { value: 'trends', label: 'Trends' },
+  ];
+
   if (Game.isInProgress() || Game.isFinal()) {
-    tabOrder = ['game_details', 'matchup', 'trends'];
+    tabs.unshift({ value: 'game_details', label: 'Game details' });
   }
 
-  const tabOptions = {
-    game_details: 'Game details',
-    trends: 'Trends',
-    matchup: 'Matchup',
-  };
+  let subTabs: TabOption<string>[] = [];
 
-  let subTabOptions = {};
   if (view === 'game_details') {
-    subTabOptions = {
-      charts: 'Charts',
-      boxscore: 'Boxscore',
-      pbp: 'Play by play',
-    };
+    subTabs = [
+      { value: 'boxscore', label: 'Boxscore' },
+      { value: 'charts', label: 'Charts' },
+      { value: 'pbp', label: 'Play by play' },
+    ];
   } else if (view === 'trends') {
-    subTabOptions = {
-      stat_compare: 'Stat compare',
-      previous_matchups: 'Prev. Matchups',
-      odds: 'Lines',
-      momentum: 'Momentum',
-    };
-  }
-
-  let subTabOrder: string[] = [];
-  if (view === 'game_details') {
-    subTabOrder = ['boxscore', 'charts', 'pbp'];
-  } else if (view === 'trends') {
-    subTabOrder = ['stat_compare', 'previous_matchups', 'odds', 'momentum'];
+    subTabs = [
+      { value: 'stat_compare', label: 'Stat compare' },
+      { value: 'previous_matchups', label: 'Prev. Matchups' },
+      { value: 'odds', label: 'Lines' },
+      { value: 'momentum', label: 'Momentum' },
+    ];
   }
 
   const backgroundColor = theme.header.main;
 
-  const handleTabClick = (e, value) => {
-    const newView = value;
-
-    if (newView !== view) {
-      dispatch(setDataKey({ key: 'view', value: newView }));
-      dispatch(setDataKey({ key: 'subview', value: null }));
-      dispatch(setDataKey({ key: 'loadingView', value: true }));
-
-      const current = new URLSearchParams(window.location.search);
-      current.set('view', newView);
-      current.delete('subview');
-
-      window.history.replaceState(null, '', `?${current.toString()}`);
-
-      // use pushState if we want to add to back button history
-      // window.history.pushState(null, '', `?${current.toString()}`);
-
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-
-      startTransition(() => {
-        router.replace(`${pathName}${query}`);
-      });
-    }
-  };
-
-
-  const handleSubTabClick = (e, value) => {
-    const newSubView = value;
-
-    if (newSubView !== subview) {
-      dispatch(setDataKey({ key: 'subview', value: newSubView }));
-      dispatch(setDataKey({ key: 'loadingView', value: true }));
-
-      const current = new URLSearchParams(window.location.search);
-      current.set('subview', newSubView);
-
-      window.history.replaceState(null, '', `?${current.toString()}`);
-
-      // use pushState if we want to add to back button history
-      // window.history.pushState(null, '', `?${current.toString()}`);
-
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-
-      startTransition(() => {
-        router.replace(`${pathName}${query}`);
-      });
-    }
-  };
-
-
-  const tabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < tabOrder.length; i++) {
-    tabs.push(
-      <Tab key = {tabOrder[i]} value = {tabOrder[i]} selected = {tabOrder[i] === view} title = {tabOptions[tabOrder[i]]} containerStyle={{ backgroundColor }} onClick = {handleTabClick} />,
-    );
-  }
-
-  const subTabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < subTabOrder.length; i++) {
-    subTabs.push(
-      <Tab key = {subTabOrder[i]} value = {subTabOrder[i]} selected = {subTabOrder[i] === subview} title = {subTabOptions[subTabOrder[i]]} onClick = {handleSubTabClick} />,
-    );
-  }
-
-  const divStyle = Style.getStyleClassName({
-    ...Style.getNavBar(),
-    backgroundColor,
-    top: getMarginTop() + getHeaderHeight(),
-  });
-
   return (
     <>
-      <div className={divStyle}>
-        {tabs}
-      </div>
-      <div style = {{ marginTop: getNavHeaderHeight(), width: '100%', display: 'flex', justifyContent: 'center', overflowX: 'scroll', overflowY: 'hidden', scrollbarWidth: 'none' }}>
-        {subTabs}
-      </div>
+      <NavTabs
+        options = {tabs}
+        value = {view}
+        onChange = {(value) => navigation.gameView({ view: value })}
+        ariaLabel = 'Game views'
+        backgroundColor = {backgroundColor}
+        top = {getMarginTop() + getHeaderHeight()}
+      />
+      <Tabs
+        // a new view brings a new row, which should not scroll over from the old one
+        key = {view}
+        options = {subTabs}
+        value = {subview}
+        onChange = {(value) => navigation.gameView({ subview: value })}
+        ariaLabel = 'Game details'
+        style = {{ marginTop: getNavHeaderHeight(), width: '100%', justifyContent: 'safe center' }}
+      />
     </>
   );
 };

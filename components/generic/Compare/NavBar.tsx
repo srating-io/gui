@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useTransition } from 'react';
+import React from 'react';
 import { getBreakPoint, getHeaderHeight, getMarginTop } from './Header/ClientWrapper';
 
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { usePathname, useRouter } from 'next/navigation';
+import { useNavigation } from '@/components/hooks/useNavigation';
 import { setDataKey } from '@/redux/features/compare-slice';
 
 
@@ -16,7 +16,7 @@ import CalendarViewMonthIcon from '@esmalley/react-material-icons/CalendarViewMo
 import { useScrollContext } from '@/contexts/scrollContext';
 import Organization from '@/components/helpers/Organization';
 import { Style } from '@esmalley/ts-utils';
-import { IconButton, Tab, Tooltip, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { IconButton, TabOption, Tabs, Tooltip, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 // import GroupsIcon from '@esmalley/react-material-icons/Groups';
 // import StadiumIcon from '@esmalley/react-material-icons/Stadium';
 // import LocalAirportIcon from '@esmalley/react-material-icons/LocalAirport';
@@ -36,9 +36,7 @@ export { getNavHeaderHeight, getSubNavHeaderHeight };
 
 const NavBar = () => {
   const theme = useTheme();
-  const router = useRouter();
-  const pathName = usePathname();
-  const [isPending, startTransition] = useTransition();
+  const navigation = useNavigation();
   const dispatch = useAppDispatch();
   const navHeaderHeight = getNavHeaderHeight();
   const { width } = useWindowDimensions();
@@ -55,102 +53,24 @@ const NavBar = () => {
   const topPlayersOnly = useAppSelector((state) => state.compareReducer.topPlayersOnly);
 
 
-  const tabOptions = {
-    team: 'Team',
-    player: 'Players',
-    trends: 'Trends',
-  };
+  const tabs = [
+    { value: 'team', label: 'Team' },
+    { value: 'player', label: 'Players' },
+    { value: 'trends', label: 'Trends' },
+  ];
 
-  const tabOrder: string[] = ['team', 'player', 'trends'];
+  const subTabs: TabOption<string>[] = view === 'trends' ? [
+    { value: 'stat_compare', label: 'Stat compare' },
+    { value: 'previous_matchups', label: 'Prev. Matchups' },
+  ] : [];
 
-  let subTabOptions = {};
-  if (view === 'trends') {
-    subTabOptions = {
-      stat_compare: 'Stat compare',
-      previous_matchups: 'Prev. Matchups',
-    };
-  }
-
-  let subTabOrder: string[] = [];
-  if (view === 'trends') {
-    subTabOrder = ['stat_compare', 'previous_matchups'];
-  }
-
-
-  const handleView = (e, value) => {
-    const newView = value;
-
-    if (newView !== view) {
-      dispatch(setDataKey({ key: 'view', value: newView }));
-      dispatch(setDataKey({ key: 'subview', value: null }));
-      dispatch(setDataKey({ key: 'loadingView', value: true }));
-      dispatch(setDataKey({ key: 'scrollTop', value: 0 }));
-
-      const current = new URLSearchParams(window.location.search);
-      current.set('view', newView);
-      current.delete('subview');
-
-      window.history.replaceState(null, '', `?${current.toString()}`);
-
-      // use pushState if we want to add to back button history
-      // window.history.pushState(null, '', `?${current.toString()}`);
-
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-
-      startTransition(() => {
-        router.replace(`${pathName}${query}`);
-      });
+  const handleSubView = (newSubView: string | null) => {
+    if (scrollRef && scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
     }
+
+    navigation.compareView({ subview: newSubView });
   };
-
-  const handleSubView = (e, value) => {
-    const newSubView = value;
-
-    if (newSubView !== view) {
-      dispatch(setDataKey({ key: 'subview', value: newSubView }));
-      dispatch(setDataKey({ key: 'loadingView', value: true }));
-      dispatch(setDataKey({ key: 'scrollTop', value: 0 }));
-
-      const current = new URLSearchParams(window.location.search);
-      if (newSubView) {
-        current.set('subview', newSubView);
-      } else {
-        current.delete('subview');
-      }
-
-      window.history.replaceState(null, '', `?${current.toString()}`);
-
-      // use pushState if we want to add to back button history
-      // window.history.pushState(null, '', `?${current.toString()}`);
-
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-
-      if (scrollRef && scrollRef.current) {
-        scrollRef.current.scrollTop = 0;
-      }
-
-      startTransition(() => {
-        router.replace(`${pathName}${query}`);
-      });
-    }
-  };
-
-
-  const tabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < tabOrder.length; i++) {
-    tabs.push(<Tab key = {tabOrder[i]} value = {tabOrder[i]} selected = {tabOrder[i] === view} title = {tabOptions[tabOrder[i]]} onClick = {handleView} />);
-  }
-
-  const subTabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < subTabOrder.length; i++) {
-    subTabs.push(
-      <Tab key = {subTabOrder[i]} value = {subTabOrder[i]} selected = {subTabOrder[i] === subview} title = {subTabOptions[subTabOrder[i]]} onClick = {handleSubView} />,
-    );
-  }
 
 
   let minSubBarWidth = 75;
@@ -178,11 +98,8 @@ const NavBar = () => {
     backgroundColor: theme.background.main,
     height: getSubNavHeaderHeight(),
     width: '100%',
-    display: 'flex',
-    justifyContent: 'center',
-    overflowX: 'scroll',
-    overflowY: 'hidden',
-    scrollbarWidth: 'none',
+    // plain center cuts the first tabs off when the row overflows
+    justifyContent: 'safe center',
     top: getHeaderHeight() + getSubNavHeaderHeight() + getMarginTop() + 8,
     left: 0,
     right: 0,
@@ -195,17 +112,14 @@ const NavBar = () => {
 
 
   middleButtons.push(
-    <div key = {'middle-button-div-compare'} style = {{
-      width: '100%',
-      display: 'flex',
-      justifyContent: 'center',
-      top: getMarginTop() + getHeaderHeight(),
-      overflowX: 'scroll',
-      overflowY: 'hidden',
-      scrollbarWidth: 'none',
-    }}>
-      {tabs}
-    </div>,
+    <Tabs
+      key = 'compare-views'
+      options = {tabs}
+      value = {view}
+      onChange = {(value) => navigation.compareView({ view: value })}
+      ariaLabel = 'Compare views'
+      style = {{ width: '100%', justifyContent: 'safe center' }}
+    />,
   );
 
   if (view === 'team') {
@@ -215,7 +129,7 @@ const NavBar = () => {
       <Tooltip onClickRemove key = {'table-button'} text = {subview === 'table' ? 'View compare mode' : 'View table mode'}>
         <IconButton
           value = 'table-card-button'
-          onClick = {(e) => handleSubView(e, subview === 'table' ? null : 'table')}
+          onClick = {() => handleSubView(subview === 'table' ? null : 'table')}
           icon = {<CalendarViewMonthIcon style = {{ fontSize: 24, color: theme[(subview === 'table' ? 'success' : 'primary')].main }} />}
         />
       </Tooltip>,
@@ -256,10 +170,8 @@ const NavBar = () => {
         </div>
       </div>
       {
-      subTabOrder.length ?
-        <div style = {subHeaderStyle}>
-          {subTabs}
-        </div>
+      subTabs.length ?
+        <Tabs options = {subTabs} value = {subview} onChange = {handleSubView} ariaLabel = 'Compare trends' style = {subHeaderStyle} />
         : ''
       }
     </>

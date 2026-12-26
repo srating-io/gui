@@ -13,7 +13,7 @@ import DraftRecap from './DraftRecap';
 import Trends from './Trends';
 import Summary from './Summary';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Tab, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Tabs, Typography, useTheme } from '@esmalley/react-material-ui';
 
 
 const VIEWS = {
@@ -25,11 +25,11 @@ const VIEWS = {
 };
 
 const TABS = [
-  { value: VIEWS.OVERVIEW, title: 'Overview' },
-  { value: VIEWS.SCHEDULE, title: 'Schedule' },
-  { value: VIEWS.DRAFT, title: 'Draft recap' },
-  { value: VIEWS.TRENDS, title: 'Trends' },
-  { value: VIEWS.LEAGUE, title: 'League' },
+  { value: VIEWS.OVERVIEW, label: 'Overview' },
+  { value: VIEWS.SCHEDULE, label: 'Schedule' },
+  { value: VIEWS.DRAFT, label: 'Draft recap' },
+  { value: VIEWS.TRENDS, label: 'Trends' },
+  { value: VIEWS.LEAGUE, label: 'League' },
 ];
 
 
@@ -125,17 +125,7 @@ const Client = () => {
     <div style={{ padding: 5, maxWidth: 1200, margin: 'auto' }}>
       {/* The tabs sit above everything. Below the roster they were far enough down the page that
           switching one moved them, which read as the page jumping. */}
-      <div style = {{ textAlign: 'center' }}>
-        {TABS.map((tab) => (
-          <Tab
-            key = {tab.value}
-            title = {tab.title}
-            value = {tab.value}
-            selected = {selected === tab.value}
-            onClick = {() => handleView(tab.value)}
-          />
-        ))}
-      </div>
+      <Tabs options = {TABS} value = {selected} onChange = {handleView} ariaLabel = 'Entry views' style = {{ justifyContent: 'safe center' }} />
 
       {getTabContents()}
     </div>

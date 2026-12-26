@@ -21,7 +21,7 @@ import { ChartCorrelationMatrix, ChartHistogram, ChartScatter, CorrelationMeasur
 import { Arithmetic, Arrayifier, Color, Objector, Style } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import {
-  CustomDecorateHeaderRow, CustomDecorateRows, defaultSortOrderType, LinearProgress, Paper, Tab, Td, Th, Tooltip, Tr, Typography, useTheme, useWindowDimensions, VirtualTable,
+  CustomDecorateHeaderRow, CustomDecorateRows, defaultSortOrderType, LinearProgress, Paper, Tabs, Td, Th, Tooltip, Tr, Typography, useTheme, useWindowDimensions, VirtualTable,
 } from '@esmalley/react-material-ui';
 import { Basketball, Football } from '@srating-io/types';
 
@@ -1364,27 +1364,19 @@ const Client = ({ generated, organization_id, division_id, season, view }) => {
     return getScatterAxes().xKey;
   };
 
-  const handleChart = (e, value) => {
-    if (value !== selectedChart) {
-      dispatch(setDataKey({ key: 'chart', value }));
-    }
+  const handleChart = (value: string) => {
+    dispatch(setDataKey({ key: 'chart', value }));
   };
 
   const getChartTabs = () => {
     return (
-      <div style = {{ display: 'flex', justifyContent: 'center', overflowX: 'scroll', overflowY: 'hidden', scrollbarWidth: 'none' }}>
-        {chartTabs.map((tab) => {
-          return (
-            <Tab
-              key = {tab.value}
-              value = {tab.value}
-              title = {width < 600 ? tab.short : tab.title}
-              selected = {tab.value === selectedChart}
-              onClick = {handleChart}
-            />
-          );
-        })}
-      </div>
+      <Tabs
+        options = {chartTabs.map((tab) => ({ value: tab.value, label: width < 600 ? tab.short : tab.title }))}
+        value = {selectedChart}
+        onChange = {handleChart}
+        ariaLabel = 'Charts'
+        style = {{ justifyContent: 'safe center' }}
+      />
     );
   };
 

@@ -1,14 +1,11 @@
 'use client';
 
-import { useTransition } from 'react';
-
-import { usePathname, useRouter } from 'next/navigation';
 import { getHeaderHeight, getMarginTop } from './Header/ClientWrapper';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { setDataKey } from '@/redux/features/team-slice';
+import { useAppSelector } from '@/redux/hooks';
+import { useNavigation } from '@/components/hooks/useNavigation';
+import NavTabs from '@/components/generic/NavTabs';
 import SubNavBar from './SubNavbar';
-import { Style } from '@esmalley/ts-utils';
-import { Tab, useTheme } from '@esmalley/react-material-ui';
+import { useTheme } from '@esmalley/react-material-ui';
 
 
 const getNavHeaderHeight = () => {
@@ -26,72 +23,31 @@ export { getNavHeaderHeight };
  * React then had to throw away and regenerate.
  */
 const NavBar = ({ view: serverView }: { view?: string }) => {
-  const dispatch = useAppDispatch();
+  const navigation = useNavigation();
   const theme = useTheme();
-  const router = useRouter();
-  const pathName = usePathname();
-  const [isPending, startTransition] = useTransition();
-
   const storeView = useAppSelector((state) => state.teamReducer.view);
 
   // the selector is read first on purpose - putting it after `||` would call a hook conditionally
   const view = serverView || storeView || 'schedule';
 
-  const tabOrder = ['schedule', 'stats', 'trends'];
-
-  const tabOptions = {
-    schedule: 'Schedule',
-    stats: 'Stats / Roster',
-    trends: 'Trends',
-  };
+  const tabs = [
+    { value: 'schedule', label: 'Schedule' },
+    { value: 'stats', label: 'Stats / Roster' },
+    { value: 'trends', label: 'Trends' },
+  ];
 
   const backgroundColor = theme.header.main;
 
-  const handleTabClick = (e, value) => {
-    const newView = value;
-
-    if (newView !== view) {
-      dispatch(setDataKey({ key: 'view', value: newView }));
-      dispatch(setDataKey({ key: 'subview', value: null }));
-      dispatch(setDataKey({ key: 'loadingView', value: true }));
-
-      const current = new URLSearchParams(window.location.search);
-      current.set('view', newView);
-      current.delete('subview');
-
-      window.history.replaceState(null, '', `?${current.toString()}`);
-
-      // use pushState if we want to add to back button history
-      // window.history.pushState(null, '', `?${current.toString()}`);
-
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-
-      startTransition(() => {
-        router.replace(`${pathName}${query}`);
-      });
-    }
-  };
-
-  const tabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < tabOrder.length; i++) {
-    tabs.push(
-      <Tab key = {tabOrder[i]} value = {tabOrder[i]} selected = {tabOrder[i] === view} title = {tabOptions[tabOrder[i]]} containerStyle={{ backgroundColor }} onClick = {handleTabClick} />,
-    );
-  }
-
-  const divStyle = Style.getStyleClassName({
-    ...Style.getNavBar(),
-    backgroundColor,
-    top: getMarginTop() + getHeaderHeight(),
-  });
-
   return (
     <>
-      <div className={divStyle}>
-        {tabs}
-      </div>
+      <NavTabs
+        options = {tabs}
+        value = {view}
+        onChange = {(value) => navigation.teamView({ view: value })}
+        ariaLabel = 'Team views'
+        backgroundColor = {backgroundColor}
+        top = {getMarginTop() + getHeaderHeight()}
+      />
       <SubNavBar view = {view} />
     </>
   );

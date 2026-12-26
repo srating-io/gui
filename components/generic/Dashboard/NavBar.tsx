@@ -3,7 +3,7 @@
 import { useAppSelector } from '@/redux/hooks';
 import { Style } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Tab, useTheme } from '@esmalley/react-material-ui';
+import { Tabs, useTheme } from '@esmalley/react-material-ui';
 import BackButton from '@/components/generic/BackButton';
 
 const getNavHeaderHeight = () => {
@@ -26,26 +26,18 @@ const NavBar = () => {
   const view = useAppSelector((state) => state.dashboardReducer.view) || 'overview';
   const audit_gui_id = useAppSelector((state) => state.dashboardReducer.audit_gui_id);
 
-  const tabOrder = ['overview', 'errors', 'logs', 'traffic', 'revenue', 'keys', 'dictionary'];
-
-  const tabOptions = {
-    overview: 'Overview',
-    errors: 'Errors',
-    logs: 'Logs',
-    traffic: 'API traffic',
-    revenue: 'Revenue',
-    keys: 'API keys',
-    dictionary: 'Dictionary',
-  };
+  const tabs = [
+    { value: 'overview', label: 'Overview' },
+    { value: 'errors', label: 'Errors' },
+    { value: 'logs', label: 'Logs' },
+    { value: 'traffic', label: 'API traffic' },
+    { value: 'revenue', label: 'Revenue' },
+    { value: 'keys', label: 'API keys' },
+    { value: 'dictionary', label: 'Dictionary' },
+  ];
 
 
-  const handleTabClick = (e, value) => {
-    const newView = value;
-
-    if (newView === view) {
-      return;
-    }
-
+  const handleView = (newView: string) => {
     if (newView === 'dictionary') {
       navigation.getRouter().push('/dictionary');
       return;
@@ -53,14 +45,6 @@ const NavBar = () => {
 
     navigation.dashboardView({ view: newView });
   };
-
-  const tabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < tabOrder.length; i++) {
-    tabs.push(
-      <Tab key = {tabOrder[i]} value = {tabOrder[i]} selected = {tabOrder[i] === view} title = {tabOptions[tabOrder[i]]} onClick = {handleTabClick} />,
-    );
-  }
 
   /**
    * The error panel is the only one that drills into a row, so it is the only one with somewhere to
@@ -86,20 +70,17 @@ const NavBar = () => {
   };
 
   const tabsStyle: React.CSSProperties = {
-    display: 'flex',
     flex: '1 1 auto',
     minWidth: 0,
-    justifyContent: 'center',
-    overflowX: 'scroll',
-    overflowY: 'hidden',
-    scrollbarWidth: 'none',
+    // plain center cuts the first tabs off when the row overflows
+    justifyContent: 'safe center',
   };
 
   return (
     <>
       <div className={divStyle}>
         <div style = {slotStyle}>{showBack ? <BackButton /> : ''}</div>
-        <div style = {tabsStyle}>{tabs}</div>
+        <Tabs options = {tabs} value = {view} onChange = {handleView} ariaLabel = 'Dashboard panels' style = {tabsStyle} />
         <div style = {slotStyle}></div>
       </div>
     </>

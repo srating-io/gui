@@ -8,7 +8,7 @@ import LaunchIcon from '@esmalley/react-material-icons/Launch';
 
 import { setLoading } from '@/redux/features/loading-slice';
 import { useAppDispatch } from '@/redux/hooks';
-import { CodeBlock, Paper, Tab, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { CodeBlock, Paper, Tabs, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
 import { getColumns, getMaxWidth } from '../Home/ContentsWrapper';
 
@@ -193,17 +193,13 @@ const Contents = () => {
 
       <section id = {CONNECT_ID} style = {sectionStyle}>
         {getHeading('Connect', 'It is a remote MCP server: streamable HTTP, no authentication. Pick your assistant.')}
-        <div style = {{ display: 'flex', flexWrap: 'wrap', borderBottom: `1px solid ${theme.grey[theme.mode === 'dark' ? 800 : 300]}`, margin: '0px 0px 14px 0px' }}>
-          {clients.map((row) => (
-            <Tab
-              key = {row.value}
-              title = {row.title}
-              value = {row.value}
-              selected = {row.value === client}
-              onClick = {() => { setClient(row.value); }}
-            />
-          ))}
-        </div>
+        <Tabs
+          options = {clients.map((row) => ({ value: row.value, label: row.title }))}
+          value = {client}
+          onChange = {setClient}
+          ariaLabel = 'Assistants'
+          style = {{ flexWrap: 'wrap', borderBottom: `1px solid ${theme.grey[theme.mode === 'dark' ? 800 : 300]}`, margin: '0px 0px 14px 0px' }}
+        />
         <Typography type = 'body1' style = {{ color: theme.text.secondary, maxWidth: 680, margin: '0px 0px 10px 0px' }}>{selected.steps}</Typography>
         {selected.code ? <div style = {{ maxWidth: 680 }}><CodeBlock code = {selected.code} lang = {selected.lang} /></div> : ''}
         <Typography type = 'body2' style = {{ color: theme.text.secondary, margin: '12px 0px 0px 0px' }}>

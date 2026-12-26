@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Tab, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { Tabs, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
 import Api from './Tour/Api';
 import Assistants from './Tour/Assistants';
@@ -77,17 +77,14 @@ const Tour = ({ path }: { path: string }) => {
         Pick one. Every chart below is the one the live page draws, on numbers from a real season.
       </Typography>
 
-      <div style = {{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', borderBottom: `1px solid ${theme.grey[theme.mode === 'dark' ? 800 : 300]}` }}>
-        {tabs.map((tab) => (
-          <Tab
-            key = {tab.value}
-            title = {narrow ? tab.short : tab.title}
-            value = {tab.value}
-            selected = {tab.value === selected}
-            onClick = {() => { setSelected(tab.value); }}
-          />
-        ))}
-      </div>
+      <Tabs
+        options = {tabs.map((tab) => ({ value: tab.value, label: narrow ? tab.short : tab.title }))}
+        value = {selected}
+        onChange = {setSelected}
+        ariaLabel = 'Tools'
+        // wraps rather than scrolls, so every tool stays named on a phone
+        style = {{ justifyContent: 'center', flexWrap: 'wrap', borderBottom: `1px solid ${theme.grey[theme.mode === 'dark' ? 800 : 300]}` }}
+      />
 
       {getSelected()}
     </div>

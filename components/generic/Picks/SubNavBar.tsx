@@ -6,7 +6,8 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setLoading } from '@/redux/features/loading-slice';
 import { Style } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Button, Modal, Tab, Typography, useTheme } from '@esmalley/react-material-ui';
+import NavTabs from '@/components/generic/NavTabs';
+import { Button, Modal, Typography, useTheme } from '@esmalley/react-material-ui';
 
 const getHeaderHeight = () => {
   return 48;
@@ -22,13 +23,11 @@ const SubNavBar = () => {
 
   const view = useAppSelector((state) => state.picksReducer.view);
 
-  const tabOptions = {
-    stats: 'Stats',
-    calculator: 'Calculator',
-    picks: 'Projections',
-  };
-
-  const tabOrder = ['picks', 'calculator', 'stats'];
+  const tabs = [
+    { value: 'picks', label: 'Projections' },
+    { value: 'calculator', label: 'Calculator' },
+    { value: 'stats', label: 'Stats' },
+  ];
 
   const [showLockedDialog, setShowLockedDialog] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -51,11 +50,6 @@ const SubNavBar = () => {
     right: 0,
   };
 
-  const tabs: React.JSX.Element[] = [];
-  for (let i = 0; i < tabOrder.length; i++) {
-    tabs.push(<Tab key = {tabOrder[i]} selected = {tabOrder[i] === view} title = {tabOptions[tabOrder[i]]} value = {tabOrder[i]} onClick={(e) => handleTabClick(e, tabOrder[i])} />);
-  }
-
   const handleSubscribe = () => {
     dispatch(setLoading(true));
     startTransition(() => {
@@ -67,39 +61,31 @@ const SubNavBar = () => {
   const handleLiveWinRate = () => {
     dispatch(setLoading(true));
     setShowLockedDialog(false);
-    handleTabClick(null, 'stats');
+    handleView('stats');
   };
 
   const handleCloseLockedDialog = () => {
     setShowLockedDialog(false);
   };
 
-  const handleTabClick = (e, value) => {
+  const handleView = (value: string) => {
     setShowLockedDialog(false);
     if ((value === 'calculator' || value === 'picks') && !calcAccess) {
       setShowLockedDialog(true);
       return;
     }
 
-    const newView = value;
-
     navigation.picksView({
-      view: newView,
+      view: value,
       scrollTop: 0,
     });
   };
-
-  const divStyle = Style.getStyleClassName({
-    ...Style.getNavBar(),
-  });
 
 
   return (
     <div style = {subHeaderStyle}>
 
-      <div className={divStyle}>
-        {tabs}
-      </div>
+      <NavTabs options = {tabs} value = {view} onChange = {handleView} ariaLabel = 'Projection views' />
 
       {/* <div style = {{'minWidth': minSubBarWidth, 'display': 'flex', 'alignItems': 'center'}}>
         <AdditionalOptions />

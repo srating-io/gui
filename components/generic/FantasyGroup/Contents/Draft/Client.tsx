@@ -11,7 +11,7 @@ import MyPicks from './MyPicks';
 import PrePicks from './PrePicks';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { setDataKey } from '@/redux/features/fantasy_group-slice';
-import { Button, Columns, LinearProgress, Tab, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { Button, Columns, LinearProgress, Tabs, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
 
 
@@ -58,22 +58,23 @@ const Client = ({ fantasy_group_id, rankingGrant, rankingCareerActiveGrant }) =>
   const isPrePicks = subview === 'pre_picks';
 
   const getTopTabs = () => {
-    if (width <= 475) {
-      return (
-        <div style = {{ textAlign: 'center' }}>
-          <Tab key = {'draft-board'} title = {'Draft board'} value = {'draft_board'} selected = {subview === 'draft_board'} onClick={() => dispatch(setDataKey({ key: 'subview', value: 'draft_board' }))}/>
-          <Tab key = {'draft-zone'} title = {'Draft zone'} value = {'draft_zone'} selected = {subview === 'draft_zone'} onClick={() => dispatch(setDataKey({ key: 'subview', value: 'draft_zone' }))}/>
-          <Tab key = {'pre-picks'} title = {'Pre-picks'} value = {'pre_picks'} selected = {isPrePicks} onClick={() => dispatch(setDataKey({ key: 'subview', value: 'pre_picks' }))}/>
-        </div>
-      );
-    }
+    const handleSubview = (value: string) => dispatch(setDataKey({ key: 'subview', value }));
 
-    return (
-      <div style = {{ textAlign: 'center' }}>
-        <Tab key = {'draft'} title = {'Draft'} value = {'draft'} selected = {!isPrePicks} onClick={() => isPrePicks && dispatch(setDataKey({ key: 'subview', value: 'draft_board' }))}/>
-        <Tab key = {'pre-picks'} title = {'Pre-draft picks'} value = {'pre_picks'} selected = {isPrePicks} onClick={() => dispatch(setDataKey({ key: 'subview', value: 'pre_picks' }))}/>
-      </div>
-    );
+    // a phone shows the board and the zone one at a time, anything wider fits both under one tab
+    const isNarrow = width <= 475;
+
+    const tabs = isNarrow ? [
+      { value: 'draft_board', label: 'Draft board' },
+      { value: 'draft_zone', label: 'Draft zone' },
+      { value: 'pre_picks', label: 'Pre-picks' },
+    ] : [
+      { value: 'draft_board', label: 'Draft' },
+      { value: 'pre_picks', label: 'Pre-draft picks' },
+    ];
+
+    const selected = isNarrow || isPrePicks ? subview : 'draft_board';
+
+    return <Tabs options = {tabs} value = {selected} onChange = {handleSubview} ariaLabel = 'Draft views' style = {{ justifyContent: 'safe center' }} />;
   };
 
   const getPrePicks = () => {

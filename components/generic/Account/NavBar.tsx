@@ -1,9 +1,9 @@
 'use client';
 
 import { useAppSelector } from '@/redux/hooks';
-import { Style } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Tab, useTheme } from '@esmalley/react-material-ui';
+import NavTabs from '@/components/generic/NavTabs';
+import { useTheme } from '@esmalley/react-material-ui';
 
 const getNavHeaderHeight = () => {
   return 48;
@@ -16,42 +16,20 @@ const NavBar = () => {
   const navigation = useNavigation();
 
   const view = useAppSelector((state) => state.userReducer.view) || 'subscriptions';
-  const tabOrder = ['subscriptions', 'fantasy', 'settings'];
-
-  const tabOptions = {
-    subscriptions: 'Subscriptions',
-    fantasy: 'Fantasy',
-    settings: 'Settings',
-  };
-
-  const handleTabClick = (e, value) => {
-    const newView = value;
-
-    if (newView !== view) {
-      navigation.userView({ view: newView });
-    }
-  };
-
-  const tabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < tabOrder.length; i++) {
-    tabs.push(
-      <Tab key = {tabOrder[i]} value = {tabOrder[i]} selected = {tabOrder[i] === view} title = {tabOptions[tabOrder[i]]} onClick = {handleTabClick} />,
-    );
-  }
-
-  const divStyle = Style.getStyleClassName({
-    ...Style.getNavBar(),
-    // top: getMarginTop() + getHeaderHeight(),
-    backgroundColor: theme.background.main,
-  });
+  const tabs = [
+    { value: 'subscriptions', label: 'Subscriptions' },
+    { value: 'fantasy', label: 'Fantasy' },
+    { value: 'settings', label: 'Settings' },
+  ];
 
   return (
-    <>
-      <div className={divStyle}>
-        {tabs}
-      </div>
-    </>
+    <NavTabs
+      options = {tabs}
+      value = {view}
+      onChange = {(value) => navigation.userView({ view: value })}
+      ariaLabel = 'Account views'
+      backgroundColor = {theme.background.main}
+    />
   );
 };
 
