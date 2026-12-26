@@ -1,10 +1,8 @@
 'use client';
 
-import CheckIcon from '@esmalley/react-material-icons/Check';
-import CheckBoxOutlineBlankIcon from '@esmalley/react-material-icons/CheckBoxOutlineBlank';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/display-slice';
-import { Modal, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
+import RadioModal from './RadioModal';
 
 
 /**
@@ -12,11 +10,9 @@ import { Modal, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
  * @param  {Object} props
  * @param  {Boolean} props.open
  * @param  {Function} props.closeHandler
- * @param  {Function} props.openHandler
  * @return {<Dialog>}
  */
-const SortPicker = ({ open, openHandler, closeHandler }) => {
-  const theme = useTheme();
+const SortPicker = ({ open, closeHandler }) => {
   const dispatch = useAppDispatch();
   const selected = useAppSelector((state) => state.displayReducer.picksSort);
 
@@ -35,33 +31,15 @@ const SortPicker = ({ open, openHandler, closeHandler }) => {
     },
   ];
 
-  const handleOpen = () => {
-    openHandler();
-  };
-
-  const handleClose = () => {
-    closeHandler();
-  };
-
   return (
-    <Modal
-      open={open}
-      onClose={handleClose}
-    >
-      <Typography type = 'h6'>Sort order</Typography>
-      {options.map((option) => (
-        <Tile
-          style = {{ padding: '5px 0px' }}
-          key={option.value}
-          icon = {option.value === selected ? <CheckIcon style = {{ fontSize: 24 }} /> : <CheckBoxOutlineBlankIcon style = {{ color: theme.info.main, fontSize: 24 }} />}
-          primary = {option.label}
-          onClick={() => {
-            dispatch(setDataKey({ key: 'picksSort', value: option.value }));
-            handleClose();
-          }}
-        />
-      ))}
-    </Modal>
+    <RadioModal
+      open = {open}
+      title = 'Sort order'
+      options = {options}
+      value = {selected}
+      onChange = {(value) => dispatch(setDataKey({ key: 'picksSort', value }))}
+      onClose = {closeHandler}
+    />
   );
 };
 

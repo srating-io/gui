@@ -1,21 +1,18 @@
 'use client';
 
-import CheckIcon from '@esmalley/react-material-icons/Check';
-import CheckBoxOutlineBlankIcon from '@esmalley/react-material-icons/CheckBoxOutlineBlank';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import Organization from '@/components/helpers/Organization';
 import { setDataKey } from '@/redux/features/display-slice';
-import { Modal, Tile, Typography, useTheme } from '@esmalley/react-material-ui';
+import RadioModal from './RadioModal';
 
 
 /**
  * RankPicker
  */
 const RankPicker = (
-  { open, closeHandler, openHandler } :
-  { open: boolean; closeHandler: () => void; openHandler: () => void },
+  { open, closeHandler } :
+  { open: boolean; closeHandler: () => void; },
 ) => {
-  const theme = useTheme();
   const dispatch = useAppDispatch();
 
   const selected = useAppSelector((state) => state.displayReducer.rank);
@@ -60,35 +57,16 @@ const RankPicker = (
     },
   ]);
 
-  const handleOpen = () => {
-    openHandler();
-  };
-
-  const handleClose = () => {
-    closeHandler();
-  };
-
   return (
-    <Modal
-      open={open}
-      onClose={handleClose}
-      aria-describedby="alert-dialog-rank-picker-description"
-    >
-      <Typography type = 'h6'>Rank metric</Typography>
-      <Typography type = 'caption' style = {{ color: theme.text.secondary }}>Pick which ranking # to display next to a team.</Typography>
-      {rankDisplayOptions.map((rankDisplayOption) => (
-        <Tile
-          style = {{ padding: '5px 0px' }}
-          key={rankDisplayOption.value}
-          icon = {rankDisplayOption.value === selected ? <CheckIcon style = {{ fontSize: 24 }} /> : <CheckBoxOutlineBlankIcon style = {{ fontSize: 24, color: theme.info.main }} />}
-          primary = {rankDisplayOption.label}
-          onClick={() => {
-            dispatch(setDataKey({ key: 'rank', value: rankDisplayOption.value }));
-            handleClose();
-          }}
-        />
-      ))}
-    </Modal>
+    <RadioModal
+      open = {open}
+      title = 'Rank metric'
+      description = 'Pick which ranking # to display next to a team.'
+      options = {rankDisplayOptions}
+      value = {selected}
+      onChange = {(value) => dispatch(setDataKey({ key: 'rank', value }))}
+      onClose = {closeHandler}
+    />
   );
 };
 

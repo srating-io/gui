@@ -57,8 +57,8 @@ const AdditionalOptions = () => {
         onClose={handleClose}
         options = {menuOptions}
       />
-      <SortPicker open = {sortPickerOpen} openHandler = {() => { setSortPickerOpen(true); }} closeHandler = {() => { setSortPickerOpen(false); }} />
-      <RankPicker open = {rankPickerOpen} openHandler = {() => { setRankPickerOpen(true); }} closeHandler = {() => { setRankPickerOpen(false); }} />
+      <SortPicker open = {sortPickerOpen} closeHandler = {() => { setSortPickerOpen(false); }} />
+      <RankPicker open = {rankPickerOpen} closeHandler = {() => { setRankPickerOpen(false); }} />
     </div>
   );
 };

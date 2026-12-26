@@ -44,7 +44,7 @@ const AdditionalOptions = () => {
         onClose={handleClose}
         options = {menuOptions}
       />
-      <RankPicker open = {rankPickerOpen} openHandler = {() => { setRankPickerOpen(true); }} closeHandler = {() => { setRankPickerOpen(false); }} />
+      <RankPicker open = {rankPickerOpen} closeHandler = {() => { setRankPickerOpen(false); }} />
     </div>
   );
 };
