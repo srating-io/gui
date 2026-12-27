@@ -6,6 +6,9 @@ import { Color } from '@esmalley/ts-utils';
 import { Team } from '@srating-io/types';
 import HelperGeneral from '@/components/helpers/General';
 
+/** The raw margin, the same column in both tables. */
+export const PLUS_MINUS_COLUMN: Column = { label: '+/-', key: 'plusMinus', hint: 'Points scored minus allowed in those minutes, the raw margin' };
+
 export type SortState = { key: string; descending: boolean };
 
 export type Column = { label: string; key: string; hint: string };
@@ -49,6 +52,8 @@ export const getShortNames = (players: {[player_id: string]: Team.LineupPlayer})
 export const formatRating = (value: number | null) => (value === null ? '-' : value.toFixed(1));
 
 export const formatNet = (value: number | null) => (value === null ? '-' : `${value > 0 ? '+' : ''}${value.toFixed(1)}`);
+
+export const formatPlusMinus = (value: number) => `${value > 0 ? '+' : ''}${value}`;
 
 export const getNetColor = (value: number | null) => {
   if (value === null || Math.abs(value) < 0.05) {

@@ -169,5 +169,8 @@ export const getRatings = (totals: LineupTotals) => {
   return { ortg, drtg, net: ortg !== null && drtg !== null ? ortg - drtg : null };
 };
 
+/** The raw point margin while on the floor. */
+export const getPlusMinus = (totals: LineupTotals) => totals.points - totals.opponent_points;
+
 /** The smaller of the two possession counts, the one a minimum should hold against. */
 export const getPossessions = (totals: LineupTotals) => Math.min(totals.possessions, totals.opponent_possessions);

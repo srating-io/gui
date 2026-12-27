@@ -5,10 +5,10 @@ import { Table, Tbody, Td, Thead, Tr, Typography, useTheme } from '@esmalley/rea
 import { Style } from '@esmalley/ts-utils';
 import { Team } from '@srating-io/types';
 import Url from '@/components/helpers/Url';
-import { combine, getOnOff, getPossessions, getRatings, LineupRow, LineupSize } from '@/components/helpers/Lineup';
+import { combine, getOnOff, getPlusMinus, getPossessions, getRatings, LineupRow, LineupSize } from '@/components/helpers/Lineup';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import {
-  Column, formatMinutes, formatNet, formatRating, getNetColor, getShortNames, PlayerRank, SortHead, SortState, sortRows,
+  Column, formatMinutes, formatNet, formatPlusMinus, formatRating, getNetColor, getShortNames, PlayerRank, PLUS_MINUS_COLUMN, SortHead, SortState, sortRows,
 } from './shared';
 import { useTableStyles } from '@/components/hooks/useTableStyles';
 
@@ -16,12 +16,16 @@ const getValue = (row: LineupRow, key: string): number | null => {
   if (key === 'minutes') {
     return row.seconds;
   }
+  if (key === 'plusMinus') {
+    return getPlusMinus(row);
+  }
   const ratings = getRatings(row);
   return ratings[key as keyof typeof ratings];
 };
 
 const COLUMNS: Column[] = [
   { label: 'Min', key: 'minutes', hint: 'Minutes on the floor together' },
+  PLUS_MINUS_COLUMN,
   { label: 'Offense', key: 'ortg', hint: 'Points scored per 100 possessions' },
   { label: 'Defense', key: 'drtg', hint: 'Points allowed per 100 possessions. Lower is better.' },
   { label: 'Net', key: 'net', hint: 'Points scored minus allowed per 100 possessions. Not adjusted for opponent or teammates.' },
@@ -107,6 +111,7 @@ const Lineups = (
                   </div>
                 </Td>
                 <Td style = {cellStyle}>{formatMinutes(row.seconds)}</Td>
+                <Td style = {cellStyle}>{formatPlusMinus(getPlusMinus(row))}</Td>
                 <Td style = {cellStyle}>{formatRating(ratings.ortg)}</Td>
                 <Td style = {cellStyle}>{formatRating(ratings.drtg)}</Td>
                 <Td style = {{ ...cellStyle, color: getNetColor(ratings.net), fontWeight: 600 }}>{formatNet(ratings.net)}</Td>
