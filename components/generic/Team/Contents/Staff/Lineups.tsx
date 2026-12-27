@@ -7,7 +7,7 @@ import Url from '@/components/helpers/Url';
 import { combine, getPossessions, getRatings, LineupRow, LineupSize } from '@/components/helpers/Lineup';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import {
-  Column, formatMinutes, formatNet, formatRating, getNetColor, getShortNames, SortHead, SortState, sortRows,
+  Column, formatMinutes, formatNet, formatRating, getNetColor, getShortNames, PlayerRank, SortHead, SortState, sortRows,
 } from './shared';
 import { useTableStyles } from '@/components/hooks/useTableStyles';
 
@@ -78,7 +78,7 @@ const Lineups = (
                           style = {{ cursor: 'pointer', whiteSpace: 'nowrap', textDecoration: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: 3 }}
                           onClick = {() => navigation.player(Url.player({ sport, player: { slug: players[player_id]?.slug, player_id } }))}
                         >
-                          {names[player_id] || 'Unknown'}
+                          <PlayerRank player = {players[player_id]} />{names[player_id] || 'Unknown'}
                         </span>
                       </span>
                     );
