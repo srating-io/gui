@@ -34,8 +34,7 @@ const TeamsRemaining = (
 
   return (
     <div>
-      <Typography type = 'h6'>Teams left</Typography>
-      <Paper style = {{ padding: 16 }}>
+      <Paper title = 'Teams left' style = {{ padding: 16 }}>
         <Typography type = 'body1'>
           {
             remaining !== null

@@ -3,6 +3,7 @@ import { Objector } from '@esmalley/ts-utils';
 import { TERMINOLOGY_ID } from '@srating-io/common';
 import { Fantasy, General } from '@srating-io/types';
 import { getCachedDataKey } from '@/components/generic/Ranking/Contents/Loader';
+import { isReleased } from '@/components/helpers/FantasyScoring';
 import TableColumns from '@/components/helpers/TableColumns';
 
 /**
@@ -46,7 +47,7 @@ export const getDraftedPlayerTeamSeasonIds = (
   for (const fantasy_entry_player_id in fantasy_entry_players) {
     const row = fantasy_entry_players[fantasy_entry_player_id];
 
-    if (!isFreeForAll || my_fantasy_entry_ids.has(row.fantasy_entry_id)) {
+    if (!isReleased(row) && (!isFreeForAll || my_fantasy_entry_ids.has(row.fantasy_entry_id))) {
       drafted_player_team_season_ids.add(row.player_team_season_id);
     }
   }

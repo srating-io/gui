@@ -80,7 +80,11 @@ const DraftRecap = () => {
   for (const fantasy_entry_player_id in fantasy_entry_players) {
     const fantasy_entry_player = fantasy_entry_players[fantasy_entry_player_id];
 
-    if (fantasy_entry_player.fantasy_entry_id !== fantasy_entry_id) {
+    // a swapped in player was never drafted
+    if (
+      fantasy_entry_player.fantasy_entry_id !== fantasy_entry_id ||
+      fantasy_entry_player.replaced_fantasy_entry_player_id
+    ) {
       continue;
     }
 

@@ -323,6 +323,8 @@ export default function GlobalError({
   if (typeof window !== 'undefined' && !reported && enabled) {
     reported = true;
     send(details);
+    // set by instrumentation-client; a chunk that a deploy deleted is fixed by loading the new build
+    (window as unknown as { reloadIfStale?: (thrown: unknown) => void }).reloadIfStale?.(error);
   }
 
   // a server error arrives stripped of its message and carrying only the digest, which is the one

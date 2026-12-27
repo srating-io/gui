@@ -1,10 +1,10 @@
 'use client';
 
 import { ChartResidual, ResidualPoint } from '@/components/generic/Chart';
+import HelperGame from '@/components/helpers/Game';
 import Odds from '@/components/helpers/Odds';
 import Url from '@/components/helpers/Url';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { Dates } from '@esmalley/ts-utils';
 import { Button, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Team } from '@srating-io/types';
 import { useNavigation } from '@/components/hooks/useNavigation';
@@ -64,7 +64,7 @@ const Accuracy = ({ games, team_id, organization_id }: { games: Team.getSchedule
 
       points.push({
         key: game.game_id,
-        label: `${Dates.format(game.start_datetime, 'M jS')} ${isHome ? 'vs' : '@'} ${opponentName}`,
+        label: `${new HelperGame({ game }).getStartDate()} ${isHome ? 'vs' : '@'} ${opponentName}`,
         predicted: +(isHome ? predictedHomeMargin : -predictedHomeMargin).toFixed(1),
         actual: isHome ? homeScore - awayScore : awayScore - homeScore,
       });

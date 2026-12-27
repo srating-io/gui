@@ -670,7 +670,10 @@ const Client = ({ generated, organization_id, division_id, season, view }) => {
   const customColumns = useAppSelector((state) => state.rankingReducer.customColumns);
   const career = useAppSelector((state) => state.rankingReducer.career);
   const career_active = useAppSelector((state) => state.rankingReducer.career_active);
-  const tableColumns = TableColumns.getViewableColumns({ organization_id, view, columnView, customColumns, positions, career: (career === 1 || career_active === 1) });
+  const tableColumns = TableColumns.withoutEmptyWab(
+    TableColumns.getViewableColumns({ organization_id, view, columnView, customColumns, positions, career: (career === 1 || career_active === 1) }),
+    allRows,
+  );
   const confChipsLength = getConferenceChips().length;
   const currentPath = Organization.getPath({ organizations, organization_id });
   const [tableHorizontalScroll, setTableHorizontalScroll] = useState(0);

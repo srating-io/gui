@@ -1,6 +1,8 @@
 'use client';
 
 import BackButton from '@/components/generic/BackButton';
+import EntityOptions from '@/components/generic/EntityOptions';
+import { TechnicalDetail } from '@/components/generic/TechnicalDetails';
 import { useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
 
@@ -32,7 +34,7 @@ const getMarginTop = () => {
 
 export { getBreakPoint, getHeaderHeight, getMarginTop };
 
-const ClientWrapper = ({ children }) => {
+const ClientWrapper = ({ children, details }: { children: React.ReactNode; details: TechnicalDetail[]; }) => {
   const theme = useTheme();
 
   const titleStyle: React.CSSProperties = {
@@ -53,8 +55,7 @@ const ClientWrapper = ({ children }) => {
           </div>
           {children}
           <div style = {{ display: 'flex', justifyContent: 'end', position: 'relative', alignItems: 'baseline' }}>
-            <div style = {{ width: 36 }}></div>
-            {/* <AdditionalOptions /> */}
+            <EntityOptions details = {details} />
           </div>
         </div>
       </div>

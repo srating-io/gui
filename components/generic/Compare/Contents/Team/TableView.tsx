@@ -23,7 +23,10 @@ const TableView = ({ statistic_rankings }) => {
   const numberOfTeams = Organization.getNumberOfTeams({ organization_id, division_id, season });
 
   const [view, setView] = useState<string>('composite');
-  const columns = TableColumns.getViewableColumns({ organization_id, view: 'team', columnView: view, customColumns: [], positions: [], career: false });
+  const columns = TableColumns.withoutEmptyWab(
+    TableColumns.getViewableColumns({ organization_id, view: 'team', columnView: view, customColumns: [], positions: [], career: false }),
+    Object.values(statistic_rankings || {}),
+  );
 
   for (let i = columns.length - 1; i >= 0; i--) {
     if (columns[i] === 'rank_delta_combo') {

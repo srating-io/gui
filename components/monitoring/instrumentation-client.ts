@@ -1,4 +1,5 @@
 import { report, setRoute } from '@/components/monitoring/report';
+import { reloadIfStale } from '@/components/monitoring/reloadStale';
 
 /**
  * Client instrumentation. Next runs this after the document loads and before hydration, which is
@@ -11,6 +12,9 @@ import { report, setRoute } from '@/components/monitoring/report';
 
 if (typeof window !== 'undefined') {
   try {
+    // global-error.tsx imports nothing, so it reaches this through the window
+    (window as unknown as { reloadIfStale?: typeof reloadIfStale }).reloadIfStale = reloadIfStale;
+
     window.addEventListener('error', (event) => {
       // `event.error` is the thrown value; for a cross origin script there is none and only the
       // message survives, which the reporter will drop as unactionable
@@ -19,6 +23,7 @@ if (typeof window !== 'undefined') {
 
     window.addEventListener('unhandledrejection', (event) => {
       report(event.reason, 'unhandled-rejection');
+      reloadIfStale(event.reason);
     });
   } catch {
     // instrumentation that breaks the page it is instrumenting is worse than none

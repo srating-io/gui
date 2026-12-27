@@ -1,6 +1,7 @@
 'use client';
 
 import HelperGame from '@/components/helpers/Game';
+import useDisplayTimeZone from '@/components/hooks/useDisplayTimeZone';
 import Url from '@/components/helpers/Url';
 import Indicator from '@/components/generic/Indicator';
 import Pin from '@/components/generic/Pin';
@@ -37,6 +38,7 @@ export const maxWidth = 750;
 const Tile = ({ game }) => {
   const navigation = useNavigation();
   const theme = useTheme();
+  const timeZone = useDisplayTimeZone();
 
   const scrollRef = useScrollContext();
   const { width } = useWindowDimensions();
@@ -76,7 +78,7 @@ const Tile = ({ game }) => {
     }
     return (
       <div style = {{ display: 'flex', justifyContent: 'space-between' }}>
-        <div><Typography style = {{ color: (Game.isInProgress() ? theme.info.dark : theme.text.secondary) }} type = 'overline'>{Game.getTime()}</Typography>{network}</div>
+        <div><Typography style = {{ color: (Game.isInProgress() ? theme.info.dark : theme.text.secondary) }} type = 'overline'>{Game.getTime(timeZone)}</Typography>{network}</div>
         <Pin game_id = {game.game_id} />
       </div>
     );

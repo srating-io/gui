@@ -223,7 +223,13 @@ class Conference extends Surface {
         <StructuredData data = {this.getStructuredData({ conference: data.conference })} />
         <ReduxWrapper team_season_conferences = {data.team_season_conferences} teams = {data.teams} statistic_rankings = {data.statistic_rankings} elos = {data.elos} view = {view} subview = {subview}>
           <PredictionLoader organization_id={organization_id} conference_id={conference_id} season={season} />
-          <HeaderClientWrapper>
+          <HeaderClientWrapper details = {[
+            { label: 'conference_id', value: conference_id },
+            { label: 'organization_id', value: organization_id },
+            { label: 'division_id', value: division_id },
+            { label: 'season', value: season },
+            { label: 'slug', value: conference.slug },
+          ]}>
             <HeaderServer organization_id={organization_id} division_id={division_id} conference_id = {conference_id} season = {season} />
           </HeaderClientWrapper>
           <NavBar view = {view} />

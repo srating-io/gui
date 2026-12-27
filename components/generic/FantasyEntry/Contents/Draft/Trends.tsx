@@ -3,7 +3,7 @@
 import { useAppSelector } from '@/redux/hooks';
 import Panel, { Empty } from '@/components/generic/Dashboard/Panel';
 import { ChartLine, getChartPalette } from '@/components/generic/Chart';
-import { isRotoScoring } from '@/components/helpers/FantasyScoring';
+import { getRankedDay, isRotoScoring } from '@/components/helpers/FantasyScoring';
 import ShowChartIcon from '@esmalley/react-material-icons/ShowChart';
 import LeaderboardIcon from '@esmalley/react-material-icons/Leaderboard';
 import PieChartIcon from '@esmalley/react-material-icons/PieChart';
@@ -31,7 +31,7 @@ const Trends = () => {
     .filter((row) => row.fantasy_entry_id === fantasy_entry_id)
     .sort((a, b) => Dates.parse(a.date_of_rank, true).getTime() - Dates.parse(b.date_of_rank, true).getTime())
     .map((row) => ({
-      date: Dates.format(row.date_of_rank, 'M jS'),
+      date: Dates.format(`${getRankedDay(row.date_of_rank)} 12:00:00`, 'M jS'),
       points: row.points,
       rank: row.rank,
     }));

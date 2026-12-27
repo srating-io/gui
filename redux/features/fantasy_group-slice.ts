@@ -37,6 +37,12 @@ export type InitialState = {
   // the card the how it works guide is pointing at, by dom id. shared because the guide and the
   // card it outlines are siblings, and deliberately not a url param so a reload does not restore it
   highlighted_anchor: string | null;
+  // survivor's spent teams, hidden from the slate. shared because the nav bar's settings menu
+  // toggles it and the slate reads it
+  hide_used_teams: boolean;
+  // the entry the survivor page opens on, anyone's, and the one the swaps page changes.
+  // null is the user's own first one
+  fantasy_entry_id: string | null;
   loadingView: boolean;
 };
 
@@ -56,6 +62,7 @@ stateController.set_url_param_type_x_keys({
     'view',
     'subview',
     'draft_stat_view',
+    'fantasy_entry_id',
   ],
   number: [],
   array: [
@@ -91,6 +98,8 @@ stateController.setInitialState({
   },
   joining_entry_name: null,
   highlighted_anchor: null,
+  hide_used_teams: true,
+  fantasy_entry_id: null,
   loadingView: true,
 });
 

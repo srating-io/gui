@@ -5,6 +5,7 @@ import React, { useTransition } from 'react';
 
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import HelperGame from '@/components/helpers/Game';
+import useDisplayTimeZone from '@/components/hooks/useDisplayTimeZone';
 import Url from '@/components/helpers/Url';
 import Locked from '@/components/generic/Billing/Locked';
 import { useRouter } from 'next/navigation';
@@ -25,6 +26,7 @@ const TableView = (
   { sorted_games; team_id: string; resumeGames?: {[game_id: string]: TeamTypes.ResumeGame} | null },
 ) => {
   const theme = useTheme();
+  const timeZone = useDisplayTimeZone();
   const dispatch = useAppDispatch();
   const isLoadingPredictions = useAppSelector((state) => state.teamReducer.schedulePredictionsLoading);
 
@@ -107,7 +109,7 @@ const TableView = (
       const column = headCells[j];
 
       if (column.id === 'start_date') {
-        tableCells.push(<Td key = {j} style = {{ padding: '6px' }}>{`${Game.getStartDate(null)} - ${Game.getStartTime()}`}</Td>);
+        tableCells.push(<Td key = {j} style = {{ padding: '6px' }}>{`${Game.getStartDate()} - ${Game.getStartTime(timeZone)}`}</Td>);
       } else if (column.id === 'team') {
         tableCells.push(<Td key = {j} style = {{ padding: '6px' }}>{game.home_team_id === team_id ? 'vs' : '@'} {Game.getTeamName(otherSide)}</Td>);
       } else if (column.id === 'quad') {

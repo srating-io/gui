@@ -7,6 +7,26 @@ import Odds from './Odds';
 import { Color, Dates } from '@esmalley/ts-utils';
 import { useTheme } from '@esmalley/react-material-ui';
 
+// building a formatter is the slow part, and a scores page prints a time per tile
+const clockFormatters: Record<string, Intl.DateTimeFormat> = {};
+
+const getClock = (date: Date, timeZone?: string): { hours: number; minutes: number; } => {
+  if (!timeZone) {
+    return { hours: date.getHours(), minutes: date.getMinutes() };
+  }
+
+  if (!clockFormatters[timeZone]) {
+    clockFormatters[timeZone] = new Intl.DateTimeFormat('en-US', {
+      timeZone, hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
+    });
+  }
+
+  const parts = clockFormatters[timeZone].formatToParts(date);
+  const read = (type: string) => +(parts.find((part) => part.type === type)?.value || 0);
+
+  return { hours: read('hour'), minutes: read('minute') };
+};
+
 
 /**
  * This class helps simplify the Game logic
@@ -48,23 +68,32 @@ class Game {
   }
 
   /**
-   * Get the friendly formatted start date of the game
+   * Get the friendly formatted start date of the game. Date tokens only, see getStartDatetime.
+   * Reads `start_date`, the day it was played: an evening tip off is already the next day in utc.
    */
-  getStartDate(opt_format: string | null | undefined): string {
-    return Dates.format(Dates.parse(this.getGame().start_datetime, true), opt_format || 'M jS');
+  getStartDate(opt_format?: string | null): string {
+    return Dates.format(`${this.getGame().start_date.split('T')[0]} 12:00:00`, opt_format || 'M jS');
+  }
+
+  /**
+   * Get the start date and time, in the zone of whoever is running this
+   */
+  getStartDatetime(format: string): string {
+    return Dates.format(Dates.parse(this.getGame().start_datetime, true), format);
   }
 
   /**
    * Get the start time or status or time remaining in game
+   * @param timeZone from useDisplayTimeZone, for anything the server also renders
    */
-  getTime(): string {
+  getTime(timeZone?: string): string {
     let startTime = 'Unknown';
     if (this.isFinal()) {
       startTime = 'Final';
     } else if (this.isInProgress()) {
       startTime = this.getGameTime();
     } else if (this.getGame().status === 'pre') {
-      startTime = this.getStartTime();
+      startTime = this.getStartTime(timeZone);
     } else if (this.getGame().status === 'postponed') {
       startTime = 'Postponed';
     } else if (this.getGame().status === 'cancelled') {
@@ -77,10 +106,11 @@ class Game {
   /**
    * Get the start time of a game
    */
-  getStartTime(): string {
+  getStartTime(timeZone?: string): string {
     const date = new Date(this.getGame().start_timestamp * 1000);
-    let startTime = `${((date.getHours() % 12) || 12) + (date.getMinutes() ? `:${date.getMinutes().toString().length === 1 ? '0' : ''}${date.getMinutes()}` : '')} ${date.getHours() < 12 ? 'am' : 'pm'} `;
-    if (date.getHours() >= 2 && date.getHours() <= 6) {
+    const { hours, minutes } = getClock(date, timeZone);
+    let startTime = `${((hours % 12) || 12) + (minutes ? `:${minutes.toString().length === 1 ? '0' : ''}${minutes}` : '')} ${hours < 12 ? 'am' : 'pm'} `;
+    if (hours >= 2 && hours <= 6) {
       startTime = 'TBA';
     }
 

@@ -1,7 +1,7 @@
 import { Game } from '@srating-io/types';
 
 /**
- * The trips come from the api (game.getTravel, which builds them in sports-api's util/travel.ts);
+ * The trips come from the api (game.getTravel, which builds them with buildTeamTravel in sports-api's game class);
  * this file only holds what the card needs to read them.
  */
 export type TravelLeg = Game.TravelLeg;

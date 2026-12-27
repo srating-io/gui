@@ -13,6 +13,8 @@ import LockIcon from '@esmalley/react-material-icons/Lock';
 import LogoutIcon from '@esmalley/react-material-icons/Logout';
 import DeleteIcon from '@esmalley/react-material-icons/Delete';
 import EditIcon from '@esmalley/react-material-icons/Edit';
+import CheckIcon from '@esmalley/react-material-icons/Check';
+import CheckBoxOutlineBlankIcon from '@esmalley/react-material-icons/CheckBoxOutlineBlank';
 import EditGroup from './Contents/Home/EditGroup';
 import { FantasyGroupLoadData, handleLoad } from './ReduxWrapper';
 import FantasyGroupHelper from '@/components/helpers/FantasyGroup';
@@ -61,7 +63,11 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
   const dispatch = useAppDispatch();
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
+  const viewing_fantasy_entry_id = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entry_id);
+  const user_id = useAppSelector((state) => state.userReducer.user.user_id);
   const isOwner = useAppSelector((state) => state.fantasyGroupReducer.isOwner);
+  const view = useAppSelector((state) => state.fantasyGroupReducer.view);
+  const hide_used_teams = useAppSelector((state) => state.fantasyGroupReducer.hide_used_teams);
   const fantasyGuideDismissed = useAppSelector((state) => state.displayReducer.fantasyGuideDismissed);
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
   const organization_id = useAppSelector((state) => state.organizationReducer.organization_id);
@@ -269,17 +275,31 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
     });
   }
 
-  // updateGroup refuses a league that has started, so only offer it while it can still be changed
-  if (
-    isOwner &&
-    !fantasy_group.locked &&
-    !fantasy_group.started &&
-    !fantasy_group.drafted &&
-    !fantasy_group.finished
-  ) {
+  // someone else's entry has no game list to hide them from
+  const viewing_fantasy_entry = viewing_fantasy_entry_id ? fantasy_entrys[viewing_fantasy_entry_id] : null;
+
+  if (view === 'survivor' && (!viewing_fantasy_entry || viewing_fantasy_entry.user_id === user_id)) {
+    options.push({
+      value: 'hide-used',
+      label: 'Hide used teams',
+      selectable: true,
+      onSelect: () => {
+        dispatch(setDataKey({ key: 'hide_used_teams', value: !hide_used_teams }));
+        handleClose();
+      },
+      icon: hide_used_teams
+        ? <CheckIcon style = {{ color: theme.success.main, fontSize: 20 }} />
+        : <CheckBoxOutlineBlankIcon style = {{ color: theme.primary.main, fontSize: 20 }} />,
+    });
+  }
+
+  const isLocked = !!(fantasy_group.locked || fantasy_group.started || fantasy_group.drafted);
+
+  // once a league has started updateGroup only takes swap settings, which only a draft has
+  if (isOwner && !fantasy_group.finished && (!isLocked || fantasyHelper.isDraft())) {
     options.push({
       value: 'edit',
-      label: 'Edit league',
+      label: isLocked ? 'Swap settings' : 'Edit league',
       selectable: true,
       onSelect: () => {
         setEditOpen(true);
@@ -298,7 +318,7 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
         setModalOpen(true);
         setModalData({
           title: 'Lock league?',
-          message: 'After locking the league, you can not change it. People can not join a locked league. This action can not be undone. The draft will be generated and will begin at the configured time.',
+          message: 'After locking the league, only its swap settings can be changed. People can not join a locked league. This action can not be undone. The draft will be generated and will begin at the configured time.',
           button: 'Confirm',
           action: handleLock,
         });

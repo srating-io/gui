@@ -118,6 +118,20 @@ class Player extends Surface {
     ]);
   }
 
+  /**
+   * The page cannot render without these reads. Retried once, then thrown: defaulting to {} would
+   * 404 a real player over one failed call, and a crawler drops a 404.
+   */
+  private async readRequired(args: { class: string; function: string; arguments: object; cache: number }) {
+    const result = await useServerAPI(args) || await useServerAPI(args);
+
+    if (!result || result.error) {
+      throw new Error(`${args.class}:${args.function}() failed, cannot render the player`);
+    }
+
+    return result;
+  }
+
   async getData({ player: resolvedPlayer, player_id }: { player?: General.Player; player_id: string }) {
     const revalidateSeconds = 12 * 60 * 60; // 12 hours
     const organization_id = this.getOrganizationID();
@@ -131,7 +145,7 @@ class Player extends Surface {
       cache: revalidateSeconds,
     });
 
-    const player_team_seasons: General.PlayerTeamSeasons = await useServerAPI({
+    const player_team_seasons: General.PlayerTeamSeasons = await this.readRequired({
       class: 'player_team_season',
       function: 'read',
       arguments: {
@@ -141,7 +155,7 @@ class Player extends Surface {
       cache: revalidateSeconds,
     });
 
-    const teams: General.Teams = await useServerAPI({
+    const teams: General.Teams = await this.readRequired({
       class: 'team',
       function: 'read',
       arguments: {
@@ -250,7 +264,15 @@ class Player extends Surface {
       <>
         <StructuredData data = {this.getStructuredData({ player, team })} />
         <ReduxWrapper player = {player} player_team_season = {player_team_season} player_team_seasons = {player_team_seasons} team = {team} teams = {teams} season = {+viewSeason} view = {view} >
-          <HeaderClientWrapper>
+          <HeaderClientWrapper details = {[
+            { label: 'player_id', value: player_id },
+            { label: 'player_team_season_id', value: player_team_season_id },
+            { label: 'team_id', value: team.team_id },
+            { label: 'organization_id', value: organization_id },
+            { label: 'division_id', value: division_id },
+            { label: 'season', value: viewSeason },
+            { label: 'slug', value: player.slug },
+          ]}>
             <Suspense fallback = {<HeaderClientSkeleton />}>
               <HeaderServer organization_id={organization_id} division_id={division_id} player_id = {player_id} team_id={team.team_id} player_team_season_id = {player_team_season_id} season = {viewSeason} player = {player} team = {team} teams = {teams} player_team_season = {player_team_season} player_team_seasons = {player_team_seasons} />
             </Suspense>

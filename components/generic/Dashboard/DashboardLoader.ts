@@ -25,6 +25,29 @@ const DashboardLoader = () => {
   const view = useAppSelector((state) => state.dashboardReducer.view);
   const audit_gui_id = useAppSelector((state) => state.dashboardReducer.audit_gui_id);
   const days = useAppSelector((state) => state.dashboardReducer.days);
+  const errorsVersion = useAppSelector((state) => state.dashboardReducer.errorsVersion);
+
+  // the rules ride alongside the error list rather than replacing it, so they get their own request
+  useEffect(() => {
+    if (!session_id || view !== 'errors' || audit_gui_id) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    useClientAPI({ class: 'audit_gui', function: 'rules', arguments: {} }, { signal: controller.signal })
+      .then((response) => {
+        dispatch(setDataKey({ key: 'errorRules', value: response && !response.error ? response : null }));
+      })
+      .catch(() => {
+        // an abort, or a failure the list request will already have shown as denied
+      });
+
+    // eslint-disable-next-line consistent-return
+    return () => {
+      controller.abort();
+    };
+  }, [dispatch, session_id, view, audit_gui_id, errorsVersion]);
 
   useEffect(() => {
     // no session is not a different case from not being an admin, as far as this page is concerned
@@ -123,7 +146,7 @@ const DashboardLoader = () => {
     return () => {
       controller.abort();
     };
-  }, [dispatch, session_id, view, audit_gui_id, days]);
+  }, [dispatch, session_id, view, audit_gui_id, days, errorsVersion]);
 
   return null;
 };

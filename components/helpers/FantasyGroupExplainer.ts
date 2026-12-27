@@ -2,6 +2,7 @@ import { Dates, Numbers } from '@esmalley/ts-utils';
 import { Fantasy, General } from '@srating-io/types';
 import { TERMINOLOGY_ID } from '@srating-io/common';
 import FantasyGroup, { DRAFT_ROUNDS } from './FantasyGroup';
+import { getSwapLimitText, getSwapRulesText, hasSwaps } from './FantasySwap';
 import Payment from './Payment';
 
 
@@ -690,10 +691,21 @@ class FantasyGroupExplainer {
     const ended = this.formatDate(end_date);
     const count = this.eligibleEntryCount();
 
-    const lead = `Your roster is ${DRAFT_ROUNDS} players, one from each round, and what you draft is what scores${ended ? ` until ${ended}` : ''}.`;
+    const swaps = hasSwaps(this.fantasy_group);
+
+    const lead = swaps ?
+      `Your roster is ${DRAFT_ROUNDS} players, one from each round, and once the draft is over you can swap a player for one from the pool.`
+      : `Your roster is ${DRAFT_ROUNDS} players, one from each round, and what you draft is what scores${ended ? ` until ${ended}` : ''}.`;
+
+    if (swaps) {
+      points.push({
+        text: 'Swaps are first come, first served.',
+        info: `${this.isFreeForAll() ? 'You can add anyone who is not already on your roster.' : 'You can add anyone who is not on a roster, and a player you drop goes back to the pool for everyone.'} You keep the points a dropped player earned for you.`,
+      });
+    }
 
     points.push({
-      text: 'No trades, no waivers, no lineup to set.',
+      text: swaps ? 'No trades between teams, and no lineup to set.' : 'No trades, no waivers, no lineup to set.',
       info: `There is no bench and no reserve, and positions are not enforced, so ${DRAFT_ROUNDS} guards is a legal roster here.`,
     });
 
@@ -704,8 +716,8 @@ class FantasyGroupExplainer {
       });
     } else if (draft_scoring_terminology_id === TERMINOLOGY_ID.DRAFT_SCORING.EFFICIENCY_RATING) {
       points.push({
-        text: `All ${DRAFT_ROUNDS} of your players get an efficiency rating, and your score is the total.`,
-        info: 'A rating is points plus rebounds, assists, steals and blocks, minus missed field goals, missed free throws and turnovers, all divided by games played. Because it is a per game rate rather than a season total, a productive player in a handful of games can out-score a steady one who played many.',
+        text: `All ${DRAFT_ROUNDS} of your players earn an efficiency rating every game they play, and your score is the total.`,
+        info: 'A game\'s rating is points plus rebounds, assists, steals and blocks, minus missed field goals, missed free throws and turnovers. Every game adds to the total, so a game a player misses adds nothing.',
       });
     } else if (draft_scoring_terminology_id === TERMINOLOGY_ID.DRAFT_SCORING.ROTO) {
       const ranking = count ?
@@ -719,12 +731,18 @@ class FantasyGroupExplainer {
     }
 
     points.push({
+      text: 'A game counts only while the player is on your roster.',
+      info: 'Points are earned game by game, for whoever has the player at tip-off, and each day adds to your total. Your entry\'s By day tab shows what every player earned on each date.',
+    });
+
+    points.push({
       text: 'Standings are recalculated once a day.',
       info: `The final result lands the day after the league ends${ended ? `, so just after ${ended}` : ''}.`,
     });
 
     const facts: ExplainerFact[] = [
       { label: 'Roster size', primary: `${DRAFT_ROUNDS} players` },
+      ...(swaps ? [{ label: 'Player swaps', primary: getSwapLimitText(this.fantasy_group), info: getSwapRulesText(this.fantasy_group) }] : []),
       { label: 'Scoring metric', primary: scoring?.name || 'Not set', info: scoring?.description },
     ];
 
@@ -817,7 +835,7 @@ class FantasyGroupExplainer {
     if (+this.fantasy_group.auto_select === 1) {
       points.push({
         text: 'Miss the deadline and we choose for you.',
-        info: 'The team our projections like most out of the ones you have left, so a forgotten deadline costs you a good team rather than your entry.',
+        info: 'One of the teams our projections like most out of the ones you have left, at random so not everyone who forgot gets the same one. A missed deadline costs you a good team rather than your entry.',
       });
     }
 
@@ -890,7 +908,8 @@ class FantasyGroupExplainer {
   }
 
   private bracketSection(): ExplainerSection {
-    const lead = 'You call every game before the tournament starts, and the bracket locks when the first game tips off.';
+    const playInRound = this.groupHelper.getPlayInRoundName();
+    const lead = 'You call every game from the first round on, and the bracket locks when the first round tips off.';
 
     const points: ExplainerPoint[] = [
       {
@@ -900,6 +919,10 @@ class FantasyGroupExplainer {
       {
         text: 'One bonus point for the exact combined score of the championship game.',
         info: 'It is also what separates two brackets on the same score.',
+      },
+      {
+        text: `${playInRound} games are not scored.`,
+        info: `A first-round line with two teams on it is waiting on its ${playInRound} game. Call it, and you get whichever team wins.`,
       },
     ];
 

@@ -139,10 +139,8 @@ const ContentsWrapper = (
     socket.addEventListener('message', messageHandler);
     socket.addEventListener('refresh', refresher);
 
-    if (session_id) {
-      socket.connect(session_id);
-    }
-
+    // app/template.tsx owns the connection. its effect runs after this one, so connecting here would
+    // throw for want of a host; a message sent early is queued until the socket opens
     socket.message({ type: 'subscribe', table: 'fantasy_group', id: fantasy_group_id });
 
     return () => {

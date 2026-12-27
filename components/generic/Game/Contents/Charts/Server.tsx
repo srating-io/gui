@@ -13,7 +13,7 @@ const Server = async ({ game }) => {
     function: 'read',
     arguments: { game_id },
     cache: revalidateSeconds,
-  });
+  }) || {};
 
   const odds: General.Oddsz = await useServerAPI({
     class: 'odds',
@@ -22,7 +22,7 @@ const Server = async ({ game }) => {
       odds_id: Object.values(game_pulses).map((row) => row.odds_id),
     },
     cache: revalidateSeconds,
-  });
+  }) || {};
 
   return (
     <>

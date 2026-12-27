@@ -1,6 +1,7 @@
 'use client';
 
 import FantasyGroup from '@/components/helpers/FantasyGroup';
+import { formatCountdown } from '@/components/hooks/useCountdown';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/fantasy_group-slice';
@@ -10,6 +11,8 @@ import { Button, Divider, Paper, Tile, Typography, useTheme } from '@esmalley/re
 import { Dates } from '@esmalley/ts-utils';
 import React, { useEffect, useState, useMemo } from 'react';
 import { paperStyle } from '../../Card';
+import { getSlateLabel } from '@/components/helpers/FantasySlate';
+import { OpenRound } from './useOpenRound';
 
 type Milestone = {
   label: string;
@@ -17,10 +20,12 @@ type Milestone = {
   /** a draft moment carries a time of day, a season or tournament start is only a date */
   hasTime: boolean;
   isComplete: boolean;
+  /** said once the date has passed */
+  passed?: string;
   button: React.JSX.Element | null;
 };
 
-const DraftOrBracketCountdown = () => {
+const DraftOrBracketCountdown = ({ round }: { round: OpenRound }) => {
   const theme = useTheme();
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
@@ -54,23 +59,13 @@ const DraftOrBracketCountdown = () => {
     navigation.fantasyGroupView(subview ? { view, subview } : { view });
   };
 
-  const formatCountdown = (targetDateString: string | undefined | null) => {
-    if (!targetDateString) return 'TBD';
-    const difference = Dates.parse(targetDateString, true).getTime() - now.getTime();
-
-    // null rather than a negative clock, so the caller supplies its own in-progress copy
-    if (difference <= 0) return null;
-
-    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((difference / 1000 / 60) % 60);
-    const seconds = Math.floor((difference / 1000) % 60);
-
-    return `${days}d ${hours}h ${minutes}m ${seconds}s`;
-  };
-
   const formatMoment = (date: string, hasTime: boolean) => {
-    return Dates.format(Dates.parse(date, true), hasTime ? 'M jS @ g:i a' : 'M jS, Y');
+    if (!hasTime) {
+      // read as utc, a bare date lands on the evening before anywhere in the us
+      return Dates.format(`${date.slice(0, 10)} 12:00:00`, 'M jS, Y');
+    }
+
+    return Dates.format(Dates.parse(date, true), 'M jS @ g:i a');
   };
 
   // the green check already carries the completed state, so a finished step needs no caption
@@ -83,7 +78,7 @@ const DraftOrBracketCountdown = () => {
       return 'TBD';
     }
 
-    return `${formatCountdown(step.date) || 'In progress'}; ${formatMoment(step.date, step.hasTime)}`;
+    return `${formatCountdown(step.date, now) || step.passed || 'In progress'}; ${formatMoment(step.date, step.hasTime)}`;
   };
 
   const milestones = useMemo(() => {
@@ -127,8 +122,18 @@ const DraftOrBracketCountdown = () => {
         button: null,
       });
     } else {
+      if (round.fantasy_slate) {
+        list.push({
+          label: `Make your ${getSlateLabel(round.fantasy_slate)} pick`,
+          date: round.fantasy_slate.lock_datetime,
+          hasTime: true,
+          isComplete: round.todo.every((row) => row.picked === true),
+          passed: 'Closed',
+          button: round.needsPick ? <Button key='make-pick' value='make-pick' title='Make a selection' ink onClick={() => handleView('survivor')} /> : null,
+        });
+      }
       list.push({
-        label: 'Tournament starts',
+        label: fantasyHelper.isSurvivor() ? 'League begins' : 'Tournament starts',
         date: fantasy_group?.start_date,
         hasTime: false,
         isComplete: !!(fantasy_group?.start_date && Dates.parse(fantasy_group.start_date, true) < now),
@@ -136,7 +141,7 @@ const DraftOrBracketCountdown = () => {
       });
     }
     return list;
-  }, [fantasy_group, now, fantasyHelper, hasEntry, hasPrePicks]);
+  }, [fantasy_group, now, fantasyHelper, hasEntry, hasPrePicks, round]);
 
   return (
     <div>

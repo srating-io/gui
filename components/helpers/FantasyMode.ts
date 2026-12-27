@@ -54,7 +54,7 @@ export type FantasyModeDescriptor = {
   /**
    * When the mode's own window opens and closes inside a season, as month and day offsets from the
    * season's ending year. A negative year offset belongs to the previous calendar year, the same
-   * convention sports-api/util/official_pools.ts uses.
+   * convention sports-api's fantasy_group (getOfficialPools) uses.
    *
    * Per sport because a cbb season is november to april and cfb is august to january -- the wizard
    * used one hardcoded cbb range for all of them, so a cfb league could not be given a september

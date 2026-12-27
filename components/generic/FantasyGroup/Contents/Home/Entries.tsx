@@ -1,7 +1,7 @@
 'use client';
 
 import FantasyGroup from '@/components/helpers/FantasyGroup';
-import { useNavigation } from '@/components/hooks/useNavigation';
+import useViewEntry from '@/components/hooks/useViewEntry';
 import { useAppSelector } from '@/redux/hooks';
 import SentimentVeryDissatisfiedIcon from '@esmalley/react-material-icons/SentimentVeryDissatisfied';
 import StadiumIcon from '@esmalley/react-material-icons/Stadium';
@@ -10,10 +10,10 @@ import React, { useState } from 'react';
 
 const Entries = () => {
   const theme = useTheme();
-  const navigation = useNavigation();
   const fantasy_group = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group);
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
   const fantasy_group_users = useAppSelector((state) => state.fantasyGroupReducer.fantasy_group_users);
+  const viewEntry = useViewEntry(fantasy_group);
   const initialLimit = 10;
   const [limit, setLimit] = useState(initialLimit);
 
@@ -29,7 +29,7 @@ const Entries = () => {
   }
 
   const handleTileClick = (e, fantasy_entry_id) => {
-    navigation.fantasy_entry(`/fantasy_entry/${fantasy_entry_id}`);
+    viewEntry(fantasy_entry_id);
   };
 
   const rows = entries.map((row, index) => {

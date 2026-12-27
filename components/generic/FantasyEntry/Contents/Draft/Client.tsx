@@ -12,12 +12,16 @@ import { Games } from './Games';
 import DraftRecap from './DraftRecap';
 import Trends from './Trends';
 import Summary from './Summary';
+import Daily from './Daily';
+import TodayIcon from '@esmalley/react-material-icons/Today';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Tab, Typography, useTheme } from '@esmalley/react-material-ui';
+import { getSwapClosedReason } from '@/components/helpers/FantasySwap';
+import { Button, Tab, Typography, useTheme } from '@esmalley/react-material-ui';
 
 
 const VIEWS = {
   OVERVIEW: 'overview',
+  DAILY: 'daily',
   SCHEDULE: 'schedule',
   DRAFT: 'draft',
   TRENDS: 'trends',
@@ -26,6 +30,7 @@ const VIEWS = {
 
 const TABS = [
   { value: VIEWS.OVERVIEW, title: 'Overview' },
+  { value: VIEWS.DAILY, title: 'By day' },
   { value: VIEWS.SCHEDULE, title: 'Schedule' },
   { value: VIEWS.DRAFT, title: 'Draft recap' },
   { value: VIEWS.TRENDS, title: 'Trends' },
@@ -47,6 +52,14 @@ const Client = () => {
   const players = useAppSelector((state) => state.fantasyEntryReducer.players);
   const fantasy_entry_player_statistic_rankings = useAppSelector((state) => state.fantasyEntryReducer.fantasy_entry_player_statistic_rankings);
   const fantasy_draft_orders = useAppSelector((state) => state.fantasyEntryReducer.fantasy_draft_orders);
+  const user_id = useAppSelector((state) => state.userReducer.user.user_id);
+
+  // swapping needs every roster in the league, which only the league page loads
+  const canSwap = !!user_id && fantasy_entry.user_id === user_id && !getSwapClosedReason(fantasy_group);
+
+  const handleSwaps = () => {
+    navigation.fantasy_group(`/fantasy_group/${fantasy_group.fantasy_group_id}?view=swaps&fantasy_entry_id=${fantasy_entry.fantasy_entry_id}`);
+  };
 
   // `drafted` is only set by the final pick, so keying the empty state off it said "not started"
   // for the whole draft. Once the group is locked the roster fills pick by pick, so show it.
@@ -66,6 +79,14 @@ const Client = () => {
   };
 
   const getTabContents = () => {
+    if (selected === VIEWS.DAILY) {
+      return (
+        <Panel icon = {<TodayIcon style = {{ color: theme.info.main, fontSize: 24 }} />} title = 'Points by day' paper = {false}>
+          <Daily />
+        </Panel>
+      );
+    }
+
     if (selected === VIEWS.SCHEDULE) {
       // Each game is already its own Paper, so this section brings no surface of its own.
       return (
@@ -104,7 +125,7 @@ const Client = () => {
       <>
         <Summary />
 
-        <Panel icon = {<GroupsIcon style = {{ color: theme.info.main, fontSize: 24 }} />} title = 'Roster' paper = {false}>
+        <Panel icon = {<GroupsIcon style = {{ color: theme.info.main, fontSize: 24 }} />} title = 'Roster' paper = {false} action = {canSwap ? <Button ink title = 'Swap players' value = 'swaps' onClick = {handleSwaps} /> : null}>
           <Roster
             fantasy_entry={fantasy_entry}
             fantasy_group = {fantasy_group}

@@ -41,7 +41,7 @@ const Hero = ({ path }: { path: string }) => {
 
   const links = [
     { to: `/${path}/ranking`, title: 'Explore the rankings', primary: true },
-    { to: `/${path}/projections`, title: 'See the projections', primary: false },
+    { to: `/${path}/projections?view=stats`, title: 'See the projections', primary: false },
   ];
 
   /**

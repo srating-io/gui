@@ -6,6 +6,7 @@ import HelperTeam from '@/components/helpers/Team';
 import { useAppSelector } from '@/redux/hooks';
 import BackButton from '@/components/generic/BackButton';
 import Pin from '@/components/generic/Pin';
+import EntityOptions from '@/components/generic/EntityOptions';
 import Rank from './Rank';
 import Record from './Record';
 import Organization from '@/components/helpers/Organization';
@@ -190,10 +191,21 @@ const ClientWrapper = (
           </div>
           {Game.getNetwork() ? <div><Typography style = {{ color: theme.text.secondary }} type = 'overline'>{Game.getNetwork()}</Typography></div> : ''}
           <div style = {{
-            display: 'flex', justifyContent: 'end', position: 'relative', alignItems: 'baseline', width: sideWidth, minWidth: sideWidth,
+            // minWidth rather than width: three icons do not fit the 75px side on a small phone
+            display: 'flex', justifyContent: 'end', position: 'relative', alignItems: 'baseline', minWidth: sideWidth,
           }}>
             <RefreshCounter game = {game} />
             <Pin game_id = {game.game_id} />
+            <EntityOptions details = {[
+              { label: 'game_id', value: game.game_id },
+              { label: 'away_team_id', value: game.away_team_id },
+              { label: 'home_team_id', value: game.home_team_id },
+              { label: 'location_id', value: game.location_id },
+              { label: 'organization_id', value: game.organization_id },
+              { label: 'division_id', value: game.division_id },
+              { label: 'season', value: game.season },
+              { label: 'slug', value: game.slug },
+            ]} />
           </div>
         </div>
         <div style = {{

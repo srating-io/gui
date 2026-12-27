@@ -1,3 +1,5 @@
 [submodule ".agents"]
 	path = .agents
 	url = https://github.com/srating-io/agents.git
+	branch = master
+	ignore = all

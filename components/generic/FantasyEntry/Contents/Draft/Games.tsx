@@ -4,11 +4,11 @@ import { useAppSelector } from '@/redux/hooks';
 import Blank from '@/components/generic/Blank';
 import Url from '@/components/helpers/Url';
 import Team from '@/components/helpers/Team';
-import { getBoxscoreScore } from '@/components/helpers/FantasyScoring';
+import { getBoxscoreScore, isOnRoster } from '@/components/helpers/FantasyScoring';
 import { Dates } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
-import { Basketball, General } from '@srating-io/types';
+import { Basketball, Fantasy, General } from '@srating-io/types';
 
 
 const PREVIOUS_SHOWN = 3;
@@ -26,15 +26,71 @@ const Games = () => {
   const players = useAppSelector((state) => state.fantasyEntryReducer.players);
   const player_boxscores = useAppSelector((state) => state.fantasyEntryReducer.player_boxscores);
   const fantasy_group = useAppSelector((state) => state.fantasyEntryReducer.fantasy_group);
+  const fantasy_entry_players = useAppSelector((state) => state.fantasyEntryReducer.fantasy_entry_players);
 
   const live: General.Game[] = [];
   const past: General.Game[] = [];
   const future: General.Game[] = [];
 
+  const team_id_x_player_id_x_name = {};
+
+  for (const player_team_season_id in player_team_seasons) {
+    const row = player_team_seasons[player_team_season_id];
+
+    if (!(row.team_id in team_id_x_player_id_x_name)) {
+      team_id_x_player_id_x_name[row.team_id] = {};
+    }
+
+    const player = players[row.player_id];
+
+    if (!player) {
+      continue;
+    }
+
+    team_id_x_player_id_x_name[row.team_id][row.player_id] = `${player.first_name} ${player.last_name}`;
+  }
+
+  // A player shows on a game only if a roster row held him at tip-off, so a dropped player's
+  // later games, and a pickup's earlier ones, are not shown as scoring for this entry.
+  const player_id_x_rows: { [player_id: string]: Fantasy.FantasyEntryPlayer[] } = {};
+
+  for (const fantasy_entry_player_id in fantasy_entry_players) {
+    const row = fantasy_entry_players[fantasy_entry_player_id];
+    const player_team_season = player_team_seasons[row.player_team_season_id];
+
+    if (!player_team_season) {
+      continue;
+    }
+
+    if (!(player_team_season.player_id in player_id_x_rows)) {
+      player_id_x_rows[player_team_season.player_id] = [];
+    }
+
+    player_id_x_rows[player_team_season.player_id].push(row);
+  }
+
+  const getRosteredPlayers = (game: General.Game): { team_id: string; player_id: string }[] => {
+    const rostered: { team_id: string; player_id: string }[] = [];
+
+    for (const team_id of [game.home_team_id, game.away_team_id]) {
+      for (const player_id in (team_id_x_player_id_x_name[team_id] || {})) {
+        if ((player_id_x_rows[player_id] || []).some((row) => isOnRoster(row, fantasy_group, game))) {
+          rostered.push({ team_id, player_id });
+        }
+      }
+    }
+
+    return rostered;
+  };
+
   const now = new Date();
 
   for (const game_id in games) {
     const row = games[game_id];
+
+    if (!getRosteredPlayers(row).length) {
+      continue;
+    }
 
     const start = Dates.parse(row.start_datetime, true);
 
@@ -61,24 +117,6 @@ const Games = () => {
   });
 
   const upcoming_games = future.slice(0, UPCOMING_SHOWN);
-
-  const team_id_x_player_id_x_name = {};
-
-  for (const player_team_season_id in player_team_seasons) {
-    const row = player_team_seasons[player_team_season_id];
-
-    if (!(row.team_id in team_id_x_player_id_x_name)) {
-      team_id_x_player_id_x_name[row.team_id] = {};
-    }
-
-    const player = players[row.player_id];
-
-    if (!player) {
-      continue;
-    }
-
-    team_id_x_player_id_x_name[row.team_id][row.player_id] = `${player.first_name} ${player.last_name}`;
-  }
 
   // What each rostered player did in each game, so a played game can say so rather than just
   // naming who was in it. Empty until the api returns boxscores.
@@ -140,19 +178,12 @@ const Games = () => {
     // Each of this entry's players in the game, with what the game was worth to them.
     const players_text: string[] = [];
 
-    for (const team_id in team_id_x_player_id_x_name) {
-      if (
-        team_id === game.away_team_id ||
-        team_id === game.home_team_id
-      ) {
-        for (const player_id in team_id_x_player_id_x_name[team_id]) {
-          const name = team_id_x_player_id_x_name[team_id][player_id];
-          const boxscore = (game_id_x_player_id_x_boxscore[game.game_id] || {})[player_id];
-          const score = boxscore ? getBoxscoreScore(boxscore, fantasy_group.draft_scoring_terminology_id) : null;
+    for (const { team_id, player_id } of getRosteredPlayers(game)) {
+      const name = team_id_x_player_id_x_name[team_id][player_id];
+      const boxscore = (game_id_x_player_id_x_boxscore[game.game_id] || {})[player_id];
+      const score = boxscore ? getBoxscoreScore(boxscore, fantasy_group.draft_scoring_terminology_id) : null;
 
-          players_text.push(score === null ? name : `${name} ${score}`);
-        }
-      }
+      players_text.push(score === null ? name : `${name} ${score}`);
     }
 
     const isScored = game.status === 'final' || game.status === 'live';

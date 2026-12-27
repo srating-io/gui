@@ -10,6 +10,10 @@ type InitialState = {
   audit_gui_id: string,
   /** '' for every bug, '0' for open ones, '1' for resolved ones. */
   resolved: string,
+  /** 'open' hides noise (new + bug), or one verdict: 'new', 'bug', 'noise'; '' for all. */
+  triage: string,
+  /** Bumped after a verdict or a rule change, so the loader refetches the list and the rules. */
+  errorsVersion: number,
   releases: string[],
   sources: string[],
   search: string,
@@ -19,6 +23,9 @@ type InitialState = {
   days: number,
   /** Which logging classes the shisha log panel is showing. Empty means all of them. */
   log_classes: string[],
+  /** The api keys panel hides both kinds unless asked. */
+  showTrialKeys: boolean,
+  showLapsedKeys: boolean,
 
   loadingView: boolean,
   /**
@@ -31,6 +38,7 @@ type InitialState = {
   overview: Dashboard.overviewResults | null,
   errors: Audit.AuditGuis | AuditGui.listResults | null,
   errorDetail: Audit.AuditGui | null,
+  errorRules: AuditGui.rulesResults | null,
   traffic: Dashboard.apiTrafficResults | null,
   revenue: Dashboard.revenueResults | null,
   keys: Dashboard.apiKeysResults | null,
@@ -49,10 +57,10 @@ export const stateController = new State<InitialState>({
 });
 
 stateController.set_url_param_type_x_keys({
-  string: ['view', 'audit_gui_id', 'resolved', 'release', 'source', 'search', 'order_by', 'order'],
+  string: ['view', 'audit_gui_id', 'resolved', 'triage', 'release', 'source', 'search', 'order_by', 'order'],
   number: ['days'],
   array: ['log_classes'],
-  boolean: [],
+  boolean: ['showTrialKeys', 'showLapsedKeys'],
 });
 
 /**
@@ -67,6 +75,8 @@ stateController.setInitialState({
   view: 'overview',
   audit_gui_id: '',
   resolved: '0',
+  triage: 'open',
+  errorsVersion: 0,
   releases: [],
   sources: [],
   search: '',
@@ -74,6 +84,8 @@ stateController.setInitialState({
   order: 'desc',
   days: 7,
   log_classes: [],
+  showTrialKeys: false,
+  showLapsedKeys: false,
 
   loadingView: true,
   denied: false,
@@ -81,6 +93,7 @@ stateController.setInitialState({
   overview: null,
   errors: null,
   errorDetail: null,
+  errorRules: null,
   traffic: null,
   revenue: null,
   keys: null,

@@ -29,6 +29,8 @@ import HelperGeneral from '@/components/helpers/General';
 import { Fantasy } from '@srating-io/types';
 import { TERMINOLOGY_ID } from '@srating-io/common';
 import FantasyMode from '@/components/helpers/FantasyMode';
+import { EMPTY_SWAP_FORM, getSwapArguments, SwapForm } from '@/components/helpers/FantasySwap';
+import SwapSettings from '@/components/generic/FantasyGroup/SwapSettings';
 // import InfoOutlineIcon from '@esmalley/react-material-icons/InfoOutline'; need to upgrade MUI for this icon... >.>
 
 
@@ -118,13 +120,14 @@ const Client = () => {
   // the inputs return strings, but internally they are formatted as a number, so just overwrite to allow string in a few of these columns
   type FantasyGroupForm = Omit<
     Fantasy.FantasyGroup,
-    'fantasy_group_id' | 'owner_user_id' | 'guid' | 'deleted' | 'locked' | 'entry_fee' | 'entries_per_user' | 'date_of_entry' | 'started' | 'notified_24_hours' | 'notified_15_mins' | 'drafted' | 'finished' | 'notified_finished' | 'draft_order_seed'
+    'fantasy_group_id' | 'owner_user_id' | 'guid' | 'deleted' | 'locked' | 'entry_fee' | 'entries_per_user' | 'date_of_entry' | 'started' | 'notified_24_hours' | 'notified_15_mins' | 'drafted' | 'finished' | 'notified_finished' | 'draft_order_seed' | keyof SwapForm
   > & {
     entry_fee: string | number | null;
     entries_per_user: string | number;
   };
 
   const [formData, setFormData] = useState<FantasyGroupForm>(initialFormData);
+  const [swapForm, setSwapForm] = useState<SwapForm>(EMPTY_SWAP_FORM);
 
   // this is beacuse DB stores in seconds, I need to convert the input value, but cant do it after onChange, because it retriggers the input with its set value = {...}
   // this breaks when you type "1.", + cast removes the decimal. set resets inputs value before next key stroke
@@ -296,6 +299,7 @@ const Client = () => {
         draft_start_datetime: initialFormData.draft_start_datetime,
       }));
       setDraftMinutes(initialDraftMinutes);
+      setSwapForm(EMPTY_SWAP_FORM);
     },
     content: (
       <>
@@ -413,6 +417,16 @@ const Client = () => {
             <InfoIcon style = {{ color: theme.info.main, marginRight: 10 }} />
             <Typography type='caption' style={{ color: theme.text.secondary, lineHeight: 'initial' }}>Scoring will begin on this date and conclude at the end date. Final results will be available the next day after end.</Typography>
           </div>
+        </div>
+
+        <div style={{ marginBottom: 20 }}>
+          <SwapSettings
+            form = {swapForm}
+            onChange = {setSwapForm}
+            end_date = {formData.end_date}
+            inputHandler = {draftInputHandler}
+            triggerValidation = {triggerValidation}
+          />
         </div>
       </>
     ),
@@ -718,7 +732,7 @@ const Client = () => {
 
     // A copy, because formData starts out as the frozen initialFormData - assigning to it is a
     // strict mode TypeError until something has called setFormData.
-    const payload = { ...formData };
+    const payload = { ...formData, ...getSwapArguments(swapForm) };
 
     // manually convert the draft seconds here
     if (

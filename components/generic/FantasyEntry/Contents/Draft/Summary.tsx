@@ -6,13 +6,14 @@ import { ChartRankStrip, ChartSequenceStrip } from '@/components/generic/Chart';
 import type { SequenceCell } from '@/components/generic/Chart';
 import ArrowUpwardIcon from '@esmalley/react-material-icons/ArrowUpward';
 import ArrowDownwardIcon from '@esmalley/react-material-icons/ArrowDownward';
+import { getDailyPoints, getRecentForm, isOnRoster, isReleased } from '@/components/helpers/FantasyScoring';
 import { Divider, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Dates, Numbers } from '@esmalley/ts-utils';
 import { Fantasy } from '@srating-io/types';
 import React from 'react';
 
 
-/** Days of form in the strip. One extra snapshot is read, because each cell is a difference. */
+/** Calendar days of form in the strip, ending yesterday. */
 const HISTORY_SHOWN = 14;
 
 
@@ -33,6 +34,9 @@ const Summary = () => {
   const fantasy_entry_players = useAppSelector((state) => state.fantasyEntryReducer.fantasy_entry_players);
   const fantasy_entry_player_statistic_rankings = useAppSelector((state) => state.fantasyEntryReducer.fantasy_entry_player_statistic_rankings);
   const games = useAppSelector((state) => state.fantasyEntryReducer.games);
+  const fantasy_group = useAppSelector((state) => state.fantasyEntryReducer.fantasy_group);
+  const player_team_seasons = useAppSelector((state) => state.fantasyEntryReducer.player_team_seasons);
+  const player_boxscores = useAppSelector((state) => state.fantasyEntryReducer.player_boxscores);
 
   const { fantasy_entry_id } = fantasy_entry;
 
@@ -47,13 +51,10 @@ const Summary = () => {
   const my_index = standings.findIndex((row) => row.fantasy_entry_id === fantasy_entry_id);
   const my_ranking = my_index > -1 ? standings[my_index] : null;
 
-  let picks_total = 0;
-
-  for (const fantasy_entry_player_id in fantasy_entry_players) {
-    if (fantasy_entry_players[fantasy_entry_player_id].fantasy_entry_id === fantasy_entry_id) {
-      picks_total++;
-    }
-  }
+  // who is on the roster now; a dropped player only adds the points he already earned
+  const roster = Object.values(fantasy_entry_players).filter((row) => row.fantasy_entry_id === fantasy_entry_id && !isReleased(row));
+  const roster_ids = new Set(roster.map((row) => row.fantasy_entry_player_id));
+  const picks_total = roster.length;
 
   let picks_with_data = 0;
   let scored_total = 0;
@@ -62,7 +63,10 @@ const Summary = () => {
     const row = fantasy_entry_player_statistic_rankings[id];
 
     if (row.fantasy_entry_id === fantasy_entry_id) {
-      picks_with_data++;
+      if (roster_ids.has(row.fantasy_entry_player_id)) {
+        picks_with_data++;
+      }
+
       scored_total += +(row.rating || 0);
     }
   }
@@ -76,6 +80,16 @@ const Summary = () => {
 
   for (const game_id in games) {
     const row = games[game_id];
+
+    const counts = roster.some((roster_row) => {
+      const team_id = player_team_seasons[roster_row.player_team_season_id]?.team_id;
+
+      return !!team_id && (team_id === row.home_team_id || team_id === row.away_team_id) && isOnRoster(roster_row, fantasy_group, row);
+    });
+
+    if (!counts) {
+      continue;
+    }
 
     // The schedule tab's own classification, so the count and that list can never disagree.
     if (row.status === 'live' || now <= Dates.parse(row.start_datetime, true) || row.status === 'pre') {
@@ -211,31 +225,25 @@ const Summary = () => {
 
 
   const getForm = (): React.JSX.Element | null => {
-    const history = Object.values(fantasy_ranking_history || {})
-      .filter((row) => row.fantasy_entry_id === fantasy_entry_id)
-      .sort((a, b) => Dates.parse(a.date_of_rank, true).getTime() - Dates.parse(b.date_of_rank, true).getTime());
+    const days = getRecentForm({
+      daily_points: getDailyPoints({
+        fantasy_entry,
+        fantasy_group,
+        fantasy_entry_players,
+        player_team_seasons,
+        games,
+        player_boxscores,
+      }),
+      fantasy_group,
+      fantasy_rankings: Object.values(fantasy_ranking_history || {}).filter((row) => row.fantasy_entry_id === fantasy_entry_id),
+      length: HISTORY_SHOWN,
+    });
 
-    if (history.length < 2) {
+    if (!days.some((day) => day.gained !== null)) {
       return null;
     }
 
-    // One more row than there are cells, because every cell is a difference against the day before.
-    const shown = history.slice(-(HISTORY_SHOWN + 1));
-
-    const days: { row: Fantasy.FantasyRanking; gained: number; move: number }[] = [];
-
-    for (let i = 1; i < shown.length; i++) {
-      const row = shown[i];
-      const previous = shown[i - 1];
-
-      days.push({
-        row,
-        gained: +(+(row.points || 0) - +(previous.points || 0)).toFixed(1),
-        move: (+previous.rank || 0) - (+row.rank || 0),
-      });
-    }
-
-    const best = Math.max(...days.map((day) => day.gained));
+    const best = Math.max(...days.map((day) => day.gained || 0));
 
     const cells: SequenceCell[] = days.map((day): SequenceCell => {
       const getOutcome = (): SequenceCell['outcome'] => {
@@ -246,24 +254,40 @@ const Summary = () => {
         return day.move > 0 ? 'good' : 'bad';
       };
 
-      const date = Dates.format(day.row.date_of_rank, 'M jS');
+      const getIntensity = (): number | null => {
+        if (day.gained === null) {
+          return null;
+        }
+
+        return best > 0 ? Math.max(day.gained / best, 0) : 0;
+      };
+
+      const date = Dates.format(`${day.date} 12:00:00`, 'M jS');
+      const parts = [day.gained === null ? 'no games' : `${day.gained > 0 ? '+' : ''}${day.gained} pts`];
+
+      if (day.total !== null) {
+        parts.push(`${day.total} total`);
+      }
+
+      if (day.rank) {
+        parts.push(Numbers.formatOrdinal(day.rank));
+      }
 
       return {
-        key: day.row.fantasy_ranking_id,
+        key: day.date,
         title: date,
-        // The history carries a running total, which only ever climbs - so the bar is the day's
-        // gain. Painting the total would make every cell taller than the last and say nothing.
-        intensity: best > 0 ? Math.min(Math.max(day.gained / best, 0), 1) : 0,
+        // The day's gain rather than the running total, which only ever climbs.
+        intensity: getIntensity(),
         mark: getMovement(day.move, 12) || '·',
         outcome: getOutcome(),
-        tooltip: `${date}: ${day.gained > 0 ? '+' : ''}${day.gained} pts, ${day.row.points} total, ${Numbers.formatOrdinal(day.row.rank)}`,
+        tooltip: `${date}: ${parts.join(', ')}`,
       };
     });
 
     return (
       <ChartSequenceStrip
         cells = {cells}
-        title = {`Last ${cells.length} days`}
+        title = {`Last ${cells.length} day${cells.length === 1 ? '' : 's'}`}
         scaleLow = 'fewer pts'
         scaleHigh = 'more pts'
       />

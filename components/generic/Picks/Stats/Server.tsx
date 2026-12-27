@@ -19,7 +19,7 @@ const Server = async ({ organization_id, division_id, date, season }) => {
 
   return (
     <>
-      <Client stats = {stats} date = {date} season = {season} />
+      <Client stats = {stats} date = {date} season = {season} organization_id = {organization_id} division_id = {division_id} />
     </>
   );
 };
