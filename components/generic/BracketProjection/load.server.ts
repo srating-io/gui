@@ -23,10 +23,26 @@ export type BracketProjectionData = {
 
 type Target = { organization_id: string; division_id: string; season: number };
 
-const TTL = 15 * 60 * 1000;
+const MINUTE = 60 * 1000;
 
-/** Holds the promise and not the result, so visitors who arrive during a load share it. */
-const key_x_entry: { [key: string]: { expires: number; promise: Promise<BracketProjectionData | null> } } = {};
+/** Older than this it is refreshed, with the visitor who noticed still shown the old one. */
+const FRESH = 15 * MINUTE;
+
+/** Older than this the visitor waits for the refresh, and sees the old one only if it fails. */
+const USABLE = 60 * MINUTE;
+
+/** How long a failed refresh waits before the next try. */
+const RETRY = MINUTE;
+
+type Entry = {
+  data: BracketProjectionData | null;
+  loaded: number;
+  tried: number;
+  /** a load under way, shared by everyone who arrives during it */
+  promise: Promise<BracketProjectionData | null> | null;
+};
+
+const key_x_entry: { [key: string]: Entry } = {};
 
 const getRows = <T>(data): T[] => (data && typeof data === 'object' && !data.error ? Object.values(data) : []);
 
@@ -85,32 +101,51 @@ const compute = async ({ organization_id, division_id, season }: Target, date: s
     conference_id_x_code[conference_id] = code || name;
   }
 
+  // a champion is only picked up between its tournament's dates, so blank ones cost a real team its bid
+  const undated = Object.keys(conference_id_x_code).filter((id) => {
+    const tournament = bracketSeason.tournaments[id];
+    return !tournament || (!tournament.no_tournament && !(tournament.start && tournament.final));
+  });
+
+  if (undated.length && date >= `${season}-03-01`) {
+    console.error(`bracket projection: no tournament dates in lib/bracket/seasons.ts for ${undated.map((id) => conference_id_x_code[id]).join(', ')}`);
+  }
+
   return { season, date, projection, teams, conference_id_x_code };
 };
 
+const refresh = (key: string, target: Target): Promise<BracketProjectionData | null> => {
+  const promise = compute(target, Dates.getTodayEST())
+    .catch((error) => {
+      console.error('bracket projection failed', error);
+      return null;
+    })
+    .then((data) => {
+      const { data: previous, loaded } = key_x_entry[key];
+
+      // a failed load keeps the last good one, which still says which day it stands for
+      key_x_entry[key] = { data: data || previous, loaded: data ? Date.now() : loaded, tried: Date.now(), promise: null };
+
+      return key_x_entry[key].data;
+    });
+
+  key_x_entry[key] = { ...(key_x_entry[key] || { data: null, loaded: 0, tried: 0 }), promise };
+
+  return promise;
+};
+
 /** Null when there is nothing trustworthy to show. */
-export const loadBracketProjection = (target: Target): Promise<BracketProjectionData | null> => {
-  const date = Dates.getTodayEST();
+export const loadBracketProjection = async (target: Target): Promise<BracketProjectionData | null> => {
   const key = `${target.organization_id}_${target.division_id}_${target.season}`;
   const entry = key_x_entry[key];
 
-  if (entry && entry.expires > Date.now()) {
-    return entry.promise;
+  if (!entry?.data) {
+    return entry?.promise || refresh(key, target);
   }
 
-  const promise = compute(target, date).catch((error) => {
-    console.error('bracket projection failed', error);
-    return null;
-  });
+  const age = Date.now() - entry.loaded;
+  const isDue = age > FRESH && Date.now() - entry.tried > RETRY;
+  const promise = entry.promise || (isDue ? refresh(key, target) : null);
 
-  key_x_entry[key] = { expires: Date.now() + TTL, promise };
-
-  // a failure is not worth 15 minutes of an empty page
-  promise.then((data) => {
-    if (!data && key_x_entry[key]?.promise === promise) {
-      delete key_x_entry[key];
-    }
-  });
-
-  return promise;
+  return age > USABLE && promise ? promise : entry.data;
 };
