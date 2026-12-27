@@ -10,11 +10,27 @@ import QueryStatsIcon from '@esmalley/react-material-icons/QueryStats';
 import { useBracket } from './context';
 import SlotTeam from './SlotTeam';
 
-const slot_height = 100;
+const slot_height = 88;
+
+/** Without the line for the date. */
+const slot_height_projection = 64;
+
 const slot_margin = 8;
 
-/** Set by the wide view, where 8 columns have to share the screen. */
-export const slot_width = 'var(--bracket-slot-width, 170px)';
+/** The variable is set by the wide view, where 8 columns have to share the screen. */
+const slot_width = 'var(--bracket-slot-width, 170px)';
+
+/** A projection has teams in round 1 only, so its cards take the room the empty ones do not need. */
+export const projection_first_width = 215;
+const projection_empty_width = 'var(--bracket-slot-width, 110px)';
+
+export const getSlotWidth = (round: number, isProjection = false): string | number => {
+  if (!isProjection) {
+    return slot_width;
+  }
+
+  return round === 1 ? projection_first_width : projection_empty_width;
+};
 
 /** Between one round's cards and the next, where the lines are drawn. */
 export const column_gap = 26;
@@ -50,7 +66,7 @@ const Slot = (
 ) => {
   const theme = useTheme();
   const navigation = useNavigation();
-  const { fantasy_bracket_slots, games, path, canOpenGames } = useBracket();
+  const { fantasy_bracket_slots, games, path, canOpenGames, isProjection } = useBracket();
 
   if (!fantasy_bracket_slot_id || !fantasy_bracket_slots[fantasy_bracket_slot_id]) {
     return <div style={{ width: 140, height: 60 }} />;
@@ -64,6 +80,7 @@ const Slot = (
   const gameHelper = new Game({ game });
   const canNavigateToGame = !!(game && canOpenGames);
   const hasFeeders = showFeeders && round > firstRound;
+  const width = getSlotWidth(round, isProjection);
   const outer = isRightSide ? 'left' : 'right';
   const inner = isRightSide ? 'right' : 'left';
   const line: React.CSSProperties = { position: 'absolute', backgroundColor: theme.grey[400] };
@@ -89,6 +106,9 @@ const Slot = (
   };
 
   const openMatchup = getMatchup();
+  const compareButton = openMatchup ? (
+    <IconButton icon = {<QueryStatsIcon style = {{ fontSize: 18 }} />} value = 'view-matchup' aria-label = 'Compare these teams' onClick = {openMatchup} />
+  ) : null;
 
   // a stub out of the feeder's card, then down (or up) its side to the middle of the pair
   const getFeeder = (id: string, isTop: boolean) => (
@@ -115,13 +135,15 @@ const Slot = (
 
       <Paper
         style={{
-          minWidth: slot_width,
-          maxWidth: slot_width,
-          height: slot_height,
+          minWidth: width,
+          maxWidth: width,
+          height: isProjection ? slot_height_projection : slot_height,
           display: 'flex',
-          flexDirection: 'column',
+          alignItems: 'center',
           position: 'relative',
-          padding: '8px',
+          padding: '4px 6px',
+          // nobody in it yet
+          opacity: isProjection && round > 1 ? 0.5 : 1,
           cursor: (canNavigateToGame ? 'pointer' : 'initial'),
         }}
         onClick={() => {
@@ -133,18 +155,23 @@ const Slot = (
       >
         <div
           className = {Style.getStyleClassName({
+            flex: 1,
+            minWidth: 0,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
           })}
         >
-          <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography type = 'caption' style={{ color: theme.info.main }}>{(game_id ? `${gameHelper.getNetwork() || ''} ${gameHelper.getStartDatetime('n/j g:i a')}` : 'TBD')}</Typography>
-            {openMatchup ? <div><IconButton icon = {<QueryStatsIcon style = {{ fontSize: 18 }} />} value = 'view-matchup' onClick = {openMatchup} /></div> : ''}
-          </div>
+          {!isProjection ?
+            <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 24 }}>
+              <Typography type = 'caption' style={{ color: theme.info.main }}>{(game_id ? `${gameHelper.getNetwork() || ''} ${gameHelper.getStartDatetime('n/j g:i a')}` : 'TBD')}</Typography>
+              {compareButton}
+            </div>
+            : ''}
           <SlotTeam fantasy_bracket_slot = {fantasy_bracket_slot} side = 'first' canNavigateToGame = {canNavigateToGame} />
           <SlotTeam fantasy_bracket_slot = {fantasy_bracket_slot} side = 'second' canNavigateToGame = {canNavigateToGame} />
         </div>
+        {isProjection ? compareButton : ''}
       </Paper>
 
       {showWinner && picked_winner_team_id ? <div style = {{ marginLeft: 10 }}><Winner team_id = {picked_winner_team_id} /></div> : ''}

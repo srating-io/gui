@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import Team from '@/components/helpers/Team';
 import { SLOT_SEEDS } from '@/lib/bracket/order';
 import { Style } from '@esmalley/ts-utils';
@@ -9,6 +10,7 @@ import CheckCircleOutlineIcon from '@esmalley/react-material-icons/CheckCircleOu
 import RadioButtonUncheckedIcon from '@esmalley/react-material-icons/RadioButtonUnchecked';
 import { Fantasy } from '@srating-io/types';
 import { getGameWinner, getLine, useBracket } from './context';
+import TeamLink from './TeamLink';
 
 /** Which of the slot's two teams: the winner of its first parent, or of its second. */
 type Side = 'first' | 'second';
@@ -18,7 +20,8 @@ const SlotTeam = (
   { fantasy_bracket_slot: Fantasy.FantasyBracketSlot; side: Side; canNavigateToGame: boolean; },
 ) => {
   const theme = useTheme();
-  const { teams, games, canSelect, onSelect, line_x_team_ids, team_id_x_seed, team_id_x_eliminated } = useBracket();
+  const { teams, games, canSelect, onSelect, isProjection, getTeamHref, getRecord } = useBracket();
+  const { line_x_team_ids, team_id_x_seed, team_id_x_eliminated } = useBracket();
 
   const { round, region, slot, picked_winner_team_id, third_team_id } = fantasy_bracket_slot;
   const game = (fantasy_bracket_slot.game_id && games[fantasy_bracket_slot.game_id]) || null;
@@ -52,7 +55,8 @@ const SlotTeam = (
 
   const getTeam = () => {
     if (!team_ids.length) {
-      return <Typography type = 'body2'>TBD</Typography>;
+      // nobody is projected past round 1, and 60 cards saying so is only noise
+      return <Typography type = 'body2'>{isProjection ? '\u00a0' : 'TBD'}</Typography>;
     }
 
     const [team_id] = team_ids;
@@ -60,7 +64,12 @@ const SlotTeam = (
 
     return (
       <Typography type = 'body2' style = {isOut ? { ...text, textDecoration: 'line-through', color: theme.error.main } : text}>
-        {getSeed(team_id)}<span title = {team_ids.map(getName).join(' / ')}>{team_ids.map(getLineName).join(' / ')}</span>
+        {getSeed(team_id)}
+        {team_ids.map((id, i) => (
+          <Fragment key = {id}>
+            {i ? ' / ' : ''}<TeamLink href = {getTeamHref?.(id)} title = {getName(id)}>{getLineName(id)}</TeamLink>
+          </Fragment>
+        ))}
       </Typography>
     );
   };
@@ -119,9 +128,10 @@ const SlotTeam = (
           </Typography>
         </div>
         : ''}
-      <div style = {{ width: 20, textAlign: 'right', flexShrink: 0 }}>
-        {pickIcon ? <div style = {{ display: 'flex', alignItems: 'center' }}>{pickIcon}</div> : ''}
-      </div>
+      {getRecord && team_ids.length === 1 ?
+        <Typography type = 'caption' style = {{ marginLeft: 5, flexShrink: 0, color: theme.text.secondary }}>{getRecord(team_ids[0])}</Typography>
+        : ''}
+      {pickIcon ? <div style = {{ display: 'flex', alignItems: 'center', width: 20, flexShrink: 0 }}>{pickIcon}</div> : ''}
       {game && game.status !== 'pre' ? <div style = {{ width: 20, textAlign: 'center', flexShrink: 0 }}><div>{getScore()}</div></div> : ''}
     </div>
   );

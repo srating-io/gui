@@ -17,6 +17,11 @@ export type BracketData = {
   playInRoundName: string;
   canSelect: (fantasy_bracket_slot: Fantasy.FantasyBracketSlot) => boolean;
   onSelect: (fantasy_bracket_slot: Fantasy.FantasyBracketSlot, team_id: string) => void;
+  /** no games, dates or picks to show, only who would meet: drops their space, and a phone goes by region and not by round */
+  isProjection?: boolean;
+  getTeamHref?: (team_id: string) => string;
+  /** "12-1" */
+  getRecord?: (team_id: string) => string;
 };
 
 type Quadrants = { topLeft: string; bottomLeft: string; topRight: string; bottomRight: string };

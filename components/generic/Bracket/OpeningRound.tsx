@@ -7,6 +7,7 @@ import { useNavigation } from '@/components/hooks/useNavigation';
 import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
 import { useBracket } from './context';
+import TeamLink from './TeamLink';
 
 type PlayIn = {
   bracket_teams: General.BracketTeam[];
@@ -53,7 +54,7 @@ const getPlayIns = (bracket_teams: General.BracketTeams, games: General.Games): 
 const PlayInCard = ({ playIn }: { playIn: PlayIn; }) => {
   const theme = useTheme();
   const navigation = useNavigation();
-  const { teams, path } = useBracket();
+  const { teams, path, isProjection, getTeamHref, getRecord } = useBracket();
 
   const { bracket_teams, game } = playIn;
   const { region, seed, predicted } = bracket_teams[0];
@@ -72,6 +73,7 @@ const PlayInCard = ({ playIn }: { playIn: PlayIn; }) => {
     const lost = !!gameHelper && gameHelper.won(otherSide);
     const won = !!gameHelper && gameHelper.won(side);
     const team = teams[bracket_team.team_id];
+    const name = team ? new Team({ team }).getName() : 'Unknown';
 
     const style: React.CSSProperties = {
       overflow: 'hidden',
@@ -82,10 +84,11 @@ const PlayInCard = ({ playIn }: { playIn: PlayIn; }) => {
     };
 
     return (
-      <div key = {bracket_team.bracket_team_id} style = {{ display: 'flex', justifyContent: 'space-between' }}>
+      <div key = {bracket_team.bracket_team_id} style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography type = 'body2' style = {{ ...style, flex: 1, minWidth: 0 }}>
-          <sup style = {{ marginRight: 5, fontSize: 10 }}>{seed}</sup>{team ? new Team({ team }).getName() : 'Unknown'}
+          <sup style = {{ marginRight: 5, fontSize: 10 }}>{seed}</sup><TeamLink href = {getTeamHref?.(bracket_team.team_id)} title = {name}>{name}</TeamLink>
         </Typography>
+        {getRecord ? <Typography type = 'caption' style = {{ marginLeft: 5, color: theme.text.secondary }}>{getRecord(bracket_team.team_id)}</Typography> : ''}
         {game && game.status !== 'pre' ? <Typography type = 'body2' style = {{ ...style, marginLeft: 5 }}>{game[`${side}_score`] ?? 0}</Typography> : ''}
       </div>
     );
@@ -103,7 +106,7 @@ const PlayInCard = ({ playIn }: { playIn: PlayIn; }) => {
     >
       <div style = {{ display: 'flex', justifyContent: 'space-between' }}>
         <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{region}</Typography>
-        <Typography type = 'caption' style = {{ color: theme.info.main }}>{when}</Typography>
+        <Typography type = 'caption' style = {{ color: theme.info.main }}>{isProjection ? '' : when}</Typography>
       </div>
       {bracket_teams.map(getTeamRow)}
     </Paper>
@@ -114,10 +117,10 @@ const PlayInCard = ({ playIn }: { playIn: PlayIn; }) => {
  * The games played for the last spots in the 64 team bracket. Shown only: a pick on the
  * "A / B" line in round 1 already follows whichever of the two wins here.
  */
-const OpeningRound = ({ isLargeScreen }: { isLargeScreen: boolean; }) => {
+const OpeningRound = ({ isLargeScreen, region }: { isLargeScreen: boolean; region?: string; }) => {
   const { bracket_teams, games, playInRoundName } = useBracket();
 
-  const playIns = getPlayIns(bracket_teams, games);
+  const playIns = getPlayIns(bracket_teams, games).filter((row) => !region || row.bracket_teams[0].region === region);
 
   if (!playIns.length) {
     return null;
