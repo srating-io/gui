@@ -4,10 +4,10 @@ import React, { useMemo, useState } from 'react';
 import { Table, Tbody, Td, Thead, Tr, Typography } from '@esmalley/react-material-ui';
 import { Team } from '@srating-io/types';
 import Url from '@/components/helpers/Url';
-import { combine, getPossessions, getRatings, LineupFilters, LineupRow } from '@/components/helpers/Lineup';
+import { combine, getPossessions, getRatings, LineupRow, LineupSize } from '@/components/helpers/Lineup';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import {
-  formatMinutes, formatNet, formatRating, getNetColor, getPlayerName, PlayerRank, SortHead, SortState, sortRows,
+  Column, formatMinutes, formatNet, formatRating, getNetColor, getShortNames, SortHead, SortState, sortRows,
 } from './shared';
 import { useTableStyles } from '@/components/hooks/useTableStyles';
 
@@ -15,52 +15,53 @@ const getValue = (row: LineupRow, key: string): number | null => {
   if (key === 'minutes') {
     return row.seconds;
   }
-  if (key === 'possessions') {
-    return getPossessions(row);
-  }
-  if (key === 'games') {
-    return row.games;
-  }
   const ratings = getRatings(row);
   return ratings[key as keyof typeof ratings];
 };
+
+const COLUMNS: Column[] = [
+  { label: 'Min', key: 'minutes', hint: 'Minutes on the floor together' },
+  { label: 'Offense', key: 'ortg', hint: 'Points scored per 100 possessions' },
+  { label: 'Defense', key: 'drtg', hint: 'Points allowed per 100 possessions. Lower is better.' },
+  { label: 'Net', key: 'net', hint: 'Points scored minus allowed per 100 possessions. Not adjusted for opponent or teammates.' },
+];
 
 /**
  * Every combination of the chosen size that shared the floor. Names link to the player; the row
  * itself is several players, so it has no single place to go.
  */
 const Lineups = (
-  { data, stints, filters, sport }:
-  { data: Exclude<Team.getLineupsResults, { error: string }>; stints: Team.LineupStint[]; filters: LineupFilters; sport: string },
+  { players, stints, size, minPossessions, sport }:
+  { players: {[player_id: string]: Team.LineupPlayer}; stints: Team.LineupStint[]; size: LineupSize; minPossessions: number; sport: string },
 ) => {
   const navigation = useNavigation();
   const { headStyle, cellStyle, getStripe } = useTableStyles();
-  const [sort, setSort] = useState<SortState>({ key: 'possessions', descending: true });
+  const [sort, setSort] = useState<SortState>({ key: 'minutes', descending: true });
+
+  const names = useMemo(() => getShortNames(players), [players]);
 
   const rows = useMemo(() => {
-    const combined = combine(stints, filters.size).filter((row) => getPossessions(row) >= filters.minPossessions);
+    const combined = combine(stints, size).filter((row) => getPossessions(row) >= minPossessions);
     return sortRows(combined, sort, getValue);
-  }, [stints, filters.size, filters.minPossessions, sort]);
+  }, [stints, size, minPossessions, sort]);
 
   const handleSort = (key: string) => setSort({ key, descending: sort.key === key ? !sort.descending : true });
 
   if (!rows.length) {
     return (
       <Typography type = 'body2' style = {{ textAlign: 'center', margin: '20px 0px' }}>
-        {`No ${filters.size === 5 ? 'lineups' : `${filters.size}-man combinations`} with ${filters.minPossessions}+ possessions for these filters.`}
+        {`No ${size === 5 ? 'lineups' : `${size}-man groups`} with ${minPossessions}+ possessions in these games.`}
       </Typography>
     );
   }
-
-  const columns: [string, string][] = [['GP', 'games'], ['Min', 'minutes'], ['Poss', 'possessions'], ['ORtg', 'ortg'], ['DRtg', 'drtg'], ['Net', 'net']];
 
   return (
     <div style = {{ overflowX: 'auto' }}>
       <Table>
         <Thead>
           <Tr>
-            <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>{filters.size === 5 ? 'Lineup' : 'Together'}</Typography></Td>
-            {columns.map(([label, key]) => <SortHead key = {key} label = {label} sortKey = {key} sort = {sort} onSort = {handleSort} style = {headStyle} />)}
+            <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>{size === 5 ? 'Lineup' : 'Group'}</Typography></Td>
+            {COLUMNS.map((column) => <SortHead key = {column.key} column = {column} sort = {sort} onSort = {handleSort} style = {headStyle} />)}
           </Tr>
         </Thead>
         <Tbody>
@@ -68,26 +69,22 @@ const Lineups = (
             const ratings = getRatings(row);
             return (
               <Tr key = {row.key} style = {{ backgroundColor: getStripe(index) }}>
-                <Td style = {cellStyle}>
+                <Td style = {{ ...cellStyle, whiteSpace: 'normal' }}>
                   {row.player_ids.map((player_id, i) => {
-                    const player = data.players[player_id];
                     return (
                       <span key = {player_id}>
-                        {i > 0 ? <span style = {{ margin: '0px 6px', opacity: 0.5 }}>·</span> : ''}
+                        {i > 0 ? <span style = {{ opacity: 0.5 }}> · </span> : ''}
                         <span
-                          style = {{ cursor: 'pointer', textDecoration: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: 3 }}
-                          onClick = {() => navigation.player(Url.player({ sport, player: { slug: player?.slug, player_id } }))}
+                          style = {{ cursor: 'pointer', whiteSpace: 'nowrap', textDecoration: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: 3 }}
+                          onClick = {() => navigation.player(Url.player({ sport, player: { slug: players[player_id]?.slug, player_id } }))}
                         >
-                          <PlayerRank player = {player} />
-                          {getPlayerName(player, filters.size === 5)}
+                          {names[player_id] || 'Unknown'}
                         </span>
                       </span>
                     );
                   })}
                 </Td>
-                <Td style = {cellStyle}>{row.games}</Td>
                 <Td style = {cellStyle}>{formatMinutes(row.seconds)}</Td>
-                <Td style = {cellStyle}>{getPossessions(row)}</Td>
                 <Td style = {cellStyle}>{formatRating(ratings.ortg)}</Td>
                 <Td style = {cellStyle}>{formatRating(ratings.drtg)}</Td>
                 <Td style = {{ ...cellStyle, color: getNetColor(ratings.net), fontWeight: 600 }}>{formatNet(ratings.net)}</Td>

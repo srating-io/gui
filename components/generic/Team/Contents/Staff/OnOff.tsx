@@ -2,29 +2,30 @@
 
 import React, { useMemo, useState } from 'react';
 import { Objector } from '@esmalley/ts-utils';
-import { Table, Tbody, Td, Thead, Tr, Typography } from '@esmalley/react-material-ui';
+import { Table, Tbody, Td, Thead, Tooltip, Tr, Typography } from '@esmalley/react-material-ui';
 import { Team } from '@srating-io/types';
 import Url from '@/components/helpers/Url';
-import { getOnOff, getPossessions, getRatings, LineupFilters, OnOffRow } from '@/components/helpers/Lineup';
+import { getOnOff, getPossessions, getRatings, OnOffRow } from '@/components/helpers/Lineup';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import {
-  formatMinutes, formatNet, formatRating, getNetColor, getPlayerName, PlayerRank, SortHead, SortState, sortRows,
+  Column, formatMinutes, formatNet, getNetColor, getPlayerName, PlayerRank, SortHead, SortState, sortRows,
 } from './shared';
 import { useTableStyles } from '@/components/hooks/useTableStyles';
 
-const makeGetValue = (minPossessions: number) => (row: OnOffRow, key: string): number | null => {
-  const on = getRatings(row.on);
-  const off = getRatings(row.off);
-  switch (key) {
-    case 'minutes': return row.on.seconds;
-    case 'possessions': return getPossessions(row.on);
-    case 'on_ortg': return on.ortg;
-    case 'on_drtg': return on.drtg;
-    case 'on_net': return on.net;
-    case 'off_net': return off.net;
-    case 'diff': return on.net !== null && off.net !== null && getPossessions(row.off) >= minPossessions ? on.net - off.net : null;
-    default: return null;
-  }
+const COLUMNS: Column[] = [
+  { label: 'Min', key: 'minutes', hint: 'Minutes this player was on the floor' },
+  { label: 'On court', key: 'on', hint: 'Points the team outscores opponents by per 100 possessions with this player on the floor' },
+  { label: 'On bench', key: 'off', hint: 'The same number while this player sits' },
+  { label: 'Impact', key: 'impact', hint: 'On court minus on bench. Depends on who they play with and against, so read it beside the minutes.' },
+];
+
+type ImpactRow = { player_id: string; minutes: number; on: number | null; off: number | null; impact: number | null };
+
+/** A player who barely sat has a bench number built on almost nothing, so it is left empty. */
+const getImpact = (row: OnOffRow, minPossessions: number): ImpactRow => {
+  const on = getRatings(row.on).net;
+  const off = getPossessions(row.off) >= minPossessions ? getRatings(row.off).net : null;
+  return { player_id: row.player_id, minutes: row.on.seconds, on, off, impact: on !== null && off !== null ? on - off : null };
 };
 
 /**
@@ -32,27 +33,27 @@ const makeGetValue = (minPossessions: number) => (row: OnOffRow, key: string): n
  * filters. A minimum applies to the smaller side, so a player who never sits shows nothing off.
  */
 const OnOff = (
-  { data, stints, filters, sport }:
-  { data: Exclude<Team.getLineupsResults, { error: string }>; stints: Team.LineupStint[]; filters: LineupFilters; sport: string },
+  { players, stints, minPossessions, sport }:
+  { players: {[player_id: string]: Team.LineupPlayer}; stints: Team.LineupStint[]; minPossessions: number; sport: string },
 ) => {
   const navigation = useNavigation();
   const { headStyle, cellStyle, clickableStyle, getStripe } = useTableStyles();
-  const [sort, setSort] = useState<SortState>({ key: 'diff', descending: true });
+  const [sort, setSort] = useState<SortState>({ key: 'impact', descending: true });
 
   const rows = useMemo(() => {
-    const onOff = getOnOff(stints).filter((row) => getPossessions(row.on) >= filters.minPossessions);
-    return sortRows(onOff, sort, makeGetValue(filters.minPossessions));
-  }, [stints, filters.minPossessions, sort]);
+    const impacts = getOnOff(stints).filter((row) => getPossessions(row.on) >= minPossessions).map((row) => getImpact(row, minPossessions));
+    return sortRows(impacts, sort, (row, key) => row[key as 'minutes' | 'on' | 'off' | 'impact']);
+  }, [stints, minPossessions, sort]);
 
   const handleSort = (key: string) => setSort({ key, descending: sort.key === key ? !sort.descending : true });
 
   if (!rows.length) {
-    return <Typography type = 'body2' style = {{ textAlign: 'center', margin: '20px 0px' }}>{`No players with ${filters.minPossessions}+ possessions for these filters.`}</Typography>;
+    return <Typography type = 'body2' style = {{ textAlign: 'center', margin: '20px 0px' }}>{`No players with ${minPossessions}+ possessions in these games.`}</Typography>;
   }
 
-  const columns: [string, string][] = [
-    ['Min on', 'minutes'], ['Poss on', 'possessions'], ['ORtg on', 'on_ortg'], ['DRtg on', 'on_drtg'], ['Net on', 'on_net'], ['Net off', 'off_net'], ['On - off', 'diff'],
-  ];
+  const empty = (
+    <Tooltip text = {`Not enough time on the bench to compare, under ${minPossessions} possessions`}><span>-</span></Tooltip>
+  );
 
   return (
     <div style = {{ overflowX: 'auto' }}>
@@ -60,17 +61,12 @@ const OnOff = (
         <Thead>
           <Tr>
             <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>Player</Typography></Td>
-            {columns.map(([label, key]) => <SortHead key = {key} label = {label} sortKey = {key} sort = {sort} onSort = {handleSort} style = {headStyle} />)}
+            {COLUMNS.map((column) => <SortHead key = {column.key} column = {column} sort = {sort} onSort = {handleSort} style = {headStyle} />)}
           </Tr>
         </Thead>
         <Tbody>
           {rows.map((row, index) => {
-            const player = data.players[row.player_id];
-            const on = getRatings(row.on);
-            const off = getRatings(row.off);
-            // a player who barely sat has an off number built on almost nothing
-            const offThin = getPossessions(row.off) < filters.minPossessions;
-            const diff = on.net !== null && off.net !== null && !offThin ? on.net - off.net : null;
+            const player = players[row.player_id];
 
             return (
               <Tr
@@ -78,14 +74,11 @@ const OnOff = (
                 style = {Objector.extender({}, clickableStyle, { backgroundColor: getStripe(index) })}
                 onClick = {() => navigation.player(Url.player({ sport, player: { slug: player?.slug, player_id: row.player_id } }))}
               >
-                <Td style = {cellStyle}><PlayerRank player = {player} />{getPlayerName(player)}</Td>
-                <Td style = {cellStyle}>{formatMinutes(row.on.seconds)}</Td>
-                <Td style = {cellStyle}>{getPossessions(row.on)}</Td>
-                <Td style = {cellStyle}>{formatRating(on.ortg)}</Td>
-                <Td style = {cellStyle}>{formatRating(on.drtg)}</Td>
-                <Td style = {{ ...cellStyle, color: getNetColor(on.net) }}>{formatNet(on.net)}</Td>
-                <Td style = {{ ...cellStyle, color: offThin ? undefined : getNetColor(off.net), opacity: offThin ? 0.5 : 1 }}>{offThin ? `${getPossessions(row.off)} poss` : formatNet(off.net)}</Td>
-                <Td style = {{ ...cellStyle, color: getNetColor(diff), fontWeight: 600 }}>{formatNet(diff)}</Td>
+                <Td style = {{ ...cellStyle, whiteSpace: 'normal' }}><PlayerRank player = {player} />{getPlayerName(player)}</Td>
+                <Td style = {cellStyle}>{formatMinutes(row.minutes)}</Td>
+                <Td style = {cellStyle}>{formatNet(row.on)}</Td>
+                <Td style = {cellStyle}>{row.off === null ? empty : formatNet(row.off)}</Td>
+                <Td style = {{ ...cellStyle, color: getNetColor(row.impact), fontWeight: 600 }}>{row.impact === null ? empty : formatNet(row.impact)}</Td>
               </Tr>
             );
           })}

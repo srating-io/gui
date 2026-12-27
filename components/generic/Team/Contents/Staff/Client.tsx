@@ -2,15 +2,17 @@
 
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Chip, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
+import { LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Team } from '@srating-io/types';
 import Organization from '@/components/helpers/Organization';
-import { DEFAULT_FILTERS, getStints, LineupFilters, LineupSize } from '@/components/helpers/Lineup';
+import { DEFAULT_FILTERS, getMinPossessions, getStints, LineupFilters, LineupSize } from '@/components/helpers/Lineup';
 import { useAppSelector } from '@/redux/hooks';
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
+import OptionPicker from '@/components/generic/OptionPicker';
 import Lineups from './Lineups';
 import OnOff from './OnOff';
+import Settings, { ActiveSettings } from './Settings';
 
 const ClientSkeleton = () => {
   const theme = useTheme();
@@ -26,21 +28,20 @@ const ClientSkeleton = () => {
   );
 };
 
-/** One row of filter chips under a small label. */
-const FilterRow = <T, >(
-  { label, options, value, onChange }:
-  { label: string; options: [string, T][]; value: T; onChange: (value: T) => void },
-) => {
-  const theme = useTheme();
-  return (
-    <div style = {{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
-      <Typography type = 'caption' style = {{ color: theme.text.secondary, width: 90 }}>{label}</Typography>
-      {options.map(([title, option]) => (
-        <Chip key = {title} title = {title} value = {title} filled = {option === value} onClick = {() => onChange(option)} style = {{ margin: '2px 4px 2px 0px' }} />
-      ))}
-    </div>
-  );
-};
+const GAME_OPTIONS = [
+  { value: 'all', label: 'All games' },
+  { value: '5', label: 'Last 5 games' },
+  { value: '10', label: 'Last 10 games' },
+];
+
+const SIZE_OPTIONS = [
+  { value: '5', label: '5-man lineups' },
+  { value: '4', label: '4-man groups' },
+  { value: '3', label: '3-man groups' },
+  { value: '2', label: '2-man groups' },
+];
+
+const getLabel = (options: { value: string; label: string }[], value: string) => options.find((option) => option.value === value)?.label;
 
 const Client = ({ organization_id, data }: { organization_id: string; data: Team.getLineupsResults }) => {
   const theme = useTheme();
@@ -50,7 +51,7 @@ const Client = ({ organization_id, data }: { organization_id: string; data: Team
   const sport = Organization.getPath({ organizations, organization_id });
 
   const [filters, setFilters] = useState<LineupFilters>(DEFAULT_FILTERS);
-  const setFilter = <K extends keyof LineupFilters>(key: K, value: LineupFilters[K]) => setFilters({ ...filters, [key]: value });
+  const updateFilters = (changes: Partial<LineupFilters>) => setFilters((current) => ({ ...current, ...changes }));
 
   const lineupData = data && !('error' in data) ? data : null;
   const stints = useMemo(() => (lineupData ? getStints(lineupData, filters) : []), [lineupData, filters]);
@@ -69,28 +70,49 @@ const Client = ({ organization_id, data }: { organization_id: string; data: Team
 
   const gamesUsed = new Set(stints.map((stint) => stint.game_id)).size;
 
-  return (
-    <div style = {{ maxWidth: 1100, margin: 'auto', padding: '10px 5px' }}>
-      <div style = {{ marginBottom: 10 }}>
-        {subview === 'lineups' ? (
-          <FilterRow<LineupSize> label = 'Players' options = {[['5', 5], ['4', 4], ['3', 3], ['2', 2]]} value = {filters.size} onChange = {(value) => setFilter('size', value)} />
-        ) : ''}
-        <FilterRow<Team.Quad | null> label = 'sRating quad' options = {[['All', null], ['Q1', 1], ['Q2', 2], ['Q3', 3], ['Q4', 4]]} value = {filters.quad} onChange = {(value) => setFilter('quad', value)} />
-        <FilterRow<Team.LineupGameInfo['site'] | null> label = 'Site' options = {[['All', null], ['Home', 'home'], ['Away', 'away'], ['Neutral', 'neutral']]} value = {filters.site} onChange = {(value) => setFilter('site', value)} />
-        <FilterRow<number | null> label = 'Games' options = {[['All', null], ['Last 5', 5], ['Last 10', 10]]} value = {filters.lastGames} onChange = {(value) => setFilter('lastGames', value)} />
-        <FilterRow<number> label = 'Min poss' options = {[['0', 0], ['10', 10], ['25', 25], ['50', 50], ['100', 100]]} value = {filters.minPossessions} onChange = {(value) => setFilter('minPossessions', value)} />
-        <FilterRow<boolean> label = 'Garbage time' options = {[['Excluded', true], ['Included', false]]} value = {filters.excludeGarbage} onChange = {(value) => setFilter('excludeGarbage', value)} />
-      </div>
+  const minPossessions = getMinPossessions(filters, gamesUsed);
+  const games = filters.lastGames ? String(filters.lastGames) : 'all';
+  const size = String(filters.size);
 
-      <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginBottom: 10 }}>
-        {`Built from ${gamesUsed} of ${lineupData.coverage.played} games, from our own rebuild of who was on the floor in each game's official play-by-play. ` +
-          'Ratings are points per 100 possessions, raw: not adjusted for opponents or teammates, so read them beside the possessions. ' +
-          'Garbage time is the 2nd half when up 25+ with 10:00 left, 20+ with 5:00 or 15+ with 2:00. Quads are sRating quadrants, from our rank, not the NCAA NET.'}
+  return (
+    <div style = {{ maxWidth: 900, margin: 'auto', padding: '10px 5px' }}>
+      <Typography type = 'body1'>
+        {subview === 'lineups' ?
+          'How the team scores and defends with each group on the floor.' :
+          'How much better or worse the team is with each player on the floor.'}
       </Typography>
 
+      <div style = {{ display: 'flex', alignItems: 'center', margin: '4px 0px' }}>
+        <OptionPicker
+          isRadio
+          buttonName = {getLabel(GAME_OPTIONS, games)}
+          options = {GAME_OPTIONS}
+          selected = {[games]}
+          actionHandler = {(value) => updateFilters({ lastGames: value === 'all' ? null : Number(value) })}
+        />
+        {subview === 'lineups' ? (
+          <OptionPicker
+            isRadio
+            buttonName = {getLabel(SIZE_OPTIONS, size)}
+            options = {SIZE_OPTIONS}
+            selected = {[size]}
+            actionHandler = {(value) => updateFilters({ size: Number(value) as LineupSize })}
+          />
+        ) : ''}
+        <div style = {{ marginLeft: 'auto' }}>
+          <Settings filters = {filters} onChange = {updateFilters} />
+        </div>
+      </div>
+
+      <ActiveSettings filters = {filters} onChange = {updateFilters} />
+
       {subview === 'lineups' ?
-        <Lineups data = {lineupData} stints = {stints} filters = {filters} sport = {sport} /> :
-        <OnOff data = {lineupData} stints = {stints} filters = {filters} sport = {sport} />}
+        <Lineups players = {lineupData.players} stints = {stints} size = {filters.size} minPossessions = {minPossessions} sport = {sport} /> :
+        <OnOff players = {lineupData.players} stints = {stints} minPossessions = {minPossessions} sport = {sport} />}
+
+      <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginTop: 10 }}>
+        {`From ${gamesUsed} of ${lineupData.coverage.played} games.`}
+      </Typography>
     </div>
   );
 };

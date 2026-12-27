@@ -54,7 +54,7 @@ const SubNavBar = ({ view }) => {
     tabOrder = ['lineups', 'onoff'];
     tabOptions = {
       lineups: 'Lineups',
-      onoff: 'On / Off',
+      onoff: 'Player impact',
     };
   } else if (view === 'trends') {
     tabOrder = ['stats', 'accuracy', 'ranking'];

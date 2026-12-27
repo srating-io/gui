@@ -8,24 +8,34 @@ import { Team } from '@srating-io/types';
 
 export type LineupSize = 2 | 3 | 4 | 5;
 
-export type LineupFilters = {
-  size: LineupSize;
+/** The filters behind the gear. */
+export type LineupSettings = {
   excludeGarbage: boolean;
-  minPossessions: number;
+  /** Null scales with the games used, see getMinPossessions. */
+  minPossessions: number | null;
   quad: Team.Quad | null;
   site: Team.LineupGameInfo['site'] | null;
+};
+
+export type LineupFilters = LineupSettings & {
+  size: LineupSize;
   /** The most recent N games only. */
   lastGames: number | null;
 };
 
-export const DEFAULT_FILTERS: LineupFilters = {
-  size: 5,
+export const DEFAULT_SETTINGS: LineupSettings = {
   excludeGarbage: true,
-  minPossessions: 25,
+  minPossessions: null,
   quad: null,
   site: null,
-  lastGames: null,
 };
+
+export const DEFAULT_FILTERS: LineupFilters = { ...DEFAULT_SETTINGS, size: 5, lastGames: null };
+
+/** The chosen minimum, or 5 a game between 10 and 25, so a couple of games still fill the table. */
+export const getMinPossessions = (filters: LineupFilters, games: number): number => (
+  filters.minPossessions ?? Math.min(25, Math.max(10, games * 5))
+);
 
 export type LineupTotals = {
   seconds: number;

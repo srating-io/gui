@@ -1,12 +1,14 @@
 'use client';
 
 import React from 'react';
-import { Td, Typography } from '@esmalley/react-material-ui';
+import { Td, Tooltip, Typography } from '@esmalley/react-material-ui';
 import { Color } from '@esmalley/ts-utils';
 import { Team } from '@srating-io/types';
 import HelperGeneral from '@/components/helpers/General';
 
 export type SortState = { key: string; descending: boolean };
+
+export type Column = { label: string; key: string; hint: string };
 
 /** The superscript season rank the box score puts before a name, best to worst. */
 export const PlayerRank = ({ player }: { player: Team.LineupPlayer | undefined }) => {
@@ -23,14 +25,25 @@ export const PlayerRank = ({ player }: { player: Team.LineupPlayer | undefined }
   );
 };
 
-export const getPlayerName = (player: Team.LineupPlayer | undefined, short = false): string => {
-  if (!player) {
-    return 'Unknown';
+export const getPlayerName = (player: Team.LineupPlayer | undefined): string => (
+  [player?.first_name, player?.last_name].filter(Boolean).join(' ') || 'Unknown'
+);
+
+/** Last names for a tight cell, with an initial where teammates share one. */
+export const getShortNames = (players: {[player_id: string]: Team.LineupPlayer}): {[player_id: string]: string} => {
+  const counts: {[last_name: string]: number} = {};
+  for (const player of Object.values(players)) {
+    if (player.last_name) {
+      counts[player.last_name] = (counts[player.last_name] || 0) + 1;
+    }
   }
-  if (short) {
-    return player.last_name || player.first_name || 'Unknown';
+
+  const names: {[player_id: string]: string} = {};
+  for (const [player_id, player] of Object.entries(players)) {
+    const { first_name, last_name } = player;
+    names[player_id] = last_name && first_name && counts[last_name] > 1 ? `${first_name[0]}. ${last_name}` : (last_name || first_name || 'Unknown');
   }
-  return [player.first_name, player.last_name].filter(Boolean).join(' ') || 'Unknown';
+  return names;
 };
 
 export const formatRating = (value: number | null) => (value === null ? '-' : value.toFixed(1));
@@ -46,21 +59,25 @@ export const getNetColor = (value: number | null) => {
 
 export const formatMinutes = (seconds: number) => (seconds / 60).toFixed(1);
 
-/** A header cell that sorts the table, with an arrow on the active column. */
+/** A header cell that sorts the table, with an arrow on the active column and a hint on hover. */
 export const SortHead = (
-  { label, sortKey, sort, onSort, style }:
-  { label: string; sortKey: string; sort: SortState; onSort: (key: string) => void; style: React.CSSProperties },
+  { column, sort, onSort, style }:
+  { column: Column; sort: SortState; onSort: (key: string) => void; style: React.CSSProperties },
 ) => {
-  const active = sort.key === sortKey;
+  const active = sort.key === column.key;
   let arrow = '';
   if (active) {
     arrow = sort.descending ? ' ▼' : ' ▲';
   }
   return (
-    <Td style = {style} onClick = {() => onSort(sortKey)}>
-      <Typography type = 'caption' style = {{ fontWeight: active ? 700 : 500 }}>
-        {label}{arrow}
-      </Typography>
+    <Td style = {style} onClick = {() => onSort(column.key)}>
+      <Tooltip text = {column.hint}>
+        <span>
+          <Typography type = 'caption' style = {{ fontWeight: active ? 700 : 500 }}>
+            {column.label}{arrow}
+          </Typography>
+        </span>
+      </Tooltip>
     </Td>
   );
 };
