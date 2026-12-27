@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Table, Tbody, Td, Thead, Tr, Typography } from '@esmalley/react-material-ui';
+import { Table, Tbody, Td, Thead, Tr, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Style } from '@esmalley/ts-utils';
 import { Team } from '@srating-io/types';
 import Url from '@/components/helpers/Url';
-import { combine, getPossessions, getRatings, LineupRow, LineupSize } from '@/components/helpers/Lineup';
+import { combine, getOnOff, getPossessions, getRatings, LineupRow, LineupSize } from '@/components/helpers/Lineup';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import {
   Column, formatMinutes, formatNet, formatRating, getNetColor, getShortNames, PlayerRank, SortHead, SortState, sortRows,
@@ -34,6 +35,7 @@ const Lineups = (
   { players, stints, size, minPossessions, sport }:
   { players: {[player_id: string]: Team.LineupPlayer}; stints: Team.LineupStint[]; size: LineupSize; minPossessions: number; sport: string },
 ) => {
+  const theme = useTheme();
   const navigation = useNavigation();
   const { headStyle, cellStyle, getStripe } = useTableStyles();
   const [sort, setSort] = useState<SortState>({ key: 'minutes', descending: true });
@@ -44,6 +46,28 @@ const Lineups = (
     const combined = combine(stints, size).filter((row) => getPossessions(row) >= minPossessions);
     return sortRows(combined, sort, getValue);
   }, [stints, size, minPossessions, sort]);
+
+  // most used first, so the regulars sit in the same column from row to row
+  const order = useMemo(() => {
+    const seconds: {[player_id: string]: number} = {};
+    for (const row of getOnOff(stints)) {
+      seconds[row.player_id] = row.on.seconds;
+    }
+    return (a: string, b: string) => seconds[b] - seconds[a];
+  }, [stints]);
+
+  // equal columns in every row, so the names line up down the table; one per line on phones
+  const playersStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    gap: '2px 4px',
+    '@media (min-width:600px)': { gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`, columnGap: 10 },
+  };
+
+  const handlePlayer = (e: React.MouseEvent, href: string) => {
+    e.preventDefault();
+    navigation.player(href);
+  };
 
   const handleSort = (key: string) => setSort({ key, descending: sort.key === key ? !sort.descending : true });
 
@@ -69,20 +93,18 @@ const Lineups = (
             const ratings = getRatings(row);
             return (
               <Tr key = {row.key} style = {{ backgroundColor: getStripe(index) }}>
-                <Td style = {{ ...cellStyle, whiteSpace: 'normal' }}>
-                  {row.player_ids.map((player_id, i) => {
-                    return (
-                      <span key = {player_id}>
-                        {i > 0 ? <span style = {{ opacity: 0.5 }}> · </span> : ''}
-                        <span
-                          style = {{ cursor: 'pointer', whiteSpace: 'nowrap', textDecoration: 'underline', textDecorationStyle: 'dotted', textUnderlineOffset: 3 }}
-                          onClick = {() => navigation.player(Url.player({ sport, player: { slug: players[player_id]?.slug, player_id } }))}
-                        >
-                          <PlayerRank player = {players[player_id]} />{names[player_id] || 'Unknown'}
+                <Td style = {{ ...cellStyle, width: '100%', whiteSpace: 'normal' }}>
+                  <div className = {Style.getStyleClassName(playersStyle)}>
+                    {[...row.player_ids].sort(order).map((player_id) => {
+                      const href = Url.player({ sport, player: { slug: players[player_id]?.slug, player_id } });
+                      return (
+                        <span key = {player_id}>
+                          <PlayerRank player = {players[player_id]} />
+                          <a style = {{ cursor: 'pointer', color: theme.link.primary }} onClick = {(e) => handlePlayer(e, href)} href = {href}>{names[player_id] || 'Unknown'}</a>
                         </span>
-                      </span>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </Td>
                 <Td style = {cellStyle}>{formatMinutes(row.seconds)}</Td>
                 <Td style = {cellStyle}>{formatRating(ratings.ortg)}</Td>
