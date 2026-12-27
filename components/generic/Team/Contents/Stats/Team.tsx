@@ -94,16 +94,17 @@ const Team = ({ organization_id, division_id, season, teamStats }: { organizatio
       return [
         {
           name: 'Overview',
-          columns: [
+          columns: TableColumns.withoutEmptyWab([
             'elo',
             'elo_sos',
+            'wab',
             'adjusted_efficiency_rating',
             'opponent_efficiency_rating',
             'offensive_rating',
             'defensive_rating',
             'points',
             'opponent_points',
-          ],
+          ], [teamStats]),
         },
         {
           name: 'Offense',
@@ -180,7 +181,7 @@ const Team = ({ organization_id, division_id, season, teamStats }: { organizatio
       return ['elo', 'points', 'opponent_points', 'yards_per_play', 'elo_sos'];
     }
 
-    return ['elo', 'adjusted_efficiency_rating', 'offensive_rating', 'defensive_rating', 'elo_sos'];
+    return ['elo', 'adjusted_efficiency_rating', 'offensive_rating', 'defensive_rating', 'elo_sos', 'wab'];
   };
 
   const getStripRows = (): RankStripRow[] => {

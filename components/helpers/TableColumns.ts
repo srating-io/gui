@@ -1287,6 +1287,18 @@ class TableColumns {
         showDifference: true,
         compareType: 'rank',
       },
+      wab: {
+        id: 'wab',
+        numeric: true,
+        getLabel: () => 'WAB',
+        getTooltip: () => 'Wins above bubble: wins beyond what a team on the edge of the tournament field would expect from the same schedule',
+        sort: 'higher',
+        organization_ids: [Organization.getCBBID()],
+        getViews: () => ['team', 'matchup'],
+        graphable: true,
+        showDifference: true,
+        compareType: 'rank',
+      },
       weighted_height_average: {
         id: 'weighted_height_average',
         numeric: true,
@@ -4081,6 +4093,14 @@ class TableColumns {
     return columns;
   }
 
+  /**
+   * WAB is college only and starts in the 2027 season, so leave it out where no team has one rather
+   * than show an empty column.
+   */
+  public static withoutEmptyWab = (columns: string[], rows: object[]): string[] => (
+    columns.filter((column) => column !== 'wab' || rows.some((row) => 'wab' in row && row.wab !== null))
+  );
+
   public static getViewableColumns = (
     {
       organization_id,
@@ -4117,7 +4137,7 @@ class TableColumns {
     if (organization_id === Organization.getCBBID() || organization_id === Organization.getNBAID()) {
       if (columnView === 'composite') {
         if (view === 'team') {
-          return ['rank', 'name', 'rank_delta_combo', 'record', 'conf_record', 'elo', 'adjusted_efficiency_rating', 'elo_sos', 'offensive_rating', 'defensive_rating', 'opponent_efficiency_rating', 'streak', 'rating', 'conference_code'];
+          return ['rank', 'name', 'rank_delta_combo', 'record', 'conf_record', 'elo', 'adjusted_efficiency_rating', 'wab', 'elo_sos', 'offensive_rating', 'defensive_rating', 'opponent_efficiency_rating', 'streak', 'rating', 'conference_code'];
         }
         if (view === 'player') {
           if (career) {

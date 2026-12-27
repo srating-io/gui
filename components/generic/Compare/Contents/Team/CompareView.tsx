@@ -99,7 +99,7 @@ const CompareView = ({ statistic_rankings }) => {
 
       {sections.map((section) => {
         const rows: CompareStatisticRow[] = [];
-        section.keys.forEach((key) => {
+        TableColumns.withoutEmptyWab(section.keys, [awayStats, homeStats]).forEach((key) => {
           const row = columns[key] as CompareStatisticRow;
 
           row.leftRow = awayStats;

@@ -403,6 +403,7 @@ export const getSections = () => {
       keys: [
         'rank',
         'elo',
+        'wab',
         'net_rank',
         'kenpom_rank',
         'srs_rank',
@@ -489,7 +490,7 @@ const Client = ({ game }) => {
       {sections.map((section) => {
         const rows: CompareStatisticRow[] = [];
 
-        section.keys.forEach((key) => {
+        TableColumns.withoutEmptyWab(section.keys, [awayStats, homeStats]).forEach((key) => {
           const row = columns[key] as CompareStatisticRow;
 
           row.leftRow = awayStats;
