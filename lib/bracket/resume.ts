@@ -1,19 +1,5 @@
 import type { BracketCandidate, BracketGame, Resume } from './types';
 
-/** The rank of the last team with a realistic at-large case, the yardstick for wins above bubble. */
-const BUBBLE_RANK = 45;
-
-// Fit to every 2023-2026 result. Efficiency and not elo, which reads the schedules of the smaller
-// conferences as too hard: with elo the field missed more real tournament teams than rank alone.
-/** What playing at home is worth, in efficiency. */
-const HOME_EDGE = 4.75;
-
-/** The efficiency gap that makes a team a 10 to 1 favorite. */
-const EFFICIENCY_SCALE = 18;
-
-/** An opponent outside the division: a bubble team all but always wins that game. */
-const UNRANKED_WIN_CHANCE = 0.99;
-
 /** The ncaa's quadrant cutoffs by site, against our own rank. Same numbers as the api's getResume. */
 const QUAD_CUTOFFS = {
   home: [30, 75, 160],
@@ -23,12 +9,10 @@ const QUAD_CUTOFFS = {
 
 type Site = keyof typeof QUAD_CUTOFFS;
 
-const SITE_EDGE: { [site in Site]: number } = { home: HOME_EDGE, neutral: 0, away: -HOME_EDGE };
-
-const emptyResume = (): Resume => ({
+const emptyResume = (wab: number): Resume => ({
   record: { wins: 0, losses: 0 },
   conference_record: { wins: 0, losses: 0 },
-  wab: 0,
+  wab,
   quads: {
     1: { wins: 0, losses: 0 },
     2: { wins: 0, losses: 0 },
@@ -71,12 +55,8 @@ export const getResumes = (candidates: BracketCandidate[], games: BracketGame[])
 
   for (const candidate of candidates) {
     team_id_x_candidate[candidate.team_id] = candidate;
-    resumes[candidate.team_id] = emptyResume();
+    resumes[candidate.team_id] = emptyResume(candidate.wab);
   }
-
-  // a few teams around the line, so one odd rating does not move everyone
-  const bubble = candidates.filter((row) => Math.abs(row.rank - BUBBLE_RANK) <= 5);
-  const bubble_efficiency = bubble.reduce((sum, row) => sum + row.efficiency, 0) / (bubble.length || 1);
 
   const add = (team_id: string, opponent_team_id: string, site: Site, won: boolean) => {
     const resume = resumes[team_id];
@@ -89,9 +69,6 @@ export const getResumes = (candidates: BracketCandidate[], games: BracketGame[])
     const column = won ? 'wins' : 'losses';
 
     resume.record[column] += 1;
-
-    const expected = opponent ? 1 / (1 + 10 ** ((opponent.efficiency - bubble_efficiency - SITE_EDGE[site]) / EFFICIENCY_SCALE)) : UNRANKED_WIN_CHANCE;
-    resume.wab += (won ? 1 : 0) - expected;
 
     if (opponent) {
       resume.quads[getQuad(opponent.rank, site)][column] += 1;

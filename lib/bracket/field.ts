@@ -1,4 +1,4 @@
-import type { Bid, BracketCandidate, BracketGame, ProjectedTeam, Projection, Resume } from './types';
+import type { Bid, BracketCandidate, BracketGame, ProjectedTeam, Projection } from './types';
 import type { BracketSeason } from './seasons';
 import { getAutoBids } from './autoBids';
 import { SLOT_SEEDS } from './order';
@@ -266,14 +266,8 @@ const getPlayIns = (teams: ProjectedTeam[], context: Context): ProjectedTeam[][]
  * Every team in order of how the field is chosen and seeded: a blend of where we rank a team and
  * where its wins above bubble rank.
  */
-const sortByScore = (candidates: BracketCandidate[], resumes: { [team_id: string]: Resume }, rank_weight: number) => {
-  const team_id_x_wab_rank: { [team_id: string]: number } = {};
-
-  [...candidates]
-    .sort((a, b) => resumes[b.team_id].wab - resumes[a.team_id].wab)
-    .forEach((row, i) => { team_id_x_wab_rank[row.team_id] = i + 1; });
-
-  const score = (row: BracketCandidate) => rank_weight * row.rank + (1 - rank_weight) * team_id_x_wab_rank[row.team_id];
+const sortByScore = (candidates: BracketCandidate[], rank_weight: number) => {
+  const score = (row: BracketCandidate) => rank_weight * row.rank + (1 - rank_weight) * row.wab_rank;
 
   return [...candidates].sort((a, b) => score(a) - score(b) || a.rank - b.rank);
 };
@@ -290,7 +284,7 @@ export const getProjection = (
   const auto = new Set(Object.values(conference_id_x_team_id));
   const barred = new Set(season.barred_team_ids);
 
-  const eligible = sortByScore(candidates, resumes, rank_weight).filter((row) => !barred.has(row.team_id));
+  const eligible = sortByScore(candidates, rank_weight).filter((row) => !barred.has(row.team_id));
   const at_large = new Set(eligible.filter((row) => !auto.has(row.team_id)).slice(0, season.at_large).map((row) => row.team_id));
 
   const getBid = (team_id: string): Bid => {

@@ -10,8 +10,9 @@ export type BracketCandidate = {
   team_id: string;
   conference_id: string | null;
   rank: number;
-  /** adjusted efficiency, points per 100 possessions better than an average team */
-  efficiency: number;
+  /** wins above bubble: actual wins less what a bubble team would expect from the same schedule */
+  wab: number;
+  wab_rank: number;
 };
 
 export type BracketGame = {
@@ -31,7 +32,6 @@ export type Record = { wins: number; losses: number };
 export type Resume = {
   record: Record;
   conference_record: Record;
-  /** wins above bubble: actual wins less what a bubble team would expect from the same schedule */
   wab: number;
   quads: { 1: Record; 2: Record; 3: Record; 4: Record };
 };

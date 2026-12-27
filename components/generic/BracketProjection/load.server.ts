@@ -61,12 +61,14 @@ const compute = async ({ organization_id, division_id, season }: Target, date: s
   ]);
 
   const candidates: BracketCandidate[] = getRows<Record<string, string>>(ranking)
-    .filter((row) => +row.rank > 0 && row.conference_id)
+    // no wab until the first nightly ranking that stores it, and seeds without it would be wrong
+    .filter((row) => +row.rank > 0 && row.conference_id && row.wab_rank)
     .map((row) => ({
       team_id: row.team_id,
       conference_id: row.conference_id,
       rank: +row.rank,
-      efficiency: +row.adjusted_efficiency_rating || 0,
+      wab: +row.wab,
+      wab_rank: +row.wab_rank,
     }));
 
   const games = getRows<BracketGame>(season_games);
