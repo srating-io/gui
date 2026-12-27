@@ -45,6 +45,9 @@ const SlotTeam = (
 
   const getName = (team_id: string): string => (team_id in teams ? new Team({ team: teams[team_id] }).getName() : 'Unknown');
 
+  // two full names do not fit on one line
+  const getLineName = (team_id: string): string => (team_ids.length > 1 && team_id in teams ? new Team({ team: teams[team_id] }).getNameShort() : getName(team_id));
+
   const getSeed = (team_id: string) => <sup style = {{ marginRight: 5, fontSize: 10 }}>{team_id_x_seed[team_id]}</sup>;
 
   const getTeam = () => {
@@ -57,7 +60,7 @@ const SlotTeam = (
 
     return (
       <Typography type = 'body2' style = {isOut ? { ...text, textDecoration: 'line-through', color: theme.error.main } : text}>
-        {getSeed(team_id)}{team_ids.map(getName).join(' / ')}
+        {getSeed(team_id)}<span title = {team_ids.map(getName).join(' / ')}>{team_ids.map(getLineName).join(' / ')}</span>
       </Typography>
     );
   };

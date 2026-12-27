@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Style } from '@esmalley/ts-utils';
 import { Chip, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { useBracket } from './context';
@@ -8,11 +8,19 @@ import OpeningRound from './OpeningRound';
 import RegionTitle from './RegionTitle';
 import RoundBanner from './RoundBanner';
 import Slot, { Winner } from './Slot';
+import useRoundDates from './useRoundDates';
+
+/** The narrowest screen all 8 columns fit on without scrolling sideways. */
+const wide_breakpoint = 1300;
+
+// what is left of the screen once the gaps between columns and the page's own padding are taken
+const wide_slot_width = 'clamp(130px, calc((100vw - 240px) / 8), 170px)';
 
 /** Four regions around the final four. */
 const Wide = ({ title, subtitle }: { title?: string; subtitle?: string; }) => {
   const theme = useTheme();
   const { fantasy_bracket_slots, quadrants, region_x_root_id } = useBracket();
+  const round_x_date = useRoundDates();
 
   const championship = region_x_root_id.National ? fantasy_bracket_slots[region_x_root_id.National] : null;
 
@@ -31,22 +39,23 @@ const Wide = ({ title, subtitle }: { title?: string; subtitle?: string; }) => {
 
   const getFinalFour = (fantasy_bracket_slot_id: string | undefined) => (
     <div style = {{ marginRight: 20 }}>
-      <Typography type = 'caption' style = {{ textAlign: 'center' }}>Final Four</Typography>
+      <Typography type = 'caption' style = {{ textAlign: 'center' }}>Final Four {round_x_date[5] || ''}</Typography>
       <Slot fantasy_bracket_slot_id = {fantasy_bracket_slot_id} showFeeders = {false} />
     </div>
   );
 
   return (
-    <>
+    <div style = {{ '--bracket-slot-width': wide_slot_width } as React.CSSProperties}>
       {title ? <Typography type = 'h5' style = {{ textAlign: 'center' }}>{title}</Typography> : ''}
       {subtitle ? <Typography type = 'body2' style = {{ textAlign: 'center', color: theme.text.secondary }}>{subtitle}</Typography> : ''}
-      <RoundBanner />
       <OpeningRound isLargeScreen = {true} />
+      <RoundBanner />
       {getRegions(quadrants.topLeft, quadrants.topRight)}
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         {getFinalFour(championship?.first_parent_fantasy_bracket_slot_id)}
         <div style = {{ display: 'inline-block', justifyContent: 'center', margin: '0px 20px' }}>
           <Typography type="h6" style={{ fontWeight: 'bold', textAlign: 'center' }}>NATIONAL CHAMPIONSHIP</Typography>
+          {round_x_date[6] ? <Typography type = 'caption' style = {{ textAlign: 'center', color: theme.text.secondary }}>{round_x_date[6]}</Typography> : ''}
           <div style = {{ display: 'flex', justifyContent: 'center' }}>
             <Slot fantasy_bracket_slot_id = {championship?.fantasy_bracket_slot_id} showFeeders = {false} />
           </div>
@@ -55,7 +64,7 @@ const Wide = ({ title, subtitle }: { title?: string; subtitle?: string; }) => {
         {getFinalFour(championship?.second_parent_fantasy_bracket_slot_id)}
       </div>
       {getRegions(quadrants.bottomLeft, quadrants.bottomRight)}
-    </>
+    </div>
   );
 };
 
@@ -93,7 +102,7 @@ const Narrow = ({ title, showRoundPicker }: { title?: string; showRoundPicker: b
           <div style={{ marginBottom: 10 }}>
             <RegionTitle title = {rounds[selectedRound - 1]} />
           </div>
-          <Slot fantasy_bracket_slot_id = {region_x_root_id.National} firstRound = {selectedRound} isLargeScreen = {false} />
+          <Slot fantasy_bracket_slot_id = {region_x_root_id.National} firstRound = {selectedRound} showWinner />
         </div>
       </div>
     </>
@@ -106,16 +115,22 @@ const Narrow = ({ title, showRoundPicker }: { title?: string; showRoundPicker: b
  */
 const Layout = ({ title, subtitle, showRoundPicker = true }: { title?: string; subtitle?: string; showRoundPicker?: boolean; }) => {
   const { width } = useWindowDimensions();
-  const [isLargeScreen, setIsLargeScreen] = useState(width > 1200);
 
-  useEffect(() => {
-    setIsLargeScreen(width > 1400);
-  }, [width]);
+  const wide = <Wide title = {title} subtitle = {subtitle} />;
+  const narrow = <Narrow title = {title} showRoundPicker = {showRoundPicker} />;
+
+  if (width) {
+    return width >= wide_breakpoint ? wide : narrow;
+  }
+
+  // the server cannot know the screen, so it sends both and the browser shows the one that fits
+  const media = `@media (min-width: ${wide_breakpoint}px)`;
 
   return (
-    <div>
-      {isLargeScreen ? <Wide title = {title} subtitle = {subtitle} /> : <Narrow title = {title} showRoundPicker = {showRoundPicker} />}
-    </div>
+    <>
+      <div className = {Style.getStyleClassName({ display: 'none', [media]: { display: 'block' } })}>{wide}</div>
+      <div className = {Style.getStyleClassName({ display: 'block', [media]: { display: 'none' } })}>{narrow}</div>
+    </>
   );
 };
 
