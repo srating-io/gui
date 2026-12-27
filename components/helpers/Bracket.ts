@@ -1,8 +1,6 @@
 import { Fantasy, General } from '@srating-io/types';
+import { SLOT_SEEDS } from '@/lib/bracket/order';
 import type { Projection } from '@/lib/bracket/types';
-
-/** The seed that hosts each round 1 slot, in the order the shared layout draws them. */
-const SLOT_SEEDS = [[1, 16], [8, 9], [5, 12], [4, 13], [6, 11], [3, 14], [7, 10], [2, 15]];
 
 /**
  * Turns a projected field into the rows the bracket layout draws.

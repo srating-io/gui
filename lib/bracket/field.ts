@@ -1,6 +1,7 @@
 import type { Bid, BracketCandidate, BracketGame, ProjectedTeam, Projection, Resume } from './types';
 import type { BracketSeason } from './seasons';
 import { getAutoBids } from './autoBids';
+import { SLOT_SEEDS } from './order';
 import { getResumes } from './resume';
 
 /**
@@ -20,11 +21,9 @@ type Slot = {
   overall_seed: number;
 };
 
-/** Seeds that share a first and second round site, in bracket order: the first two meet in the sweet 16 */
-const PODS = [[1, 16, 8, 9], [5, 12, 4, 13], [6, 11, 3, 14], [7, 10, 2, 15]];
-
+/** The four teams that share a first and second round site. The first two pods meet in the sweet 16, as do the last two. */
 const seed_x_pod: { [seed: number]: number } = {};
-PODS.forEach((seeds, pod) => seeds.forEach((seed) => { seed_x_pod[seed] = pod; }));
+SLOT_SEEDS.forEach((seeds, i) => seeds.forEach((seed) => { seed_x_pod[seed] = Math.floor(i / 2); }));
 
 /** The round two seeds in the same region would meet: 1 is the round of 64, 4 the elite 8. */
 export const getMeetingRound = (seed_a: number, seed_b: number): number => {

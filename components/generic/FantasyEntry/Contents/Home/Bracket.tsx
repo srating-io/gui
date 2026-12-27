@@ -5,7 +5,7 @@ import FantasyGroup from '@/components/helpers/FantasyGroup';
 import Organization from '@/components/helpers/Organization';
 import { useClientAPI } from '@/components/clientAPI';
 import { setDataKey } from '@/redux/features/fantasy_entry-slice';
-import { BracketContext } from '@/components/generic/Bracket/context';
+import { BracketProvider } from '@/components/generic/Bracket/context';
 import Layout from '@/components/generic/Bracket/Layout';
 import { Dates, Objector, toast } from '@esmalley/ts-utils';
 import { Typography, useTheme } from '@esmalley/react-material-ui';
@@ -153,8 +153,8 @@ const Bracket = () => {
   }
 
   return (
-    <BracketContext.Provider
-      value = {{
+    <BracketProvider
+      data = {{
         fantasy_bracket_slots,
         bracket_teams,
         teams,
@@ -167,7 +167,7 @@ const Bracket = () => {
       }}
     >
       <Layout title = {fantasy_entry.name} subtitle = {`${picked_slot_count} of ${slot_values.length} picked`} />
-    </BracketContext.Provider>
+    </BracketProvider>
   );
 };
 

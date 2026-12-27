@@ -37,13 +37,17 @@ const emptyResume = (): Resume => ({
   },
 });
 
-/** Null until the game is final with a real result. */
-export const getWinner = (game: BracketGame): string | null => {
-  if (game.status !== 'final' || game.home_score === null || game.away_score === null || +game.home_score === +game.away_score) {
+type Result = Pick<BracketGame, 'home_team_id' | 'away_team_id' | 'home_score' | 'away_score' | 'status'>;
+
+/** Null until the game is final with a real result: a missing score is not a loss. */
+export const getWinner = ({ status, home_team_id, away_team_id, home_score, away_score }: Result): string | null => {
+  const isMissing = (score: Result['home_score']) => score === null || score === undefined;
+
+  if (status !== 'final' || isMissing(home_score) || isMissing(away_score) || Number(home_score) === Number(away_score)) {
     return null;
   }
 
-  return +game.home_score > +game.away_score ? game.home_team_id : game.away_team_id;
+  return Number(home_score) > Number(away_score) ? home_team_id : away_team_id;
 };
 
 const getQuad = (rank: number, site: Site): 1 | 2 | 3 | 4 => {

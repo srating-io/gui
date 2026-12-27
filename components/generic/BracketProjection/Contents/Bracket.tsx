@@ -2,12 +2,12 @@
 
 import { useMemo } from 'react';
 import BracketHelper from '@/components/helpers/Bracket';
-import { BracketContext, BracketData } from '@/components/generic/Bracket/context';
+import { BracketData, BracketProvider } from '@/components/generic/Bracket/context';
 import Layout from '@/components/generic/Bracket/Layout';
 import type { BracketProjectionData } from '../load.server';
 
 const Bracket = ({ data, path }: { data: BracketProjectionData; path: string; }) => {
-  const value: BracketData = useMemo(() => {
+  const bracket: BracketData = useMemo(() => {
     const helper = new BracketHelper({ projection: data.projection, season: data.season });
 
     return {
@@ -25,9 +25,9 @@ const Bracket = ({ data, path }: { data: BracketProjectionData; path: string; })
 
   // only round 1 has teams, so there are no later rounds to pick between on a phone
   return (
-    <BracketContext.Provider value = {value}>
+    <BracketProvider data = {bracket}>
       <Layout showRoundPicker = {false} />
-    </BracketContext.Provider>
+    </BracketProvider>
   );
 };
 
