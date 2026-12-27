@@ -161,16 +161,28 @@ export const combine = (units: Team.LineupStint[], size: LineupSize): LineupRow[
   return Object.values(rows).map((row) => ({ ...row, games: games[row.key].size }));
 };
 
-/** Each player's team totals with them on the floor and on the bench, over the same stints. */
+const mergeTotals = (a: LineupTotals, b: LineupTotals, sign: 1 | -1 = 1): LineupTotals => ({
+  seconds: a.seconds + sign * b.seconds,
+  possessions: a.possessions + sign * b.possessions,
+  opponent_possessions: a.opponent_possessions + sign * b.opponent_possessions,
+  points: a.points + sign * b.points,
+  opponent_points: a.opponent_points + sign * b.opponent_points,
+  games: a.games,
+  counts: mergeCounts(a.counts, b.counts, sign),
+  opponent_counts: mergeCounts(a.opponent_counts, b.opponent_counts, sign),
+});
+
+/**
+ * Each player's team totals with them on the floor and on the bench. The bench side only counts
+ * games they played in, or a missed game would read as the team doing well or badly without them.
+ */
 export const getOnOff = (units: Team.LineupStint[]): OnOffRow[] => {
-  let all = empty();
+  const gameTotals: {[game_id: string]: LineupTotals} = {};
   const on: {[player_id: string]: LineupTotals} = {};
   const games: {[player_id: string]: Set<string>} = {};
-  const allGames = new Set<string>();
 
   for (const unit of units) {
-    all = add(all, unit);
-    allGames.add(unit.game_id);
+    gameTotals[unit.game_id] = add(gameTotals[unit.game_id] || empty(), unit);
     for (const player_id of unit.player_ids) {
       if (!(player_id in on)) {
         on[player_id] = empty();
@@ -183,20 +195,8 @@ export const getOnOff = (units: Team.LineupStint[]): OnOffRow[] => {
 
   return Object.keys(on).map((player_id) => {
     const playerOn = { ...on[player_id], games: games[player_id].size };
-    return {
-      player_id,
-      on: playerOn,
-      off: {
-        seconds: all.seconds - playerOn.seconds,
-        possessions: all.possessions - playerOn.possessions,
-        opponent_possessions: all.opponent_possessions - playerOn.opponent_possessions,
-        points: all.points - playerOn.points,
-        opponent_points: all.opponent_points - playerOn.opponent_points,
-        games: allGames.size,
-        counts: mergeCounts(all.counts, playerOn.counts, -1),
-        opponent_counts: mergeCounts(all.opponent_counts, playerOn.opponent_counts, -1),
-      },
-    };
+    const played = [...games[player_id]].reduce((totals, game_id) => mergeTotals(totals, gameTotals[game_id]), { ...empty(), games: playerOn.games });
+    return { player_id, on: playerOn, off: mergeTotals(played, playerOn, -1) };
   });
 };
 

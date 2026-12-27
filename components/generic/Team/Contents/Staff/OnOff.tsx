@@ -19,7 +19,7 @@ const COLUMNS: Column[] = [
   { label: 'Off impact', key: 'offense', hint: 'How many more points per 100 possessions the team scores with this player on the floor than on the bench' },
   { label: 'Def impact', key: 'defense', hint: 'How many fewer points per 100 possessions the team allows with this player on the floor. Higher is better.' },
   { label: 'On court', key: 'on', hint: 'Points the team outscores opponents by per 100 possessions with this player on the floor' },
-  { label: 'On bench', key: 'off', hint: 'The same number while this player sits' },
+  { label: 'On bench', key: 'off', hint: 'The same number while this player sits, in games they played' },
 ];
 
 type ImpactRow = {
