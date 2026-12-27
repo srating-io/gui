@@ -18,6 +18,7 @@ import { reset as resetFantasy, setDataKey as setDataKeyFantasy, InitialStateKey
 import { resetDataKey as resetDataKeyUser, setDataKey as setDataKeyUser, InitialStateKeys as InitialStateKeysUser, InitialState as InitialStateUser, stateController as UserStateController } from '@/redux/features/user-slice';
 import { reset as resetFantasyGroup, setDataKey as setDataKeyFantasyGroup, InitialStateKeys as InitialStateKeysFantasyGroup, InitialState as InitialStateFantasyGroup, stateController as FantasyGroupStateController } from '@/redux/features/fantasy_group-slice';
 import { reset as resetFantasyEntry, setDataKey as setDataKeyFantasyEntry, InitialStateKeys as InitialStateKeysFantasyEntry, InitialState as InitialStateFantasyEntry, stateController as FantasyEntryStateController } from '@/redux/features/fantasy_entry-slice';
+import { reset as resetBracket, setDataKey as setDataKeyBracket, InitialStateKeys as InitialStateKeysBracket, InitialState as InitialStateBracket } from '@/redux/features/bracket-slice';
 import { setDataKey as setDataKeyDashboard, InitialStateKeys as InitialStateKeysDashboard, InitialState as InitialStateDashboard, stateController as DashboardStateController } from '@/redux/features/dashboard-slice';
 
 // todo remove nextjs router :D
@@ -328,6 +329,44 @@ class Navigation {
       if (onRouter) {
         onRouter();
       }
+    });
+  }
+
+
+  /**
+   * Navigate to the bracket projection page,
+   * reset the state to be fresh beforehand
+   */
+  public bracket(path: string, onRouter: null | undefined | (() => void) = null) {
+    if (this.pathName !== path) {
+      this.dispatch(setLoading(true));
+      this.dispatch(resetBracket(false));
+    }
+    this.startTransition(() => {
+      this.router.push(path);
+      if (onRouter) {
+        onRouter();
+      }
+    });
+  }
+
+  /**
+   * Switch tabs on the bracket projection page. Must already be on it
+   */
+  public bracketView<K extends InitialStateKeysBracket>(args: Pick<InitialStateBracket, K>) {
+    if (!this.pathName.endsWith('/bracket')) {
+      throw new Error('bracketView only usable when already navigated to bracket');
+    }
+
+    for (const key in args) {
+      this.dispatch(setDataKeyBracket({ key, value: args[key] }));
+    }
+
+    this.dispatch(setDataKeyBracket({ key: 'loadingView', value: true }));
+
+    this.startTransition(() => {
+      // the slice already pushed this url, so replace it rather than adding it twice
+      this.router.replace(`${this.pathName}${window.location.search}`);
     });
   }
 

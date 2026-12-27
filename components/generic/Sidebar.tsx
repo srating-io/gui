@@ -15,6 +15,7 @@ import FormatPaintIcon from '@esmalley/react-material-icons/FormatPaint';
 import SettingsIcon from '@esmalley/react-material-icons/Settings';
 import RSSFeedIcon from '@esmalley/react-material-icons/RssFeed';
 import RankingIcon from '@esmalley/react-material-icons/EmojiEvents';
+import BracketIcon from '@esmalley/react-material-icons/AccountTree';
 import ScoresIcon from '@esmalley/react-material-icons/Scoreboard';
 import PicksIcon from '@esmalley/react-material-icons/Insights';
 import ArticleIcon from '@esmalley/react-material-icons/Article';
@@ -87,6 +88,15 @@ const Sidebar = (
       startTransition(() => {
         router.push(newPathName);
       });
+    }
+  };
+
+  const handleBracket = () => {
+    onClick();
+    const newPathName = `/${path}/bracket`;
+
+    if (newPathName !== pathName) {
+      navigation.bracket(newPathName);
     }
   };
 
@@ -169,6 +179,12 @@ const Sidebar = (
         onClick: handlePicks,
         icon: <PicksIcon style={iconStyle} />,
         text: 'Projections',
+      })}
+
+      {organization_id === Organization.getCBBID() && getButtonContainer({
+        onClick: handleBracket,
+        icon: <BracketIcon style={iconStyle} />,
+        text: 'Bracket',
       })}
 
       {getButtonContainer({

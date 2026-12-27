@@ -27,6 +27,8 @@ const RankTable = (
     getRowHref,
     customSortComparator,
     useAlternateLabel = false,
+    groupBy,
+    isHighlighted,
   }:
   {
     rows: object[],
@@ -44,6 +46,9 @@ const RankTable = (
     getRowHref?: (id: string) => string,
     customSortComparator?: (order: string, orderBy: string, direction?: string) => (a: unknown, b: unknown) => number,
     useAlternateLabel?: boolean;
+    /** draws a line where this column's value changes, while the table is sorted by it */
+    groupBy?: string;
+    isHighlighted?: (row: object) => boolean;
   },
 ) => {
   const breakPoint = 425;
@@ -149,11 +154,16 @@ const RankTable = (
     return 0;
   };
 
-  const row_containers = sortedRows.slice().map((row) => {
+  const row_containers = sortedRows.slice().map((row, index) => {
     let tdColor = (b % 2 === 0 ? theme.grey[800] : theme.grey[900]);
 
     if (theme.mode === 'light') {
       tdColor = b % 2 === 0 ? theme.grey[200] : theme.grey[300];
+    }
+
+    if (isHighlighted && isHighlighted(row)) {
+      const shades = theme.mode === 'light' ? [100, 200] : [800, 900];
+      tdColor = theme.green[shades[b % 2]];
     }
 
     b++;
@@ -167,6 +177,10 @@ const RankTable = (
       borderBottom: 0,
       whiteSpace: 'nowrap',
     };
+
+    if (groupBy && orderBy === groupBy && index > 0 && row[groupBy] !== sortedRows[index - 1][groupBy]) {
+      tdStyle.borderTop = `2px solid ${theme.mode === 'light' ? theme.info.light : theme.info.dark}`;
+    }
 
     if (width <= breakPoint) {
       tdStyle.fontSize = '12px';
