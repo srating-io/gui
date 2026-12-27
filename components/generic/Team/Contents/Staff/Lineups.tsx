@@ -2,7 +2,9 @@
 
 import React, { useMemo, useState } from 'react';
 import { Table, Tbody, Td, Thead, Tr, Typography, useTheme } from '@esmalley/react-material-ui';
-import { Style } from '@esmalley/ts-utils';
+import { Objector, Style } from '@esmalley/ts-utils';
+import ExpandLessIcon from '@esmalley/react-material-icons/ExpandLess';
+import ExpandMoreIcon from '@esmalley/react-material-icons/ExpandMore';
 import { Team } from '@srating-io/types';
 import Url from '@/components/helpers/Url';
 import { combine, getOnOff, getPlusMinus, getPossessions, getRatings, LineupRow, LineupSize } from '@/components/helpers/Lineup';
@@ -10,6 +12,7 @@ import { useNavigation } from '@/components/hooks/useNavigation';
 import {
   Column, formatMinutes, formatNet, formatPlusMinus, formatRating, getNetColor, getShortNames, PlayerRank, PLUS_MINUS_COLUMN, SortHead, SortState, sortRows,
 } from './shared';
+import Breakdown from './Breakdown';
 import { useTableStyles } from '@/components/hooks/useTableStyles';
 
 const getValue = (row: LineupRow, key: string): number | null => {
@@ -33,7 +36,7 @@ const COLUMNS: Column[] = [
 
 /**
  * Every combination of the chosen size that shared the floor. Names link to the player; the row
- * itself is several players, so it has no single place to go.
+ * itself is several players, so it opens a breakdown of those minutes instead.
  */
 const Lineups = (
   { players, stints, size, minPossessions, sport }:
@@ -41,8 +44,12 @@ const Lineups = (
 ) => {
   const theme = useTheme();
   const navigation = useNavigation();
-  const { headStyle, cellStyle, getStripe } = useTableStyles();
+  const { headStyle: baseHeadStyle, cellStyle: baseCellStyle, clickableStyle, getStripe } = useTableStyles();
+  // tighter than the other tables, or the longest names run into Min on a phone
+  const headStyle = { ...baseHeadStyle, padding: '4px' };
+  const cellStyle = { ...baseCellStyle, padding: '6px 4px' };
   const [sort, setSort] = useState<SortState>({ key: 'minutes', descending: true });
+  const [open, setOpen] = useState<string | null>(null);
 
   const names = useMemo(() => getShortNames(players), [players]);
 
@@ -70,6 +77,7 @@ const Lineups = (
 
   const handlePlayer = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
+    e.stopPropagation();
     navigation.player(href);
   };
 
@@ -90,13 +98,18 @@ const Lineups = (
           <Tr>
             <Td style = {{ ...headStyle, cursor: 'default' }}><Typography type = 'caption' style = {{ fontWeight: 500 }}>{size === 5 ? 'Lineup' : 'Group'}</Typography></Td>
             {COLUMNS.map((column) => <SortHead key = {column.key} column = {column} sort = {sort} onSort = {handleSort} style = {headStyle} />)}
+            <Td style = {{ ...headStyle, cursor: 'default' }} />
           </Tr>
         </Thead>
         <Tbody>
           {rows.map((row, index) => {
             const ratings = getRatings(row);
+            const isOpen = open === row.key;
+            const backgroundColor = getStripe(index);
+            const toggle = () => setOpen(isOpen ? null : row.key);
             return (
-              <Tr key = {row.key} style = {{ backgroundColor: getStripe(index) }}>
+              <React.Fragment key = {row.key}>
+              <Tr style = {Objector.extender({}, clickableStyle, { backgroundColor })} onClick = {toggle}>
                 <Td style = {{ ...cellStyle, width: '100%', whiteSpace: 'normal' }}>
                   <div className = {Style.getStyleClassName(playersStyle)}>
                     {[...row.player_ids].sort(order).map((player_id) => {
@@ -115,7 +128,23 @@ const Lineups = (
                 <Td style = {cellStyle}>{formatRating(ratings.ortg)}</Td>
                 <Td style = {cellStyle}>{formatRating(ratings.drtg)}</Td>
                 <Td style = {{ ...cellStyle, color: getNetColor(ratings.net), fontWeight: 600 }}>{formatNet(ratings.net)}</Td>
+                <Td style = {{ ...cellStyle, padding: '6px 2px' }}>
+                  <button
+                    type = 'button'
+                    aria-expanded = {isOpen}
+                    aria-label = {isOpen ? 'Hide breakdown' : 'Show breakdown'}
+                    style = {{ display: 'flex', padding: 0, border: 'none', background: 'none', color: 'inherit', cursor: 'pointer' }}
+                  >
+                    {isOpen ? <ExpandLessIcon style = {{ fontSize: 18 }} /> : <ExpandMoreIcon style = {{ fontSize: 18 }} />}
+                  </button>
+                </Td>
               </Tr>
+              {isOpen ? (
+                <Tr style = {{ backgroundColor }}>
+                  <Td colSpan = {COLUMNS.length + 2} style = {{ padding: '0px 6px' }}><Breakdown totals = {row} /></Td>
+                </Tr>
+              ) : null}
+              </React.Fragment>
             );
           })}
         </Tbody>

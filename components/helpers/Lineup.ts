@@ -1,4 +1,4 @@
-import { Team } from '@srating-io/types';
+import { GameStint, Team } from '@srating-io/types';
 
 /**
  * Lineups and on/off from team.getLineups: every stint the team played, a stretch with the same ten
@@ -44,6 +44,8 @@ export type LineupTotals = {
   points: number;
   opponent_points: number;
   games: number;
+  counts: GameStint.Counts;
+  opponent_counts: GameStint.Counts;
 };
 
 export type LineupRow = LineupTotals & {
@@ -57,7 +59,39 @@ export type OnOffRow = {
   off: LineupTotals;
 };
 
-const empty = (): LineupTotals => ({ seconds: 0, possessions: 0, opponent_possessions: 0, points: 0, opponent_points: 0, games: 0 });
+const NO_COUNTS: GameStint.Counts = {
+  field_goal: 0,
+  field_goal_attempts: 0,
+  three_point_field_goal: 0,
+  three_point_field_goal_attempts: 0,
+  free_throw_attempts: 0,
+  offensive_rebounds: 0,
+  defensive_rebounds: 0,
+  turnovers: 0,
+  assists: 0,
+};
+
+const COUNT_KEYS = Object.keys(NO_COUNTS) as (keyof GameStint.Counts)[];
+
+/** `b` is missing from an api older than the counts. */
+const mergeCounts = (a: GameStint.Counts, b: GameStint.Counts | undefined, sign: 1 | -1 = 1): GameStint.Counts => {
+  const merged = { ...a };
+  for (const key of COUNT_KEYS) {
+    merged[key] += sign * (b?.[key] || 0);
+  }
+  return merged;
+};
+
+const empty = (): LineupTotals => ({
+  seconds: 0,
+  possessions: 0,
+  opponent_possessions: 0,
+  points: 0,
+  opponent_points: 0,
+  games: 0,
+  counts: NO_COUNTS,
+  opponent_counts: NO_COUNTS,
+});
 
 /** The games that pass the quad, site and last-N filters. */
 export const getGameIds = (data: Exclude<Team.getLineupsResults, { error: string }>, filters: LineupFilters): Set<string> => {
@@ -103,6 +137,8 @@ const add = <T extends LineupTotals>(totals: T, unit: Team.LineupStint): T => ({
   opponent_possessions: totals.opponent_possessions + unit.opponent_possessions,
   points: totals.points + unit.points,
   opponent_points: totals.opponent_points + unit.opponent_points,
+  counts: mergeCounts(totals.counts, unit.counts),
+  opponent_counts: mergeCounts(totals.opponent_counts, unit.opponent_counts),
 });
 
 /** Every combination of `size` players that shared the floor, summed across the stints. */
@@ -157,6 +193,8 @@ export const getOnOff = (units: Team.LineupStint[]): OnOffRow[] => {
         points: all.points - playerOn.points,
         opponent_points: all.opponent_points - playerOn.opponent_points,
         games: allGames.size,
+        counts: mergeCounts(all.counts, playerOn.counts, -1),
+        opponent_counts: mergeCounts(all.opponent_counts, playerOn.opponent_counts, -1),
       },
     };
   });
@@ -168,6 +206,35 @@ export const getRatings = (totals: LineupTotals) => {
   const drtg = totals.opponent_possessions ? (totals.opponent_points / totals.opponent_possessions) * 100 : null;
   return { ortg, drtg, net: ortg !== null && drtg !== null ? ortg - drtg : null };
 };
+
+/** Possessions per 40 minutes, averaged over the two teams. */
+export const getPace = (totals: LineupTotals): number | null => (
+  totals.seconds ? ((totals.possessions + totals.opponent_possessions) / 2 / totals.seconds) * 2400 : null
+);
+
+export type Factors = {
+  efg: number | null;
+  turnovers: number | null;
+  offensiveRebounds: number | null;
+  freeThrows: number | null;
+  threes: number | null;
+  assists: number | null;
+};
+
+const percent = (value: number, of: number) => (of ? (value / of) * 100 : null);
+
+/**
+ * One team's shooting, turnover and rebound rates, given the other team's counts. Every rate divides
+ * counts by counts, never by possessions, so a game not rebuilt with them yet drops out cleanly.
+ */
+export const getFactors = (own: GameStint.Counts, other: GameStint.Counts): Factors => ({
+  efg: percent(own.field_goal + 0.5 * own.three_point_field_goal, own.field_goal_attempts),
+  turnovers: percent(own.turnovers, own.field_goal_attempts + 0.44 * own.free_throw_attempts + own.turnovers),
+  offensiveRebounds: percent(own.offensive_rebounds, own.offensive_rebounds + other.defensive_rebounds),
+  freeThrows: percent(own.free_throw_attempts, own.field_goal_attempts),
+  threes: percent(own.three_point_field_goal_attempts, own.field_goal_attempts),
+  assists: percent(own.assists, own.field_goal),
+});
 
 /** The raw point margin while on the floor. */
 export const getPlusMinus = (totals: LineupTotals) => totals.points - totals.opponent_points;
