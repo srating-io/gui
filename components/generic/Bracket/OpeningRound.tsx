@@ -84,11 +84,11 @@ const PlayInCard = ({ playIn }: { playIn: PlayIn; }) => {
     };
 
     return (
-      <div key = {bracket_team.bracket_team_id} style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography type = 'body2' style = {{ ...style, flex: 1, minWidth: 0 }}>
+      <div key = {bracket_team.bracket_team_id} style = {{ display: 'flex', justifyContent: getRecord ? 'flex-start' : 'space-between', alignItems: 'center' }}>
+        <Typography type = 'body2' style = {{ ...style, flex: getRecord ? '0 1 auto' : 1, minWidth: 0 }}>
           <sup style = {{ marginRight: 5, fontSize: 10 }}>{seed}</sup><TeamLink href = {getTeamHref?.(bracket_team.team_id)} title = {name}>{name}</TeamLink>
         </Typography>
-        {getRecord ? <Typography type = 'caption' style = {{ marginLeft: 5, color: theme.text.secondary }}>{getRecord(bracket_team.team_id)}</Typography> : ''}
+        {getRecord ? <Typography type = 'caption' style = {{ marginLeft: 5, flexShrink: 0, color: theme.text.secondary }}>{getRecord(bracket_team.team_id)}</Typography> : ''}
         {game && game.status !== 'pre' ? <Typography type = 'body2' style = {{ ...style, marginLeft: 5 }}>{game[`${side}_score`] ?? 0}</Typography> : ''}
       </div>
     );

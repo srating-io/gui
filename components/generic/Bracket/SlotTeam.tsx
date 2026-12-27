@@ -104,7 +104,7 @@ const SlotTeam = (
     <div
       className = {Style.getStyleClassName({
         display: 'flex',
-        justifyContent: 'space-between',
+        justifyContent: getRecord ? 'flex-start' : 'space-between',
         alignItems: 'center',
         cursor: ((can || canNavigateToGame) ? 'pointer' : 'initial'),
         border: '2px solid transparent',
@@ -118,7 +118,8 @@ const SlotTeam = (
         }
       }}
     >
-      <div style = {half}>
+      {/* only as wide as the name when a record follows it */}
+      <div style = {getRecord ? { ...half, flex: '0 1 auto' } : half}>
         {getTeam()}
       </div>
       {actual_team_id && picked_team_id && actual_team_id !== picked_team_id ?
