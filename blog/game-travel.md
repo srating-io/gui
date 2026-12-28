@@ -38,6 +38,8 @@ from Storrs and moved from Eastern to Central time. Counting that trip, it had c
 weeks, including a run to Las Vegas and back, and 10,083 for the season. Illinois came 127 miles
 from Champaign, with 3,040 for the season and three more days of rest. Illinois won 90-68.
 
+![Map with a line from Storrs, Connecticut to Chicago and a much shorter one from Champaign, Illinois](/static/images/blog/game-travel/trip-map.webp "Both trips to the United Center.")
+
 Travel doesn't decide a game on its own. It's one more piece of context the box score leaves out.
 [See the card for this game](https://srating.io/cbb/games/connecticut-vs-illinois-2026-12-04?view=matchup&subview=info).
 
