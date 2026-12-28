@@ -12,6 +12,7 @@ import { headerBarHeight } from '@/components/generic/Header';
 import OptionPicker from '@/components/generic/OptionPicker';
 import Lineups from './Lineups';
 import OnOff from './OnOff';
+import Planner from './Planner';
 import Settings, { ActiveSettings } from './Settings';
 
 const ClientSkeleton = () => {
@@ -43,7 +44,18 @@ const SIZE_OPTIONS = [
 
 const getLabel = (options: { value: string; label: string }[], value: string) => options.find((option) => option.value === value)?.label;
 
-const Client = ({ organization_id, data }: { organization_id: string; data: Team.getLineupsResults }) => {
+const Client = (
+  { organization_id, division_id, team_id, season, data, planner }:
+  {
+    organization_id: string;
+    division_id: string;
+    team_id: string;
+    season: number;
+    data: Team.getLineupsResults;
+    /** Null when viewing a past season. */
+    planner: Team.getPlannerResults | null;
+  },
+) => {
   const theme = useTheme();
   const searchParams = useSearchParams();
   const subview = searchParams?.get('subview') === 'onoff' ? 'onoff' : 'lineups';
@@ -55,6 +67,17 @@ const Client = ({ organization_id, data }: { organization_id: string; data: Team
 
   const lineupData = data && !('error' in data) ? data : null;
   const stints = useMemo(() => (lineupData ? getStints(lineupData, filters) : []), [lineupData, filters]);
+
+  if (searchParams?.get('subview') === 'planner') {
+    if (planner && 'teams' in planner && team_id in planner.teams) {
+      return <Planner organization_id = {organization_id} division_id = {division_id} season = {season} team_id = {team_id} sport = {sport} data = {planner} />;
+    }
+    return (
+      <Typography type = 'body1' style = {{ textAlign: 'center', margin: '20px 0px' }}>
+        {planner ? 'The planner is not available right now.' : 'The planner works from the current season. Switch to it to plan the next one.'}
+      </Typography>
+    );
+  }
 
   if (!lineupData) {
     return <Typography type = 'body1' style = {{ textAlign: 'center', margin: '20px 0px' }}>Lineups are not available right now.</Typography>;
