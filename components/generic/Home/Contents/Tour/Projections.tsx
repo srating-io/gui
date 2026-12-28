@@ -42,6 +42,7 @@ const Projections = ({ path }: { path: string }) => {
       icon = {<InsightsIcon style = {{ fontSize: 22, color: theme.success.dark }} />}
       href = {`/${path}/projections`}
       cta = 'Open the projections tool'
+      feature = 'projections'
     >
       <Panel
         span = {3}

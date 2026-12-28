@@ -26,18 +26,19 @@ const Rankings = ({ path }: { path: string }) => {
       headline = 'Every team, player, coach and conference, ranked on every metric.'
       body = {
         `Twenty seasons of college basketball and football - the ${SEASON} table is below. Sort on any ` +
-        'column, filter to a conference or a position, search for anyone, and take the whole thing away as a CSV.'
+        'column, filter to a conference or a position, and search for anyone.'
       }
       bullets = {[
         'Teams, players, coaches, conferences and the transfer portal',
         'Any column, any season',
         'Conference, position and class filters',
-        'CSV export',
-        'color the table by rank',
+        'Color the table by rank',
+        'CSV downloads with an API plan',
       ]}
       icon = {<EmojiEventsIcon style = {{ fontSize: 22, color: theme.warning.dark }} />}
       href = {`/${path}/ranking`}
       cta = 'Open the rankings'
+      feature = 'rankings'
     >
       <Panel
         span = {2}

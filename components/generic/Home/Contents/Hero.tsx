@@ -75,8 +75,9 @@ const Hero = ({ path }: { path: string }) => {
         <span style = {{ color: General.getLogoColorSecondary() }}>Rating</span>
       </Typography>
 
-      <Typography type = 'h5' style = {{ textAlign: 'center', color: theme.text.primary, marginBottom: 8 }}>
-        Analysis tools &amp; projections for 🏀 &amp; 🏈
+      {/* the page's one h1, at the size of the h5 it used to be */}
+      <Typography type = 'h1' style = {{ textAlign: 'center', color: theme.text.primary, fontSize: 24, fontWeight: 400, lineHeight: 1.334, letterSpacing: 0, marginBottom: 8 }}>
+        Analysis tools &amp; projections for college 🏀 basketball &amp; 🏈 football
       </Typography>
 
       <Typography type = 'body1' style = {{ textAlign: 'center', color: theme.text.secondary, maxWidth: 620, margin: '0px auto 16px auto' }}>
@@ -121,10 +122,10 @@ const Hero = ({ path }: { path: string }) => {
           yLabel = 'Defensive rating'
           yLowerIsBetter
           quadrantLabels = {{
-            topLeft: 'Defence carries them',
+            topLeft: 'Defense carries them',
             topRight: 'Strong both ends',
             bottomLeft: 'Struggling both ends',
-            bottomRight: 'Offence carries them',
+            bottomRight: 'Offense carries them',
           }}
           height = {chartHeight}
         />
