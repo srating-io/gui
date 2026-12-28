@@ -36,8 +36,6 @@ export type Feature = {
   /** The blog post with the full method. */
   post?: { href: string; title: string };
   meta: { title: string; description: string };
-  /** Fantasy stays off the home page, which is where the ads land. */
-  onHome: boolean;
 };
 
 const FREE = 'Free. No account needed.';
@@ -66,7 +64,6 @@ export const features: Feature[] = [
       title: 'sRating | Lineup, scouting and scheduling tools for basketball staffs',
       description: 'Free tools for college basketball staffs: find your best lineups, see how much each player helps, print a scouting report and plan next season\'s schedule.',
     },
-    onHome: true,
   },
   {
     slug: 'rankings',
@@ -91,7 +88,6 @@ export const features: Feature[] = [
       title: 'sRating | College basketball and football rankings',
       description: 'See who is really good. Every college basketball and football team, player, coach and conference, ranked on every stat, with twenty seasons to look back on. Free.',
     },
-    onHome: true,
   },
   {
     slug: 'projections',
@@ -117,7 +113,6 @@ export const features: Feature[] = [
       title: 'sRating | College basketball and football game projections',
       description: 'Know who should win before it starts. A win chance and a projected score for every college basketball and football game, with a public record you can check for free.',
     },
-    onHome: true,
   },
   {
     slug: 'compare',
@@ -141,7 +136,6 @@ export const features: Feature[] = [
       title: 'sRating | Compare any two college basketball or football teams',
       description: 'Put any two college basketball or football teams side by side and see who has the edge: offense, defense, schedule, players and how the season has gone. Free.',
     },
-    onHome: true,
   },
   {
     slug: 'teams',
@@ -166,7 +160,6 @@ export const features: Feature[] = [
       title: 'sRating | College team schedules, stats, rosters and travel',
       description: 'Your whole team on one page. Schedule, stats with national ranks, roster and miles traveled for every college basketball and football team. Free.',
     },
-    onHome: true,
   },
   {
     slug: 'games',
@@ -191,7 +184,6 @@ export const features: Feature[] = [
       title: 'sRating | Live college basketball and football scores',
       description: 'Live college basketball and football scores, with a page for every game: the matchup before it, the box score during it and how it was won after it. Free.',
     },
-    onHome: true,
   },
   {
     slug: 'bracket',
@@ -216,7 +208,6 @@ export const features: Feature[] = [
       title: 'sRating | Projected NCAA tournament bracket',
       description: 'Is your team in? See the men\'s NCAA tournament as if the season ended today: every seed, the bubble and how many teams each conference gets. Updated as games finish. Free.',
     },
-    onHome: true,
   },
   {
     slug: 'fantasy',
@@ -241,7 +232,6 @@ export const features: Feature[] = [
       title: 'sRating | Fantasy leagues for college basketball, football and the NBA',
       description: 'Play survivor, draft and bracket leagues with your friends, or join a free pool. For college basketball, college football and the NBA.',
     },
-    onHome: false,
   },
 ];
 
