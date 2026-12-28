@@ -30,6 +30,8 @@ everyone.
 
 Impact is also on each player's page, under **Stats**.
 
+![Opening Purdue's most used lineup to show each player's Impact and the team's shooting, turnovers and rebounding next to the opponent's](/static/images/blog/lineups/open-lineup.webp "Click a lineup to see why it works.")
+
 ## An example
 
 Take [Purdue](https://srating.io/cbb/team/purdue?view=staff), as of December 28. Its most used lineup
