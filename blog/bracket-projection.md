@@ -50,11 +50,11 @@ The difference is what they've done so far. Virginia Tech is 11-3, and all three
 teams in my top 30. Purdue is 8-6. It has a good win over Tennessee, but it lost at home to
 Valparaiso, who I have 123rd.
 
-![The first eight teams out: George Washington, Georgia, Iowa, South Carolina, Auburn, Mississippi State, Saint Mary's and N.C. State](/static/images/blog/bracket-projection/bubble.webp "The first eight out on December 28. No Purdue.")
-
 That puts Virginia Tech at +0.9 WAB, 42nd in the country, and Purdue at -1.4, 103rd. My rankings
 still like Purdue as a team. Its results haven't caught up yet, and there's plenty of season left
 to fix that.
+
+![The first eight teams out: George Washington, Georgia, Iowa, South Carolina, Auburn, Mississippi State, Saint Mary's and N.C. State](/static/images/blog/bracket-projection/bubble.webp "The first eight out on December 28. No Purdue.")
 
 ## How it's worked out
 
