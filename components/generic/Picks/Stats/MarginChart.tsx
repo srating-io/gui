@@ -1,14 +1,12 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useClientAPI } from '@/components/clientAPI';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { setLoading } from '@/redux/features/loading-slice';
+import { useAppSelector } from '@/redux/hooks';
+import LockedPreview from '@/components/generic/Billing/LockedPreview';
 import { ChartResidual, ResidualPoint } from '@/components/generic/Chart';
 import { Dates } from '@esmalley/ts-utils';
-import LockIcon from '@esmalley/react-material-icons/Lock';
-import { Button, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
+import { LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
 
 /** Fake, seeded points for the locked preview; never real games, since the real ones are paid data. */
 const samplePoints: ResidualPoint[] = (() => {
@@ -37,9 +35,6 @@ type MarginPoint = [string, string | null, string | null, number, number];
  */
 const MarginChart = ({ organization_id, division_id, season }: { organization_id: string; division_id: string; season: number }) => {
   const theme = useTheme();
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const [, startTransition] = useTransition();
   const isValidSession = useAppSelector((state) => state.userReducer.isValidSession);
 
   const [points, setPoints] = useState<ResidualPoint[] | null>(null);
@@ -87,36 +82,12 @@ const MarginChart = ({ organization_id, division_id, season }: { organization_id
   // narrower than the calibration chart: the scatter is square, and at full width it pushes the cards off screen
   const wrapperStyle: React.CSSProperties = { maxWidth: 460, margin: '0px auto 10px auto' };
 
-  const handleSubscribe = () => {
-    dispatch(setLoading(true));
-    startTransition(() => {
-      router.push('/pricing');
-    });
-  };
-
   if (!isValidSession || refused) {
-    // made-up points behind a blur, so the locked state reads as a teaser rather than a missing chart
     return (
-      <div style = {{ ...wrapperStyle, position: 'relative' }}>
-        <div aria-hidden style = {{ filter: 'blur(5px)', opacity: 0.5, pointerEvents: 'none', userSelect: 'none' }}>
+      <div style = {wrapperStyle}>
+        <LockedPreview text = 'Subscribers see every game of the season plotted here, projected margin against the final.'>
           <ChartResidual points = {samplePoints} xLabel = 'Projected home margin' yLabel = 'Actual home margin' caption = ' ' />
-        </div>
-        <div style = {{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          padding: '0px 20px',
-        }}>
-          <LockIcon style = {{ fontSize: 32, color: theme.text.secondary }} />
-          <Typography type = 'body1' style = {{ margin: '8px 0px 12px 0px' }}>
-            Subscribers see every game of the season plotted here, projected margin against the final.
-          </Typography>
-          <Button buttonStyle = {{ backgroundColor: theme.amber[700] }} onClick = {handleSubscribe} title = 'Subscribe' value = 'subscribe' />
-        </div>
+        </LockedPreview>
       </div>
     );
   }
