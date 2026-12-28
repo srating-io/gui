@@ -9,6 +9,7 @@ import { DEFAULT_FILTERS, getMinPossessions, getStints, LineupFilters, LineupSiz
 import { useAppSelector } from '@/redux/hooks';
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
+import FeatureLink from '@/components/generic/Features/FeatureLink';
 import OptionPicker from '@/components/generic/OptionPicker';
 import Lineups from './Lineups';
 import OnOff from './OnOff';
@@ -134,7 +135,8 @@ const Client = (
         <OnOff players = {lineupData.players} stints = {stints} minPossessions = {minPossessions} sport = {sport} />}
 
       <Typography type = 'caption' style = {{ color: theme.text.secondary, display: 'block', marginTop: 10 }}>
-        {`From ${gamesUsed} of ${lineupData.coverage.played} games.`}
+        {`From ${gamesUsed} of ${lineupData.coverage.played} games. `}
+        <FeatureLink href = '/features/staff'><>How the staff tools work</></FeatureLink>
       </Typography>
     </div>
   );
