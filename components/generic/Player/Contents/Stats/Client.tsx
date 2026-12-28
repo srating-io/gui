@@ -9,8 +9,10 @@ import RankSpan from '@/components/generic/RankSpan';
 import TableColumns from '@/components/helpers/TableColumns';
 import { ChartPercentileRadar, RadarSpoke } from '@/components/generic/Chart';
 import AdditionalOptions from '../../AdditionalOptions';
+import { formatNet, getNetColor } from '@/components/generic/Team/Contents/Staff/shared';
 import { useAppSelector } from '@/redux/hooks';
 import { LinearProgress, Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
+import { PlayerImpact } from '@srating-io/types';
 
 /**
  * The main wrapper div for all the contents
@@ -44,7 +46,17 @@ const ClientSkeleton = () => {
   );
 };
 
-const Client = ({ organization_id, division_id, season, player_statistic_ranking }) => {
+const Client = (
+  { organization_id, division_id, season, player_statistic_ranking, player_impact }:
+  {
+    organization_id: string;
+    division_id: string;
+    season: number;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    player_statistic_ranking: any;
+    player_impact: PlayerImpact.SavePlayer | null;
+  },
+) => {
   const theme = useTheme();
 
   const maxPlayers = player_statistic_ranking.max;
@@ -119,6 +131,7 @@ const Client = ({ organization_id, division_id, season, player_statistic_ranking
           'points_per_game',
           'efficiency_rating',
           'player_efficiency_rating',
+          'impact',
           'offensive_rating',
           'defensive_rating',
           'effective_field_goal_percentage',
@@ -232,7 +245,29 @@ const Client = ({ organization_id, division_id, season, player_statistic_ranking
     return spokes;
   };
 
+  /** Left out without a score, where a 0 would read as an average player. No rank: it compares teammates. */
+  const getImpactBlock = () => {
+    if (!player_impact || !player_impact.player_id) {
+      return null;
+    }
+    // decimals arrive as strings
+    const impact = +player_impact.impact;
+    const tooltip = 'Points per 100 possessions better than an average player on this team, adjusted for who else is on the floor and for few minutes. '
+      + `From ${player_impact.possessions} possessions in ${player_impact.games} games.`;
+    return (
+      <div key = 'impact-div' style = {{
+        textAlign: 'center', flex: '1', minWidth: 100, maxWidth: 100, margin: 10,
+      }}>
+        <Tooltip position = 'top' text = {tooltip}><Typography type = 'body1' style = {{ color: theme.text.secondary }}>Impact</Typography></Tooltip>
+        <div><Typography style = {{ display: 'inline-block', color: getNetColor(impact) }} type = 'caption'>{formatNet(impact)}</Typography></div>
+      </div>
+    );
+  };
+
   const getStatBlock = (key: string) => {
+    if (key === 'impact') {
+      return getImpactBlock();
+    }
     if (!key || !(key in columns)) {
       return <></>;
     }

@@ -3,11 +3,26 @@
 
 import { Client } from '@/components/generic/Player/Contents/Stats/Client';
 import { useServerAPI } from '@/components/serverAPI';
-import { Basketball, Football } from '@srating-io/types';
+import Organization from '@/components/helpers/Organization';
+import { Basketball, Football, PlayerImpact } from '@srating-io/types';
 
 
-const Server = async ({ organization_id, division_id, season, player_id, player_team_season_id }) => {
+const Server = async ({ organization_id, division_id, season, player_id, team_id, player_team_season_id }) => {
   const revalidateSeconds = 60 * 60 * 6; // 6 hours
+
+  // only fit for college basketball
+  const impactRequest: Promise<PlayerImpact.SavePlayer | null> | null = organization_id === Organization.getCBBID() ? useServerAPI({
+    class: 'player_impact',
+    function: 'get',
+    arguments: {
+      organization_id,
+      division_id,
+      season,
+      team_id,
+      player_id,
+    },
+    cache: revalidateSeconds,
+  }) : null;
 
   let player_statistic_ranking = await useServerAPI({
     class: 'player_statistic_ranking',
@@ -55,10 +70,11 @@ const Server = async ({ organization_id, division_id, season, player_id, player_
     }
   }
 
+  const player_impact = await impactRequest;
 
   return (
     <>
-      <Client organization_id = {organization_id} division_id = {division_id} season = {season} player_statistic_ranking = {player_statistic_ranking} />
+      <Client organization_id = {organization_id} division_id = {division_id} season = {season} player_statistic_ranking = {player_statistic_ranking} player_impact = {player_impact} />
     </>
   );
 };
