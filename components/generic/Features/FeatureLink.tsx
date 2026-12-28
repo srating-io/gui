@@ -12,13 +12,15 @@ import { Typography, useTheme } from '@esmalley/react-material-ui';
  * plain click handled as a transition.
  */
 const FeatureLink = (
-  { href, children, button = false, primary = false, style = {}, onClick }:
+  { href, children, button = false, primary = false, current = false, style = {}, onClick }:
   {
     href: string;
     children: React.ReactNode;
     /** Drawn as a button, filled when it is also the primary one. */
     button?: boolean;
     primary?: boolean;
+    /** The page the reader is on. */
+    current?: boolean;
     style?: React.CSSProperties;
     onClick?: () => void;
   },
@@ -54,8 +56,8 @@ const FeatureLink = (
 
   const buttonStyle: React.CSSProperties = {
     display: 'inline-block',
-    padding: '8px 18px',
-    borderRadius: 4,
+    padding: '12px 26px',
+    borderRadius: 8,
     border: `1px solid ${theme.info.dark}`,
     backgroundColor: primary ? theme.info.dark : 'transparent',
     color: primary ? '#fff' : theme.link.primary,
@@ -64,6 +66,7 @@ const FeatureLink = (
   return (
     <a
       href = {href}
+      aria-current = {current ? 'page' : undefined}
       onClick = {handleClick}
       style = {{ cursor: 'pointer', textDecoration: 'none', color: theme.link.primary, ...(button ? buttonStyle : {}), ...style }}
     >
