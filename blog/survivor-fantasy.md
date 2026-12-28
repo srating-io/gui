@@ -52,6 +52,8 @@ good one quickly.
 
 Subscribers also see the win percentage for each team. You don't need it to play.
 
+![Best available to you for January 1: Murray State against Drake, then Marist and Siena](/static/images/blog/survivor-fantasy/best-available.webp "Three of the January 1 suggestions, as a subscriber sees them. The small numbers are overall rank, not elo.")
+
 ## An example
 
 Drake plays at Murray State on January 1. Murray State is 13-1 and 30th in my elo ratings. Drake is
