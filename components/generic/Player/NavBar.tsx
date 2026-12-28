@@ -9,7 +9,7 @@ import { Tab, useTheme } from '@esmalley/react-material-ui';
 
 
 const getNavHeaderHeight = () => {
-  return 42;
+  return 48;
 };
 
 export { getNavHeaderHeight };

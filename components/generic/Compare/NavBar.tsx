@@ -27,7 +27,7 @@ const getNavHeaderHeight = () => {
 };
 
 const getSubNavHeaderHeight = () => {
-  return 40;
+  return 48;
 };
 
 
@@ -183,7 +183,7 @@ const NavBar = () => {
     overflowX: 'scroll',
     overflowY: 'hidden',
     scrollbarWidth: 'none',
-    top: getHeaderHeight() + getSubNavHeaderHeight() + getMarginTop() + 8,
+    top: getHeaderHeight() + getMarginTop() + navHeaderHeight,
     left: 0,
     right: 0,
     padding: (width < getBreakPoint() ? '0px 5px' : '0px 20px'),

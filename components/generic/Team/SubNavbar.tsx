@@ -12,7 +12,7 @@ import AdditionalOptions from './Contents/Schedule/AdditionalOptions';
 import { Style } from '@esmalley/ts-utils';
 import { IconButton, Tab, Tooltip, useTheme } from '@esmalley/react-material-ui';
 
-const getSubNavHeaderHeight = () => 42;
+const getSubNavHeaderHeight = () => 48;
 
 export { getSubNavHeaderHeight };
 
