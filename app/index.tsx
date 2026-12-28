@@ -7,6 +7,7 @@ import Pricing from '@/components/generic/Pricing';
 import Organization from '@/components/helpers/Organization';
 import { useAppSelector } from '@/redux/hooks';
 import Hero from '@/components/generic/Home/Contents/Hero';
+import More from '@/components/generic/Home/Contents/More';
 import Tour from '@/components/generic/Home/Contents/Tour';
 import Why from '@/components/generic/Home/Contents/Why';
 
@@ -24,6 +25,7 @@ export default function Home() {
         <main>
           <Hero path = {path} />
           <Tour path = {path} />
+          <More />
           <Why />
           <div id = {PRICING_ID} style = {{ padding: '10px 10px' }}>
             <Pricing view = {null} />

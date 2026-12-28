@@ -67,9 +67,9 @@ const Pricing = ({ view }: { view: string | null; }) => {
       type: 'picks',
       price_description: 'USD per month',
       features: [
-        'Access statistical models',
-        'Analysis tools',
-        'Projected scores and margin',
+        'A win chance for every game',
+        'A projected score for every game',
+        'College basketball and football',
       ],
       missing_features: ['API access'],
       priceId: process.env.NEXT_PUBLIC_ENV === 'dev' ? 'price_1NcziSDIZlrOiqc2TY4NEiXc' : 'price_1NczWWDIZlrOiqc2QdE6mTdf',
@@ -82,9 +82,9 @@ const Pricing = ({ view }: { view: string | null; }) => {
       type: 'picks',
       price_description: 'USD per year',
       features: [
-        'Access statistical models',
-        'Analysis tools',
-        'Projected scores and margin',
+        'A win chance for every game',
+        'A projected score for every game',
+        'College basketball and football',
       ],
       missing_features: ['API access'],
       priceId: process.env.NEXT_PUBLIC_ENV === 'dev' ? 'price_1NcziSDIZlrOiqc2A9maKQwi' : 'price_1NczWWDIZlrOiqc2pKPXv8aj',
@@ -277,7 +277,7 @@ const Pricing = ({ view }: { view: string | null; }) => {
       <>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 8 }}>
           <Typography type='body1' style={{ maxWidth: '600px', margin: 'auto', color: theme.text.secondary }}>
-            A win-probability model built on 20 seasons of college basketball and football — and published so you can check it.
+            Scores, rankings, stats and staff tools are free. A subscription adds our projections.
           </Typography>
           <div style={{ maxWidth: '600px', margin: 0 }}>
             <ul className = {Style.getStyleClassName(ulStyle)}>
@@ -286,8 +286,8 @@ const Pricing = ({ view }: { view: string | null; }) => {
                   <SmartToyIcon style = {{ fontSize: 24, color: theme.primary.main }} />
                 </div>
                 <div style = {{ display: 'flex', flexDirection: 'column' }}>
-                  <Typography type = 'subtitle1'>AI-Powered Statistical Models</Typography>
-                  <Typography type = 'body2' style = {{ color: theme.text.secondary }}>Our algorithms are trained on historical datasets: 10+ years of 🏀 (75,000+ games) and 20+ years of 🏈 (20,000+ games).</Typography>
+                  <Typography type = 'subtitle1'>Learned from real games</Typography>
+                  <Typography type = 'body2' style = {{ color: theme.text.secondary }}>Our model has studied more than 75,000 🏀 games and 20,000 🏈 games.</Typography>
                 </div>
               </li>
               <li className = {Style.getStyleClassName(liStyle)}>
@@ -295,8 +295,8 @@ const Pricing = ({ view }: { view: string | null; }) => {
                   <AnalyticsIcon style = {{ fontSize: 24, color: theme.primary.main }} />
                 </div>
                 <div style = {{ display: 'flex', flexDirection: 'column' }}>
-                  <Typography type = 'subtitle1'>Daily Game Projections</Typography>
-                  <Typography type = 'body2' style = {{ color: theme.text.secondary }}>Win probability and a projected score for every scheduled college basketball and football game, updated daily.</Typography>
+                  <Typography type = 'subtitle1'>Every game, every day</Typography>
+                  <Typography type = 'body2' style = {{ color: theme.text.secondary }}>A win chance and a projected score for every college basketball and football game.</Typography>
                 </div>
               </li>
               <li className = {Style.getStyleClassName(liStyle)}>
@@ -304,15 +304,15 @@ const Pricing = ({ view }: { view: string | null; }) => {
                   <CheckCircleOutlineIcon style = {{ fontSize: 24, color: theme.primary.main }} />
                 </div>
                 <div style = {{ display: 'flex', flexDirection: 'column' }}>
-                  <Typography type = 'subtitle1'>Proven & Transparent</Typography>
+                  <Typography type = 'subtitle1'>Check it before you pay</Typography>
                   <Typography type = 'body2' style = {{ color: theme.text.secondary }}>
-                    Our live accuracy page breaks every projection down by confidence band, and by season, month, week and day: {' '}
+                    Our full record is free to look at: {' '}
                       <a style={{ cursor: 'pointer', color: theme.link.primary }} onClick={(e) => { e.preventDefault(); router.push('/cbb/projections?view=stats'); }} href='/cbb/projections?view=stats'>
-                        CBB accuracy
+                        basketball
                       </a>
                       {' '} or {' '}
                       <a style={{ cursor: 'pointer', color: theme.link.primary }} onClick={(e) => { e.preventDefault(); router.push('/cfb/projections?view=stats'); }} href='/cfb/projections?view=stats'>
-                        CFB accuracy
+                        football
                       </a>.
                   </Typography>
                 </div>

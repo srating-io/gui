@@ -10,6 +10,8 @@ import { setLoading } from '@/redux/features/loading-slice';
 import { useAppDispatch } from '@/redux/hooks';
 import { Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
+import FeatureLink from '../../../Features/FeatureLink';
+import { FeatureSlug, getFeaturePath } from '../../../Features/features';
 import { getColumns, getMaxWidth } from '../../ContentsWrapper';
 
 /**
@@ -34,6 +36,8 @@ const Section = (
     cta,
     /** Opens in a new tab and takes the launch glyph. For the docs, which are not this app. */
     external = false,
+    /** The area's own page under /features, for a reader who wants more than the tour has room for. */
+    feature,
     children,
   }:
   {
@@ -45,6 +49,7 @@ const Section = (
     href: string;
     cta: string;
     external?: boolean;
+    feature?: FeatureSlug;
     children: React.ReactNode;
   },
 ) => {
@@ -100,7 +105,7 @@ const Section = (
           ''
       }
 
-      <div style = {{ margin: '0px 0px 12px 0px' }}>
+      <div style = {{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 20px', margin: '0px 0px 12px 0px' }}>
         <a
           href = {href}
           onClick = {handleClick}
@@ -115,6 +120,7 @@ const Section = (
               <ArrowForwardIcon style = {{ fontSize: 18, marginLeft: 4 }} />
           }
         </a>
+        {feature ? <FeatureLink href = {getFeaturePath(feature)}>How it works</FeatureLink> : ''}
       </div>
 
       <div style = {{ display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: 10, alignItems: 'start' }}>

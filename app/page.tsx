@@ -10,6 +10,7 @@ const description = 'Free rankings, stats, live scores and win probability for e
 export const metadata: Metadata = {
   title,
   description,
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'sRating.io | College basketball & football rankings and projections',
     description,

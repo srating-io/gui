@@ -13,6 +13,7 @@ export const footerHeight = 136;
 type FooterLink = { text: string; href: string; internal?: boolean };
 
 const links: FooterLink[] = [
+  { text: 'Features', href: '/features', internal: true },
   { text: 'About us', href: '/about', internal: true },
   { text: 'Blog', href: '/blog', internal: true },
   { text: 'AI assistants', href: '/ai', internal: true },

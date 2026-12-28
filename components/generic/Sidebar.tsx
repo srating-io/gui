@@ -22,6 +22,7 @@ import ArticleIcon from '@esmalley/react-material-icons/Article';
 import QueryStatsIcon from '@esmalley/react-material-icons/QueryStats';
 import SmartToyIcon from '@esmalley/react-material-icons/SmartToy';
 import InfoIcon from '@esmalley/react-material-icons/Info';
+import AppsIcon from '@esmalley/react-material-icons/Apps';
 import { reset } from '@/redux/features/compare-slice';
 import { setLoading } from '@/redux/features/loading-slice';
 import Organization from '../helpers/Organization';
@@ -194,6 +195,12 @@ const Sidebar = (
       })}
 
       <Divider />
+
+      {getButtonContainer({
+        onClick: () => { onClick(); router.push('/features'); },
+        icon: <AppsIcon style={iconStyle} />,
+        text: 'Features',
+      })}
 
       {getButtonContainer({
         onClick: () => { onClick(); router.push('/ai'); },

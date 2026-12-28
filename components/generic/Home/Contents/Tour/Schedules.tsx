@@ -70,6 +70,7 @@ const Schedules = ({ path }: { path: string }) => {
       icon = {<EventIcon style = {{ fontSize: 22, color: theme.secondary.main }} />}
       href = {`/${path}/ranking`}
       cta = 'Browse the teams'
+      feature = 'teams'
     >
       <Panel
         span = {3}

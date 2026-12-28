@@ -30,7 +30,7 @@ const Compare = ({ path }: { path: string }) => {
       headline = 'Put any two teams side by side.'
       body = {
         'Stats, players and the whole season of form, on one chart rather than in two tabs a few ' +
-        'seconds apart. Pick a statistic and every line refits to it.'
+        'seconds apart. Choose a statistic and every line refits to it.'
       }
       bullets = {[
         'Any two teams',
@@ -40,6 +40,7 @@ const Compare = ({ path }: { path: string }) => {
       icon = {<QueryStatsIcon style = {{ fontSize: 22, color: theme.info.main }} />}
       href = {`/${path}/compare`}
       cta = 'Open the compare tool'
+      feature = 'compare'
     >
       <Panel
         span = {2}

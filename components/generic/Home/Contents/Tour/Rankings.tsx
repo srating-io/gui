@@ -2,20 +2,19 @@
 
 import EmojiEventsIcon from '@esmalley/react-material-icons/EmojiEvents';
 
-import { ChartCorrelationMatrix, ChartHistogram } from '@/components/generic/Chart';
+import { ChartHistogram } from '@/components/generic/Chart';
 
 import RankingExample from './examples/RankingExample';
 import Panel from './Panel';
 import Section from './Section';
-import { correlationMeasures, marginMarker, marginValues, SEASON } from './data/ranking';
+import { marginMarker, marginValues, SEASON } from './data/ranking';
 import { useTheme } from '@esmalley/react-material-ui';
 
 /**
- * The ranking table, and the three charts that read it sideways.
+ * The ranking table, and a chart that reads it sideways.
  *
  * The table is the product's centre of gravity, so it is shown first and shown working - real
- * columns, real sorting, the heat map on. What follows are the questions a sorted column cannot
- * answer, each one a chart the table itself offers.
+ * columns, real sorting. The chart answers what a sorted column cannot: how close the next team is.
  */
 const Rankings = ({ path }: { path: string }) => {
   const theme = useTheme();
@@ -26,22 +25,23 @@ const Rankings = ({ path }: { path: string }) => {
       headline = 'Every team, player, coach and conference, ranked on every metric.'
       body = {
         `Twenty seasons of college basketball and football - the ${SEASON} table is below. Sort on any ` +
-        'column, filter to a conference or a position, search for anyone, and take the whole thing away as a CSV.'
+        'column, filter to a conference or a position, and search for anyone.'
       }
       bullets = {[
         'Teams, players, coaches, conferences and the transfer portal',
         'Any column, any season',
         'Conference, position and class filters',
-        'CSV export',
-        'color the table by rank',
+        'Color the table by rank',
+        'CSV downloads with an API plan',
       ]}
       icon = {<EmojiEventsIcon style = {{ fontSize: 22, color: theme.warning.dark }} />}
       href = {`/${path}/ranking`}
       cta = 'Open the rankings'
+      feature = 'rankings'
     >
       <Panel
         span = {2}
-        reserve = {300}
+        reserve = {288}
         paper = {false}
       >
         <RankingExample showCta = {false} />
@@ -60,18 +60,6 @@ const Rankings = ({ path }: { path: string }) => {
           height = {240}
         />
       </Panel>
-
-      <Panel
-        span = {2}
-        reserve = {490}
-        caption = 'Which numbers actually matter? Every measure against every other - and one sitting near zero is a statistic that tells nobody anything.'
-      >
-        <ChartCorrelationMatrix
-          measures = {correlationMeasures}
-          explanation = 'Darker means the two move together; the color says which way.'
-        />
-      </Panel>
-
     </Section>
   );
 };

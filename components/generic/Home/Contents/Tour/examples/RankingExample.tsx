@@ -14,12 +14,16 @@ import Url from '@/components/helpers/Url';
 import TableColumns from '@/components/helpers/TableColumns';
 import { createDecorateRows, decorateHeaderRow } from '@/components/generic/Ranking/Contents/Client';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Button, defaultSortOrderType, VirtualTable } from '@esmalley/react-material-ui';
+import { Button, defaultSortOrderType, useWindowDimensions, VirtualTable } from '@esmalley/react-material-ui';
 import { SEASON, tableRows } from '../data/table';
 import { Basketball } from '@srating-io/types';
 
 /** The size of the division the example rows were ranked in. */
 const LEAGUE_SIZE = 364;
+
+/** An excerpt short enough to show whole. A table that scrolls inside a page that scrolls is a trap. */
+const ROWS = 10;
+const TABLE_HEIGHT = 288;
 
 
 
@@ -44,6 +48,7 @@ const Contents = ({ children }): React.JSX.Element => {
  */
 const RankingExample = ({ heatMap = false, showCta = true }: { heatMap?: boolean, showCta?: boolean }) => {
   const navigation = useNavigation();
+  const { width } = useWindowDimensions();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -55,12 +60,14 @@ const RankingExample = ({ heatMap = false, showCta = true }: { heatMap?: boolean
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('rank');
 
-  const tableColumns = ['rank', 'name', 'wins', 'conf_record', 'elo', 'adjusted_efficiency_rating', 'elo_sos', 'offensive_rating', 'defensive_rating'];
+  // as many columns as fit without scrolling sideways
+  const tableColumns = width > 0 && width < 760 ?
+    ['rank', 'name', 'wins', 'elo'] :
+    ['rank', 'name', 'wins', 'conf_record', 'elo', 'adjusted_efficiency_rating', 'elo_sos', 'offensive_rating', 'defensive_rating'];
 
 
   const headCells = TableColumns.getColumns({ organization_id, view });
 
-  const rows = tableRows as unknown as Basketball.RankingTable[];
 
   const handleSort = (id) => {
     const isAsc = orderBy === id && order === 'asc';
@@ -117,9 +124,8 @@ const RankingExample = ({ heatMap = false, showCta = true }: { heatMap?: boolean
   // paint most of a top-forty sample as the bottom of the league
   const rowRenderer = useMemo(() => createDecorateRows({ heatMap, max: LEAGUE_SIZE }), [heatMap]);
 
-  if (rows && rows.length) {
-    rows.sort(getComparator(order, orderBy));
-  }
+  // sorted before the cut, so another column brings up its own best ten
+  const rows = [...(tableRows as unknown as Basketball.RankingTable[])].sort(getComparator(order, orderBy)).slice(0, ROWS);
 
 
   return (
@@ -135,7 +141,7 @@ const RankingExample = ({ heatMap = false, showCta = true }: { heatMap?: boolean
           columns={headCells}
           displayColumns={tableColumns}
           rowKey = {'team_id'}
-          height={300}
+          height={TABLE_HEIGHT}
           handleRowClick={(row) => {
             if ('team_id' in row) {
               handleTeam(row.team_id);
