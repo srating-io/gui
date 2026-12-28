@@ -38,14 +38,16 @@ const Staff = () => {
       <Panel
         span = {3}
         reserve = {330}
+        paper = {false}
         caption = 'Which lineups work? Purdue, as of December 28, 2026, in points per 100 possessions. Click a row to see its shooting, turnovers and rebounding.'
       >
-        <LineupsExample />
+        <div style = {{ marginBottom: 16 }}><LineupsExample /></div>
       </Panel>
 
       <Panel
         span = {3}
         reserve = {330}
+        paper = {false}
         caption = 'How much does each player help? Impact accounts for his teammates and the five he faced, which on court against on bench does not.'
       >
         <ImpactExample />
