@@ -28,14 +28,14 @@ import { getMaxWidth } from '../ContentsWrapper';
  * reads. It costs nothing to draw: a panel mounts its chart when it is seen, and a hidden one never is.
  *
  * Rankings leads because it is the product's centre of gravity and the one a visitor is most
- * likely to have come for. Staffs come next because nothing else on the page says those tools exist.
+ * likely to have come for.
  */
 const tabs = [
   { value: 'rankings', title: 'Rankings', short: 'Rankings' },
-  { value: 'staff', title: 'For staffs', short: 'Staffs' },
   { value: 'projections', title: 'Projections', short: 'Projections' },
   { value: 'compare', title: 'Compare', short: 'Compare' },
   { value: 'schedules', title: 'Teams & schedules', short: 'Teams' },
+  { value: 'staff', title: 'For staffs', short: 'Staffs' },
   { value: 'api', title: 'API', short: 'API' },
   { value: 'ai', title: 'AI assistants', short: 'AI' },
 ];
@@ -50,10 +50,10 @@ const Tour = ({ path }: { path: string }) => {
 
   const sections: {[value: string]: React.JSX.Element} = {
     rankings: <Rankings path = {path} />,
-    staff: <Staff />,
     projections: <Projections path = {path} />,
     compare: <Compare path = {path} />,
     schedules: <Schedules path = {path} />,
+    staff: <Staff />,
     api: <Api />,
     ai: <Assistants />,
   };
