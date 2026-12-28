@@ -7,16 +7,16 @@ import Footer from '@/components/generic/Footer';
 export const dynamic = 'force-dynamic';
 
 const title = 'sRating | Features';
-const description = 'Everything on srating.io: rankings, projections, live scores, a projected bracket and staff tools for college basketball and football. Mostly free, with no ads.';
+const description = 'Know more about every game. Live scores, rankings, projections, a projected bracket and tools for coaches, for college basketball and football. Mostly free, with no ads.';
 const images = [getShareImage('hub')];
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/features' },
-  openGraph: { title: 'Everything you can do on sRating.io', description, images },
+  openGraph: { title: 'Know more about every game', description, images },
   twitter: {
-    card: 'summary_large_image', title: 'Everything you can do on sRating.io', description, images,
+    card: 'summary_large_image', title: 'Know more about every game', description, images,
   },
 };
 

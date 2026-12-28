@@ -28,7 +28,7 @@ const TeamFinder = (
   };
 
   return (
-    <div style = {{ maxWidth: 400, margin: '0px auto 14px auto', textAlign: 'left' }}>
+    <div style = {{ maxWidth: 400, marginBottom: 14 }}>
       <TeamSearch inputHandler = {inputHandler} organization_id = {organization_id} division_id = {division_id} handleSelect = {handleSelect} />
     </div>
   );

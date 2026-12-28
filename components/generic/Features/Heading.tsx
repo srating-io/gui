@@ -3,8 +3,8 @@
 import { Typography, useTheme } from '@esmalley/react-material-ui';
 
 const SIZES: {[level in 1 | 2 | 3]: React.CSSProperties} = {
-  1: { fontSize: 34, fontWeight: 500, lineHeight: 1.2 },
-  2: { fontSize: 24, fontWeight: 500, lineHeight: 1.3 },
+  1: { fontSize: 'clamp(34px, 5vw, 52px)', fontWeight: 700, lineHeight: 1.1 },
+  2: { fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: 700, lineHeight: 1.2 },
   3: { fontSize: 18, fontWeight: 500, lineHeight: 1.4 },
 };
 

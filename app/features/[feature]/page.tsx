@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import Contents from '@/components/generic/Features/Contents';
 import { getFeature, getFeaturePath, getShareImage } from '@/components/generic/Features/features';
+import FeatureLayout from '@/components/generic/Features/Layout';
 import Footer from '@/components/generic/Footer';
 import StructuredData from '@/components/generic/StructuredData';
 import HelperStructuredData from '@/components/helpers/StructuredData';
@@ -50,7 +50,7 @@ const Page = async ({ params }: Props) => {
   return (
     <div>
       <StructuredData data = {HelperStructuredData.graph([breadcrumbs])} />
-      <Contents slug = {feature.slug} />
+      <FeatureLayout slug = {feature.slug} />
       <Footer />
     </div>
   );
