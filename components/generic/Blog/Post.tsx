@@ -5,6 +5,7 @@ import { compiler } from 'markdown-to-jsx';
 
 import Header from './Header';
 import Layout from './Layout';
+import PostImage from './PostImage';
 import PostNav from './PostNav';
 import StructuredData from '@/components/generic/StructuredData';
 import HelperStructuredData from '@/components/helpers/StructuredData';
@@ -67,6 +68,7 @@ const options = {
         style: { color: '#90caf9' },
       },
     },
+    img: { component: PostImage },
   },
   wrapper: null,
 };
