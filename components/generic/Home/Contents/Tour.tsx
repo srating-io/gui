@@ -64,7 +64,7 @@ const Tour = ({ path }: { path: string }) => {
         Advanced statistical tools
       </Typography>
       <Typography type = 'body2' style = {{ textAlign: 'center', color: theme.text.secondary, margin: '0px 0px 12px 0px' }}>
-        Choose one. Every number below is from a real season.
+        Choose one. Every chart below is the one the live page draws, on numbers from a real season.
       </Typography>
 
       <div style = {{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', borderBottom: `1px solid ${theme.grey[theme.mode === 'dark' ? 800 : 300]}` }}>

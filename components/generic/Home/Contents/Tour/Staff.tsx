@@ -3,8 +3,7 @@
 import GroupsIcon from '@esmalley/react-material-icons/Groups';
 import { useTheme } from '@esmalley/react-material-ui';
 
-import Art from '../../../Features/art';
-import Stage from '../../../Features/art/Stage';
+import { ImpactExample, LineupsExample } from './examples/lazy';
 import Panel from './Panel';
 import Section from './Section';
 
@@ -21,18 +20,36 @@ const Staff = () => {
     <Section
       eyebrow = 'For coaching staffs'
       headline = 'Know which five play best together.'
-      body = {'Free tools for college basketball staffs, for every Division I men\'s team. No account needed.'}
-      bullets = {['Find your best lineups', 'See how much each player helps', 'Print a scouting report', 'Plan next season']}
+      body = {
+        'Every Division I men\'s basketball team has a Staff tab: how each lineup scores and defends, how much each player ' +
+        'helps, and a planner for next season\'s schedule. It is free, with no account.'
+      }
+      bullets = {[
+        'Lineups and groups of two to four',
+        'Player impact, adjusted for who else is on the floor',
+        'Non-conference schedule planner',
+        'Scouting reports you can print',
+      ]}
       icon = {<GroupsIcon style = {{ fontSize: 22, color: theme.primary.main }} />}
       href = '/cbb/team/purdue?view=staff'
-      cta = 'See an example team'
+      cta = 'See a staff page'
       feature = 'staff'
     >
-      {[1, 2, 3].map((index) => (
-        <Panel key = {index} reserve = {320} paper = {false}>
-          <Stage slug = 'staff' minHeight = {320}><Art slug = 'staff' index = {index} /></Stage>
-        </Panel>
-      ))}
+      <Panel
+        span = {3}
+        reserve = {330}
+        caption = 'Which lineups work? Purdue, as of December 28, 2026, in points per 100 possessions. Click a row to see its shooting, turnovers and rebounding.'
+      >
+        <LineupsExample />
+      </Panel>
+
+      <Panel
+        span = {3}
+        reserve = {330}
+        caption = 'How much does each player help? Impact accounts for his teammates and the five he faced, which on court against on bench does not.'
+      >
+        <ImpactExample />
+      </Panel>
     </Section>
   );
 };
