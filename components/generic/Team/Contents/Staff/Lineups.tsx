@@ -1,14 +1,12 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Table, Tbody, Td, Thead, Tr, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Table, Tbody, Td, Thead, Tr, Typography } from '@esmalley/react-material-ui';
 import { Objector, Style } from '@esmalley/ts-utils';
 import ExpandLessIcon from '@esmalley/react-material-icons/ExpandLess';
 import ExpandMoreIcon from '@esmalley/react-material-icons/ExpandMore';
 import { Team } from '@srating-io/types';
-import Url from '@/components/helpers/Url';
 import { combine, getOnOff, getPlusMinus, getPossessions, getRatings, LineupRow, LineupSize } from '@/components/helpers/Lineup';
-import { useNavigation } from '@/components/hooks/useNavigation';
 import {
   Column, formatMinutes, formatNet, formatPlusMinus, formatRating, getNetColor, getShortNames, PlayerRank, PLUS_MINUS_COLUMN, SortHead, SortState, sortRows,
 } from './shared';
@@ -35,15 +33,13 @@ const COLUMNS: Column[] = [
 ];
 
 /**
- * Every combination of the chosen size that shared the floor. Names link to the player; the row
- * itself is several players, so it opens a breakdown of those minutes instead.
+ * Every combination of the chosen size that shared the floor. A row opens its breakdown and
+ * nothing else; the player links are in there, so no click has two meanings.
  */
 const Lineups = (
   { players, stints, size, minPossessions, sport }:
   { players: {[player_id: string]: Team.LineupPlayer}; stints: Team.LineupStint[]; size: LineupSize; minPossessions: number; sport: string },
 ) => {
-  const theme = useTheme();
-  const navigation = useNavigation();
   const { headStyle: baseHeadStyle, cellStyle: baseCellStyle, clickableStyle, getStripe } = useTableStyles();
   // tighter than the other tables, or the longest names run into Min on a phone
   const headStyle = { ...baseHeadStyle, padding: '4px' };
@@ -75,12 +71,6 @@ const Lineups = (
     '@media (min-width:600px)': { gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`, columnGap: 10 },
   };
 
-  const handlePlayer = (e: React.MouseEvent, href: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    navigation.player(href);
-  };
-
   const handleSort = (key: string) => setSort({ key, descending: sort.key === key ? !sort.descending : true });
 
   if (!rows.length) {
@@ -106,21 +96,16 @@ const Lineups = (
             const ratings = getRatings(row);
             const isOpen = open === row.key;
             const backgroundColor = getStripe(index);
+            const player_ids = [...row.player_ids].sort(order);
             const toggle = () => setOpen(isOpen ? null : row.key);
             return (
               <React.Fragment key = {row.key}>
               <Tr style = {Objector.extender({}, clickableStyle, { backgroundColor })} onClick = {toggle}>
                 <Td style = {{ ...cellStyle, width: '100%', whiteSpace: 'normal' }}>
                   <div className = {Style.getStyleClassName(playersStyle)}>
-                    {[...row.player_ids].sort(order).map((player_id) => {
-                      const href = Url.player({ sport, player: { slug: players[player_id]?.slug, player_id } });
-                      return (
-                        <span key = {player_id}>
-                          <PlayerRank player = {players[player_id]} />
-                          <a style = {{ cursor: 'pointer', color: theme.link.primary }} onClick = {(e) => handlePlayer(e, href)} href = {href}>{names[player_id] || 'Unknown'}</a>
-                        </span>
-                      );
-                    })}
+                    {player_ids.map((player_id) => (
+                      <span key = {player_id}><PlayerRank player = {players[player_id]} />{names[player_id] || 'Unknown'}</span>
+                    ))}
                   </div>
                 </Td>
                 <Td style = {cellStyle}>{formatMinutes(row.seconds)}</Td>
@@ -141,7 +126,7 @@ const Lineups = (
               </Tr>
               {isOpen ? (
                 <Tr style = {{ backgroundColor }}>
-                  <Td colSpan = {COLUMNS.length + 2} style = {{ padding: '0px 6px' }}><Breakdown totals = {row} /></Td>
+                  <Td colSpan = {COLUMNS.length + 2} style = {{ padding: '0px 6px' }}><Breakdown totals = {row} players = {player_ids.map((player_id) => ({ player_id, player: players[player_id] }))} sport = {sport} /></Td>
                 </Tr>
               ) : null}
               </React.Fragment>
