@@ -359,7 +359,7 @@ class Game extends Surface {
             </Suspense>
           </HeaderClientWrapper>
           <NavBar />
-          <PredictionLoader key = {`${game_id}_predictionloader`} game_id = {game_id} />
+          <PredictionLoader key = {`${game_id}_predictionloader`} game = {game} />
           <ContentsWrapper>
             {getContent()}
           </ContentsWrapper>

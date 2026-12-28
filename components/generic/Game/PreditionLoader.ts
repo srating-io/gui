@@ -7,11 +7,12 @@ import { Game } from '@srating-io/types';
 import { useEffect, useState } from 'react';
 
 
-const PredictionLoader = ({ game_id }) => {
+const PredictionLoader = ({ game }: { game: Game.GameWithOddsAndTeams }) => {
+  const { game_id, status, current_period, clock, home_score, away_score } = game;
   const dispatch = useAppDispatch();
 
   const [loading, setLoading] = useState(false);
-  const [lastID, setLastID] = useState(null);
+  const [lastID, setLastID] = useState<string | null>(null);
 
   const getData = () => {
     if (loading) {
@@ -20,7 +21,11 @@ const PredictionLoader = ({ game_id }) => {
 
     setLoading(true);
     setLastID(game_id);
-    dispatch(setDataKey({ key: 'gamePredictionLoading', value: true }));
+
+    // a refetch during the game leaves the last numbers up, not a skeleton
+    if (lastID !== game_id) {
+      dispatch(setDataKey({ key: 'gamePredictionLoading', value: true }));
+    }
 
     useClientAPI({
       class: 'game',
@@ -28,8 +33,10 @@ const PredictionLoader = ({ game_id }) => {
       arguments: {
         game_id,
       },
-    }).then((response: Game.getScoresResults) => {
-      dispatch(setDataKey({ key: 'gamePrediction', value: response }));
+    }).then((response: Game.getScoresResults | { error: string }) => {
+      if (response && !('error' in response)) {
+        dispatch(setDataKey({ key: 'gamePrediction', value: response }));
+      }
       dispatch(setDataKey({ key: 'gamePredictionLoading', value: false }));
       setLoading(false);
     }).catch((e) => {
@@ -39,11 +46,10 @@ const PredictionLoader = ({ game_id }) => {
   };
 
 
+  // the live prediction moves with the score and the clock, which the page refresh hands down
   useEffect(() => {
-    if (lastID !== game_id) {
-      getData();
-    }
-  }, [game_id]);
+    getData();
+  }, [game_id, status, current_period, clock, home_score, away_score]);
 
   return null;
 };

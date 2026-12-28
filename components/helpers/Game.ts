@@ -6,6 +6,7 @@ import { Bookmakers } from '@/types/general';
 import Odds from './Odds';
 import { Color, Dates } from '@esmalley/ts-utils';
 import { useTheme } from '@esmalley/react-material-ui';
+import { General } from '@srating-io/types';
 
 // building a formatter is the slow part, and a scores page prints a time per tile
 const clockFormatters: Record<string, Intl.DateTimeFormat> = {};
@@ -564,6 +565,20 @@ class Game {
     }
 
     return Odds.getFairProbabilities({ away: row.money_line_away, home: row.money_line_home });
+  }
+
+  /**
+   * The prediction for the game as it stands, or null when there is none to show.
+   * Checks the status because the scores page merges refreshes onto the same game, so the last one outlives the final.
+   */
+  getLivePrediction(): General.Prediction | null {
+    const { prediction_live } = this.getGame();
+
+    if (!this.isInProgress() || !prediction_live || prediction_live.home_percentage === null) {
+      return null;
+    }
+
+    return prediction_live;
   }
 
   /**

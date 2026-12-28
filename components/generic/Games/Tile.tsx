@@ -284,19 +284,32 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
       </div>
     );
   } else {
-    const awayPercentage = +(game.prediction.away_percentage * 100).toFixed(0);
-    const homePercentage = +(game.prediction.home_percentage * 100).toFixed(0);
+    const livePrediction = Game.getLivePrediction();
 
-    awayWinPercentageContainer = (
-      <Tooltip key = {1} text = {'Predicted win %'}>
-        <Typography key = {'away_percent'} type = 'caption' style = {{ color: Color.lerpColor(worstColor, bestColor, game.prediction.away_percentage) }}>{awayPercentage}{(displayCardView === 'compact' ? '%' : '')}</Typography>
-      </Tooltip>
-    );
-    homeWinPercentageContainer = (
-      <Tooltip key = {2} text = {'Predicted win %'}>
-        <Typography key = {'home_percent'} type = 'caption' style = {{ color: Color.lerpColor(worstColor, bestColor, game.prediction.home_percentage) }}>{homePercentage}{(displayCardView === 'compact' ? '%' : '')}</Typography>
-      </Tooltip>
-    );
+    let winPercentageTitle = 'Predicted win %';
+    if (livePrediction) {
+      winPercentageTitle = 'Pre / Live win %';
+      if (livePrediction.home_score !== null) {
+        winPercentageTitle += `, live projection ${Game.getTeamNameShort('away')} ${livePrediction.away_score}, ${Game.getTeamNameShort('home')} ${livePrediction.home_score}`;
+      }
+    }
+
+    const getWinPercentage = (side: 'away' | 'home') => {
+      const pregame = game.prediction[`${side}_percentage`];
+      const current = livePrediction ? livePrediction[`${side}_percentage`] : pregame;
+
+      return (
+        <Tooltip key = {side} text = {winPercentageTitle}>
+          <Typography type = 'caption' style = {{ color: Color.lerpColor(worstColor, bestColor, current), whiteSpace: 'nowrap' }}>
+            {livePrediction ? <span style = {{ color: theme.text.secondary }}>{(pregame * 100).toFixed(0)} / </span> : ''}
+            {(current * 100).toFixed(0)}{(displayCardView === 'compact' ? '%' : '')}
+          </Typography>
+        </Tooltip>
+      );
+    };
+
+    awayWinPercentageContainer = getWinPercentage('away');
+    homeWinPercentageContainer = getWinPercentage('home');
   }
 
   const getOddsLine = () => {
