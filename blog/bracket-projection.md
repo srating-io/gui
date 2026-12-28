@@ -26,7 +26,7 @@ To find it, switch to college basketball, open the menu and choose **Bracket**, 
 - **Wins above bubble**, or WAB, is a new stat. It's also on the college basketball rankings, team
   stats and the compare tool.
 
-![The top half of the East region, with Arizona as the 1 seed and Michigan or Virginia Tech as a 12 seed](/static/images/blog/bracket-projection/east-region.webp "Half of the East region on December 28. Virginia Tech, VT here, is in as a 12 seed.")
+![Bids by conference, led by the Big 12 with 11, above the 1 and 2 seeds on the seed list](/static/images/blog/bracket-projection/field.webp "The top of the Field page on December 28.")
 
 ## Wins above bubble
 
@@ -49,6 +49,8 @@ projected field, as a 12 seed in the Opening Round. Purdue isn't in it, or in th
 The difference is what they've done so far. Virginia Tech is 11-3, and all three losses came against
 teams in my top 30. Purdue is 8-6. It has a good win over Tennessee, but it lost at home to
 Valparaiso, who I have 123rd.
+
+![The first eight teams out: George Washington, Georgia, Iowa, South Carolina, Auburn, Mississippi State, Saint Mary's and N.C. State](/static/images/blog/bracket-projection/bubble.webp "The first eight out on December 28. No Purdue.")
 
 That puts Virginia Tech at +0.9 WAB, 42nd in the country, and Purdue at -1.4, 103rd. My rankings
 still like Purdue as a team. Its results haven't caught up yet, and there's plenty of season left
