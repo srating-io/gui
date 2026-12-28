@@ -51,10 +51,11 @@ const SubNavBar = ({ view }) => {
       info: 'Info',
     };
   } else if (view === 'staff') {
-    tabOrder = ['lineups', 'onoff'];
+    tabOrder = ['lineups', 'onoff', 'planner'];
     tabOptions = {
       lineups: 'Lineups',
       onoff: 'Player impact',
+      planner: 'Planner',
     };
   } else if (view === 'trends') {
     tabOrder = ['stats', 'accuracy', 'ranking'];

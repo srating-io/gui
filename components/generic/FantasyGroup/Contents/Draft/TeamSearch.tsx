@@ -2,6 +2,7 @@
 
 import { useClientAPI } from '@/components/clientAPI';
 import useDebounce from '@/components/hooks/useDebounce';
+import { useElementWidth } from '@/components/hooks/useElementWidth';
 import { useRef, useState } from 'react';
 import SearchIcon from '@esmalley/react-material-icons/Search';
 import { Textor } from '@esmalley/ts-utils';
@@ -30,6 +31,9 @@ const TeamSearch = (
   const [teams, setTeams] = useState<General.Team[]>([]);
   const [anchorTeam, setAnchorTeam] = useState<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const [teamMenuOpen, setTeamMenuOpen] = useState(false);
+  // the whole box: the anchor is only the text field inside it, which the icons make narrower
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const boxWidth = useElementWidth(box);
   const [loading, setLoading] = useState(false);
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -126,7 +130,7 @@ const TeamSearch = (
 
 
   return (
-    <>
+    <div ref = {setBox}>
       <TextInput
         inputHandler={inputHandler}
         placeholder='Team search'
@@ -170,9 +174,9 @@ const TeamSearch = (
             setAnchorTeam(null);
             setTeamMenuOpen(false);
           }}
-          style = {{ marginTop: 15, width: (anchorTeam?.clientWidth) }}
+          style = {{ marginTop: 15, width: boxWidth ?? undefined }}
         />
-      </>
+    </div>
   );
 };
 
