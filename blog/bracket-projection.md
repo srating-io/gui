@@ -26,6 +26,8 @@ To find it, switch to college basketball, open the menu and choose **Bracket**, 
 - **Wins above bubble**, or WAB, is a new stat. It's also on the college basketball rankings, team
   stats and the compare tool.
 
+![The top half of the East region, with Arizona as the 1 seed and Michigan or Virginia Tech as a 12 seed](/static/images/blog/bracket-projection/east-region.webp "Half of the East region on December 28. Virginia Tech, VT here, is in as a 12 seed.")
+
 ## Wins above bubble
 
 A record doesn't tell you who a team played. 11-3 against a hard schedule and 11-3 against an easy
