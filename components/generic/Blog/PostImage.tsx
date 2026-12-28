@@ -11,12 +11,13 @@ const PostImage = ({ src, alt, title }: { src?: string; alt?: string; title?: st
 
   // spans, because markdown nests images in a <p>, where a <figure> is invalid and breaks hydration
   return (
-    <span style = {{ display: 'block', margin: '16px 0' }}>
+    <span style = {{ display: 'block', margin: '16px 0', textAlign: 'center' }}>
       <img
         src = {src}
         alt = {alt || ''}
         style = {{
           display: 'block',
+          margin: '0 auto',
           maxWidth: '100%',
           maxHeight: 420,
           border: `1px solid ${theme.grey[theme.mode === 'dark' ? 800 : 300]}`,
