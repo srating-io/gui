@@ -19,9 +19,10 @@ const Server = async ({ game_ids, organization_id, division_id, season }) => {
     cache: revalidateSeconds,
   });
 
+  // a failed request comes back as undefined, and the tiles look their game up in this
   return (
     <>
-      <Client gameStats={gameStats} />
+      <Client gameStats={gameStats || {}} />
     </>
   );
 };
