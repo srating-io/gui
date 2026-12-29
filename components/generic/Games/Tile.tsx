@@ -12,6 +12,7 @@ import AccountBalanceIcon from '@esmalley/react-material-icons/AccountBalance';
 import Locked from '@/components/generic/Billing/Locked';
 import Indicator from '@/components/generic/Indicator';
 import Pin from '@/components/generic/Pin';
+import ScoreBox from '@/components/generic/Game/ScoreBox';
 import WinBar, { PregameMarker, SideSwatch } from '@/components/generic/Game/WinBar';
 
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
@@ -434,55 +435,6 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
       textOverflow: 'ellipsis',
     };
 
-    const scoreStyle: React.CSSProperties = {
-      margin: '0px 5px',
-      width: '34px',
-      maxWidth: '34px',
-      border: `2px solid ${theme.text.secondary}`,
-      borderRadius: '5px',
-      textAlign: 'center',
-      flex: 2,
-    };
-
-    // is picked
-    if (
-      hideOdds !== 1 &&
-      (
-        (
-          side === 'home' &&
-          game.prediction &&
-          game.prediction.home_percentage !== null &&
-          game.prediction.home_percentage > game.prediction.away_percentage
-        ) ||
-        (
-          side === 'away' &&
-          game.prediction &&
-          game.prediction.home_percentage !== null &&
-          game.prediction.home_percentage < game.prediction.away_percentage
-        )
-      )
-    ) {
-      scoreStyle.border = `2px solid ${theme.secondary.dark}`;
-    }
-
-    // won
-    if (
-      (
-        side === 'home' &&
-        game.home_score > game.away_score
-      ) ||
-      (
-        side === 'away' &&
-        game.home_score < game.away_score
-      )
-    ) {
-      scoreStyle.backgroundColor = 'rgba(66, 245, 96, 0.5)';
-    }
-
-    if (displayCardView === 'super_compact') {
-      delete scoreStyle.border;
-    }
-
     const team_id = game[`${side}_team_id`];
 
     // let spread: string | null = null;
@@ -508,14 +460,10 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
     //   }
     // }
 
-    let scores: null | React.JSX.Element = null;
+    let score: null | React.JSX.Element = null;
 
-    if (displayCardView === 'super_compact') {
-      if (Game.isInProgress() || Game.isFinal()) {
-        scores = <div style = {scoreStyle}>{game[`${side}_score`] || 0}</div>;
-      }
-    } else {
-      scores = <div style = {scoreStyle}>{Game.isInProgress() || Game.isFinal() ? game[`${side}_score`] || 0 : '-'}</div>;
+    if (displayCardView !== 'super_compact' || Game.isInProgress() || Game.isFinal()) {
+      score = <ScoreBox game = {game} side = {side} outlined = {displayCardView !== 'super_compact'} />;
     }
 
     return (
@@ -536,7 +484,7 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
             }
           </div>
         </div>
-        {scores}
+        {score}
       </div>
     );
   };
