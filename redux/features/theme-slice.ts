@@ -21,6 +21,8 @@ export const asMode = (value: string | null | undefined): Themes | null => (
 
 type InitialState = {
   mode: Themes,
+  /** The mode the server drew this page in. Never changes, see `StreamedTheme`. */
+  serverMode: Themes,
 };
 
 /**
@@ -33,6 +35,7 @@ type InitialState = {
  */
 const initialState = {
   mode: defaultMode,
+  serverMode: defaultMode,
 } as InitialState;
 
 const defaultState = Object.freeze(Objector.deepClone(initialState));

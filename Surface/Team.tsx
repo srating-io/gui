@@ -5,6 +5,7 @@ import HelperTeam from '@/components/helpers/Team';
 import { useServerAPI } from '@/components/serverAPI';
 import HeaderClientWrapper from '@/components/generic/Team/Header/ClientWrapper';
 import HeaderServer from '@/components/generic/Team/Header/Server';
+import StreamedTheme from '@/components/generic/StreamedTheme';
 import NavBar from '@/components/generic/Team/NavBar';
 
 import ScheduleClientWrapper from '@/components/generic/Team/Contents/Schedule/ClientWrapper';
@@ -235,7 +236,9 @@ class Team extends Surface {
             { label: 'slug', value: team.slug },
           ]}>
             <Suspense key = {`${organization_id}-${season}`} fallback = {<HeaderClientSkeleton />}>
-              <HeaderServer organization_id={organization_id} division_id={division_id} season = {season} team_id = {team_id} />
+              <StreamedTheme>
+                <HeaderServer organization_id={organization_id} division_id={division_id} season = {season} team_id = {team_id} />
+              </StreamedTheme>
             </Suspense>
           </HeaderClientWrapper>
           <NavBar view = {view} staff = {staff} />
