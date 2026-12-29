@@ -25,6 +25,8 @@ NBA.
   Tuesday through Monday.
 - **One deadline.** Picks close when the round's first game starts, so nobody gets to pick after
   seeing a result. Until then you can change your mind as often as you like.
+- **No easy ones.** Only games between two Division I teams count in college basketball, and two FBS
+  teams in college football.
 - **Each team once.** Win or lose, a team you've used is spent.
 - **Picks stay hidden.** Other players can see that you've picked, but not who, until the round
   closes.
