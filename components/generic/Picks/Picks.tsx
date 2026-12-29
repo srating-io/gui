@@ -49,7 +49,8 @@ const Picks = ({ games }: {games: PickResultsWithPrediction}) => {
     return Object.fromEntries(Object.keys(games).map((game_id) => [game_id, (picks[game_id] || games[game_id]).status]));
   }, shallowEqual);
 
-  const listKey = [conferences, statuses, gamesFilter, rank, picksSort].join('|');
+  // the rank only picks the games under a top 25 or 50 filter, otherwise it is just a label
+  const listKey = [conferences, statuses, gamesFilter, needsRanks ? rank : '', picksSort].join('|');
   const lastListKey = useRef(listKey);
 
   // the filters stay on screen, so one can change halfway down the page, and the new list starts at its top
