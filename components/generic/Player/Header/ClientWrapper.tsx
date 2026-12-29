@@ -1,9 +1,10 @@
 'use client';
 
 import BackButton from '@/components/generic/BackButton';
+import { headerBarHeight } from '@/components/generic/Header';
 import EntityOptions from '@/components/generic/EntityOptions';
 import { TechnicalDetail } from '@/components/generic/TechnicalDetails';
-import { useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { useTheme } from '@esmalley/react-material-ui';
 
 
 const getBreakPoint = () => {
@@ -20,17 +21,7 @@ const getHeaderHeight = () => {
   return 105;
 };
 
-const getMarginTop = () => {
-  const { width } = useWindowDimensions();
-
-  let margin = 64;
-
-  if (width < 600) {
-    margin = 56;
-  }
-
-  return margin;
-};
+const getMarginTop = () => headerBarHeight;
 
 export { getBreakPoint, getHeaderHeight, getMarginTop };
 

@@ -129,7 +129,6 @@ const OrganizationPicker = () => {
           type = 'select'
           ink
           onClick={handleOpen}
-          buttonStyle={(theme.mode === 'light' ? { color: '#fff' } : {})}
           title = {title}
           value = {title}
         />

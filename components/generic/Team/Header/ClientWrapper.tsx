@@ -3,8 +3,9 @@
 import React from 'react';
 import AdditionalOptions from '@/components/generic/Team/Header/AdditionalOptions';
 import BackButton from '@/components/generic/BackButton';
+import { headerBarHeight } from '@/components/generic/Header';
 import { TechnicalDetail } from '@/components/generic/TechnicalDetails';
-import { useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { useTheme } from '@esmalley/react-material-ui';
 
 
 // const breakPoint = 450;
@@ -19,17 +20,7 @@ const getHeaderHeight = () => {
   return 75;
 };
 
-const getMarginTop = () => {
-  const { width } = useWindowDimensions();
-
-  let margin = 64;
-
-  if (width < 600) {
-    margin = 56;
-  }
-
-  return margin;
-};
+const getMarginTop = () => headerBarHeight;
 
 export { getHeaderHeight, getMarginTop };
 

@@ -43,7 +43,7 @@ const NavBar = ({ view: serverView }: { view?: string }) => {
 
   const [isPending, startTransition] = useTransition();
 
-  const backgroundColor = theme.header.main;
+  const backgroundColor = theme.background.main;
 
   const handleTabClick = (e, value) => {
     const newView = value;

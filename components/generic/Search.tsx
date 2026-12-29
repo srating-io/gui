@@ -4,16 +4,14 @@ import Url from '@/components/helpers/Url';
 
 import { useRef, useState } from 'react';
 import useDebounce from '@/components/hooks/useDebounce';
-import { useElementWidth } from '@/components/hooks/useElementWidth';
-import SearchIcon from '@esmalley/react-material-icons/Search';
 
 import { useClientAPI } from '../clientAPI';
 import { useAppSelector } from '@/redux/hooks';
 import Organization from '../helpers/Organization';
 import Division from '../helpers/Division';
-import { Color, Textor } from '@esmalley/ts-utils';
+import { Textor } from '@esmalley/ts-utils';
 import { useNavigation } from '../hooks/useNavigation';
-import { Inputs, Menu, MenuOption, TextInput, useTheme } from '@esmalley/react-material-ui';
+import { MenuOption, Search as SearchBar } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
 
 
@@ -22,7 +20,6 @@ const Search = (
   { onRouter, focus }:
   { onRouter?: () => void; focus: boolean },
 ) => {
-  const theme = useTheme();
   const navigation = useNavigation();
   const organization_id = useAppSelector((state) => state.organizationReducer.organization_id);
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
@@ -59,20 +56,12 @@ const Search = (
   const conferences = useAppSelector((state) => state.dictionaryReducer.conference);
   const [loading, setLoading] = useState(false);
 
-  const [menuOpen, setMenuOpen] = useState<boolean>(false);
-  const [anchorSearch, setAnchorSearch] = useState<HTMLInputElement | HTMLTextAreaElement | null>(null);
-  // the input grows on focus with a transition, so a width read at render lands mid-animation and sticks
-  const anchorWidth = useElementWidth(anchorSearch);
-
-  const inputHandler = new Inputs();
-
-  const menuStyle = {
-    marginTop: 10,
-    width: anchorWidth ?? undefined,
-  };
-
-
   const debouncedRequest = useDebounce(() => {
+    // cleared while this was waiting
+    if (!value) {
+      return;
+    }
+
     // Abort the previous request if it's still pending
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -119,11 +108,6 @@ const Search = (
     } else if (option && option.team_id) {
       navigation.team(Url.team({ sport: path, team: option }), onRouter);
     }
-    setMenuOpen(false);
-    setValue('');
-    setTeams([]);
-    setPlayers([]);
-    setCoaches([]);
   };
 
 
@@ -197,132 +181,34 @@ const Search = (
   //   };
   // });
 
-  const menuOptions: MenuOption[] = [
-    ...teamOptions,
-    ...playerOptions,
-    ...coachOptions,
-  ];
+  const handleChange = (text: string) => {
+    setValue(text);
 
+    if (!text) {
+      abortControllerRef.current?.abort();
+      setTeams([]);
+      setPlayers([]);
+      setCoaches([]);
+      setLoading(false);
+      return;
+    }
 
-  if (!menuOptions.length && loading && value) {
-    menuOptions.push({
-      value: null,
-      selectable: false,
-      disabled: true,
-      label: 'Loading...',
-      onSelect: handleClick,
-      style: {
-        textAlign: 'center',
-        opacity: 1,
-      },
-    });
-  }
-
-  if (!menuOptions.length && !loading && value) {
-    menuOptions.push({
-      value: null,
-      selectable: false,
-      disabled: true,
-      label: 'No results...',
-      onSelect: handleClick,
-      style: {
-        textAlign: 'center',
-        opacity: 1,
-      },
-    });
-  }
-
-  const standardWidth = 200;
-  const expandedWidth = 250;
-
-  const containerStyle: Record<string, unknown> = {
-    height: 35,
-    borderRadius: '4px',
-    backgroundColor: Color.alphaColor('#fff', 0.15),
-    '&:hover': {
-      backgroundColor: Color.alphaColor('#fff', 0.25),
-    },
-    transition: 'width 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
-    width: '100%',
-    '@media (min-width:600px)': {
-      width: value ? expandedWidth : standardWidth,
-      '&:focus': {
-        width: expandedWidth,
-      },
-    },
+    setLoading(true);
+    debouncedRequest();
   };
-
-  const placeholderStyle: Record<string, unknown> = {};
-  const clearIconStyle: Record<string, unknown> = {};
-  const searchIconStyle: Record<string, unknown> = {
-    fontSize: 24,
-  };
-
-  if (theme.mode === 'light') {
-    placeholderStyle.color = '#fff';
-    containerStyle.color = '#fff';
-    clearIconStyle.color = theme.grey[300];
-    searchIconStyle.color = '#fff';
-  }
 
 
   return (
-    <div>
-      <TextInput
-        style = {containerStyle}
-        inputHandler={inputHandler}
-        placeholderStyle={placeholderStyle}
-        clearIconStyle={clearIconStyle}
-        placeholder='Search'
-        variant='filled'
-        clear
-        autoFocus = {focus}
-        value = {value}
-        showError = {false}
-        transformPlaceholder = {false}
-        icon = {<SearchIcon style = {searchIconStyle} />}
-        onClick={(e) => {
-          setAnchorSearch(e.currentTarget);
-          if (value.length) {
-            setMenuOpen(true);
-          }
-        }}
-        onFocus={(e) => {
-          setAnchorSearch(e.currentTarget);
-          if (value.length) {
-            setMenuOpen(true);
-          }
-        }}
-        onChange={(val) => {
-          setValue(val as string);
-          if (!val) {
-            setValue('');
-            setTeams([]);
-            setPlayers([]);
-            setCoaches([]);
-            setLoading(false);
-            setMenuOpen(false);
-          } else if (val !== value) {
-            setMenuOpen(true);
-            setLoading(true);
-            debouncedRequest();
-          }
-        }}
-      />
-      <Menu
-        open = {menuOpen}
-        options={menuOptions}
-        anchor={anchorSearch}
-        elevateAnchor
-        onClose={() => {
-          setAnchorSearch(null);
-          setMenuOpen(false);
-        }}
-        style = {menuStyle}
-      />
-    </div>
+    <SearchBar
+      value = {value}
+      onChange = {handleChange}
+      options = {[...teamOptions, ...playerOptions, ...coachOptions]}
+      loading = {loading}
+      noOptionsText = 'No results...'
+      autoFocus = {focus}
+      style = {{ height: 40 }}
+    />
   );
 };
 
 export default Search;
-

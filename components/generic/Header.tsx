@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 // import { Link } from 'next/link';
 
@@ -32,11 +32,11 @@ import Organization from '../helpers/Organization';
 import { isAdmin } from '../helpers/Admin';
 import { setDataKey } from '@/redux/features/user-slice';
 import General from '../helpers/General';
-import { Objector, Style } from '@esmalley/ts-utils';
 import Notifications from './Notifications';
 import { useNavigation } from '../hooks/useNavigation';
+import { useScrollContext } from '@/contexts/scrollContext';
 import {
-  Button, Drawer, IconButton, Menu, MenuDivider, MenuOption, Tooltip, useTheme, useWindowDimensions,
+  AppBar, Button, Drawer, IconButton, Menu, MenuDivider, MenuOption, Tooltip, useTheme, useWindowDimensions,
 } from '@esmalley/react-material-ui';
 
 
@@ -47,6 +47,7 @@ export const headerBarHeight = 64;
 const Header = () => {
   const navigation = useNavigation();
   const theme = useTheme();
+  const scrollRef = useScrollContext();
   const dispatch = useAppDispatch();
   const validSession = useAppSelector((state) => state.userReducer.isValidSession);
   const user = useAppSelector((state) => state.userReducer.user);
@@ -71,7 +72,6 @@ const Header = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [fullSearch, setFullSearch] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
 
   const [viewNotifications, setViewNotifications] = useState(false);
@@ -82,12 +82,14 @@ const Header = () => {
   const logoSecondaryColor = General.getLogoColorSecondary();
 
 
-  useEffect(() => {
-    setIsLoading(false);
-  }, []);
+  const handleHome = (e: React.MouseEvent) => {
+    // leave open in new tab to the browser
+    if (e.metaKey || e.ctrlKey || e.shiftKey) {
+      return;
+    }
 
+    e.preventDefault();
 
-  const handleHome = () => {
     if (pathName !== '/') {
       dispatch(setLoading(true));
       startTransition(() => {
@@ -201,32 +203,13 @@ const Header = () => {
     fontWeight: 600,
     fontSize: '20px',
     fontStyle: 'italic',
-    verticalAlign: 'middle',
-    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    textDecoration: 'none',
   };
 
   const shrinkName = width <= 425;
-
-  const headerStyle = {
-    position: 'fixed',
-    width: '100%',
-    zIndex: Style.getZIndex().appBar,
-    top: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: theme.header.main,
-    color: '#fff',
-  };
-
-  const toolBarStyle = {
-    minHeight: 56,
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-    '@media (min-width: 600px)': {
-      minHeight: 64,
-    },
-  };
+  const compactSearch = width < 625;
 
   const menuOptions: MenuOption[] = [
     {
@@ -278,63 +261,68 @@ const Header = () => {
     },
   ];
 
-  return (
-    <div className={Style.getStyleClassName(headerStyle)}>
-      <div style = {{ padding: '0px 20px' }}>
+  const closeSearch = () => {
+    setFullSearch(false);
+  };
+
+  const iconStyle = { fontSize: 24 };
+
+  const leading = (
+    <>
+      <IconButton aria-label = 'Menu' onClick = {toggleDrawer} containerStyle = {{ margin: '0px 4px' }} value = 'sidebar' icon = {<MenuIcon style = {iconStyle} />} />
+      <a href = '/' aria-label = 'SRATING' style = {logoStyle} onClick = {handleHome}>
+        {width > 425 ? <img src={sratingLogo.src} alt = '' width = '20' height = '20' style = {{ marginRight: 5 }} /> : ''}
+        <span style = {{ color: logoPrimaryColor }}>S</span><span style = {{ color: logoSecondaryColor }}>R{shrinkName ? '' : 'ATING'}</span>
+      </a>
+      <OrganizationPicker />
+    </>
+  );
+
+  const actions = (
+    <>
+      {width > 320 ? <Tooltip onClickRemove text = {'Compare tool'}><IconButton aria-label = 'Compare tool' onClick={handleCompare} value = 'compare' icon = {<QueryStatsIcon style = {iconStyle} />} /></Tooltip> : ''}
+      {compactSearch ? <IconButton aria-label = 'Search' onClick={() => { setFullSearch(true); }} value = 'search' icon = {<SearchIcon style = {iconStyle} />} /> : ''}
       {
-        fullSearch ?
-          <div className = {Style.getStyleClassName(toolBarStyle)}>
-            <IconButton onClick = {() => { setFullSearch(false); }} value = 'back' icon = {<ArrowBackIcon style = {{ fontSize: 24 }} />} />
-            <div style={{ width: '100%' }}>
-              <Search onRouter = {() => { setFullSearch(false); }} focus = {true} />
-            </div>
-          </div> :
-          <div className = {Style.getStyleClassName(toolBarStyle)}>
-            <IconButton onClick = {toggleDrawer} containerStyle = {{ marginRight: 16 }} style={{ color: '#fff' }} value = 'sidebar' icon = {<MenuIcon style = {{ fontSize: 24 }} />} />
-            <Drawer
-              open={drawerOpen}
-              onClose={toggleDrawer}
-            >
-              <Sidebar onClick = {toggleDrawer} />
-            </Drawer>
-            <div style = {Objector.extender({ display: 'flex', marginRight: 5, alignItems: 'center' }, logoStyle)} onClick = {handleHome}>
-              {width > 425 ? <img src={sratingLogo.src} width = '20' height = '20' style = {{ marginRight: 5 }} /> : ''}
-              <><span style = {{ color: (theme.mode === 'dark' ? logoPrimaryColor : '#fff') }}>S</span><span style = {{ color: (theme.mode === 'dark' ? logoSecondaryColor : '#31ff00') }}>R{shrinkName ? '' : 'ATING'}</span></>
-            </div>
-            <div style = {{ display: 'flex', marginRight: 5, alignItems: 'center' }}>
-              <OrganizationPicker />
-            </div>
-            <div style={{ flexGrow: 1, display: 'flex' }}>
-            </div>
-            <div style={{ flexGrow: 0, lineHeight: 'initial' }}>{width > 320 ? <Tooltip onClickRemove text = {'Compare tool'}><IconButton onClick={handleCompare} value = 'compare' icon = {<QueryStatsIcon style = {{ fontSize: 24 }} />} style={{ color: (theme.mode === 'light' ? '#fff' : theme.info.main) }} /></Tooltip> : ''}</div>
-            <div style={{ flexGrow: 0, marginRight: (width < 600 ? 0 : '5px'), lineHeight: 'initial' }}>
-              {width < 625 ? <IconButton onClick={() => { setFullSearch(true); }} style={{ color: (theme.mode === 'light' ? '#fff' : theme.info.main) }} value = 'search' icon = {<SearchIcon style = {{ fontSize: 24 }} />} /> : <Search focus={false} />}
-            </div>
-            <div style={{ flexGrow: 0, lineHeight: 'initial' }}>
-              {
-              validSession ?
-                <>
-                  <IconButton onClick={handleMenu} value = 'account' icon = {<AccountCircle style = {{ fontSize: 24 }} />} style={{ color: '#fff' }} badge={activeNotifications.length} />
-                  <Menu
-                    anchor={anchorEl}
-                    open={Boolean(anchorEl)}
-                    onClose={handleClose}
-                    options={menuOptions}
-                  />
-                </>
-                :
-                <div>
-                  {/* {width >= 425 ? <SignUpButton style = {{'marginRight': 5}} variant = 'outlined' disableElevation onClick={() => {router.push('/pricing');}}>Sign up</SignUpButton> : ''} */}
-                  <Button buttonStyle = {{ backgroundColor: (theme.mode === 'light' ? theme.secondary.main : theme.success.dark) }} onClick={handleAccount} title = {(width > 550 ? 'Signup / Login' : 'Login')} value = 'login' />
-                </div>
-              }
-            </div>
-          </div>
-        }
-        </div>
+        validSession ?
+          <>
+            <IconButton aria-label = 'Account' onClick={handleMenu} value = 'account' icon = {<AccountCircle style = {iconStyle} />} badge={activeNotifications.length} />
+            <Menu
+              anchor={anchorEl}
+              open={Boolean(anchorEl)}
+              onClose={handleClose}
+              options={menuOptions}
+            />
+          </> :
+          <Button containerStyle = {{ marginRight: 8 }} onClick={handleAccount} title = {(width > 550 ? 'Signup / Login' : 'Login')} value = 'login' />
+      }
+    </>
+  );
+
+  return (
+    <>
+      {
+        compactSearch && fullSearch ?
+          <AppBar
+            position = 'fixed'
+            scrollRef = {scrollRef}
+            leading = {<IconButton aria-label = 'Close search' onClick = {closeSearch} value = 'back' icon = {<ArrowBackIcon style = {iconStyle} />} />}
+          >
+            <Search onRouter = {closeSearch} focus = {true} />
+          </AppBar> :
+          <AppBar position = 'fixed' scrollRef = {scrollRef} leading = {leading} actions = {actions}>
+            {compactSearch ? '' : <div style = {{ maxWidth: 360, marginLeft: 'auto' }}><Search focus = {false} /></div>}
+          </AppBar>
+      }
+      <Drawer
+        open={drawerOpen}
+        onClose={toggleDrawer}
+        ariaLabel = 'Menu'
+      >
+        <Sidebar onClick = {toggleDrawer} />
+      </Drawer>
       <AccountHandler open = {accountOpen} closeHandler = {handleAccountClose} />
       <Notifications open = {viewNotifications} closeHandler={() => setViewNotifications(false)} />
-    </div>
+    </>
   );
 };
 

@@ -12,7 +12,7 @@ export { getNavHeaderHeight };
 
 const NavBar = () => {
   const theme = useTheme();
-  const backgroundColor = theme.header.main;
+  const backgroundColor = theme.background.main;
 
   const divStyle = Style.getStyleClassName({
     ...Style.getNavBar(),

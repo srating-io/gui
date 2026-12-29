@@ -42,7 +42,7 @@ const NavBar = ({ view: serverView }: { view?: string }) => {
     seasons: 'Seasons',
   };
 
-  const backgroundColor = theme.header.main;
+  const backgroundColor = theme.background.main;
 
   const handleTabClick = (e, value) => {
     const newView = value;

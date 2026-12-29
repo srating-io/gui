@@ -39,7 +39,7 @@ const NavBar = ({ view: serverView }: { view?: string }) => {
     trends: 'Trends',
   };
 
-  const backgroundColor = theme.header.main;
+  const backgroundColor = theme.background.main;
 
   const handleTabClick = (e, value: string) => {
     const newView = value;

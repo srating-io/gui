@@ -4,15 +4,15 @@ import React, { useEffect, useRef } from 'react';
 
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 
-import Header from '@/components/generic/Header';
-import FooterNavigation from '@/components/generic/FooterNavigation';
+import Header, { headerBarHeight } from '@/components/generic/Header';
+import FooterNavigation, { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { ScrollContainer, ScrollProvider } from '@/contexts/scrollContext';
 import Spinner from '@/components/generic/Spinner';
 import { Objector, socket, toast } from '@esmalley/ts-utils';
 import { setDataKey as setDataKeyGeneral } from '@/redux/features/general-slice';
 import { getStore } from './StoreProvider';
 import { InitialState, setDataKey as setDataKeyUser } from '@/redux/features/user-slice';
-import { ThemeProvider, Toast, useWindowDimensions, UXBaseline } from '@esmalley/react-material-ui';
+import { ThemeProvider, Toast, UXBaseline } from '@esmalley/react-material-ui';
 import { resolveStoredMode, updateTheme } from '@/redux/features/theme-slice';
 
 
@@ -23,8 +23,6 @@ const Template = ({ children }: { children: React.ReactNode }) => {
   const user = useAppSelector((state) => state.userReducer.user);
   const pendingStatusRef = useRef<NodeJS.Timeout | null>(null);
   const pendingMSWait = 2100;
-
-  const { width } = useWindowDimensions();
 
   useEffect(() => {
     // the cookie is all the server render had to go on. A first visit has none, and anyone who
@@ -143,22 +141,16 @@ const Template = ({ children }: { children: React.ReactNode }) => {
   }, [session_id, user]);
 
 
-  let paddingTop = '64px';
-
-  if (width < 600) {
-    paddingTop = '56px';
-  }
-
   return (
     <ThemeProvider theme={themeMode}>
       <UXBaseline />
       <ScrollProvider>
         <ScrollContainer>
           <div>
-            <Toast style = {{ bottom: 64 }} />
+            <Toast style = {{ bottom: footerNavigationHeight + 8 }} />
             <Spinner />
             <Header />
-              <div style = {{ padding: `${paddingTop} 0px 56px 0px` }}>
+              <div style = {{ padding: `${headerBarHeight}px 0px ${footerNavigationHeight}px 0px` }}>
                 {children}
               </div>
             <FooterNavigation />
