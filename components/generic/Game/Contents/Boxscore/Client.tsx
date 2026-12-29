@@ -18,6 +18,7 @@ import { Color, Objector, Style, Textor } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { Chip, LinearProgress, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
+import LiveCard from './LiveCard';
 
 
 
@@ -890,6 +891,7 @@ const Client = (
     <Contents>
       <div>
         <div style = {{ padding: '10px 5px' }}>
+          <LiveCard game = {game} />
           <Profiler id="getBoxscoreContent" onRender={(id, phase, actualDuration) => {
             console.log(id, phase, actualDuration);
           }}>
