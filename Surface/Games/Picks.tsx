@@ -68,7 +68,7 @@ class Picks extends Games {
         <ReduxWrapper view = {view} season = {season}>
           <DateBar dates = {dates} date = {selectedDate} />
           <SubNavBar />
-          <PicksLoader organization_id={organization_id} division_id={division_id} date = {selectedDate} />
+          <PicksLoader organization_id={organization_id} division_id={division_id} date = {selectedDate} games = {games} />
 
           <ContentsWrapper>
             <>

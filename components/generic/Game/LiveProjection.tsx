@@ -7,10 +7,10 @@ import { Color } from '@esmalley/ts-utils';
 import { Divider, Typography, useTheme } from '@esmalley/react-material-ui';
 
 /**
- * Where we have the game now against where we had it before it started.
- * Expects a game that has a live prediction.
+ * Where we have the game now against where we had it before it started. Expects a game that has a live prediction.
+ * Compact is for a tile that already names the teams and says which color is whose.
  */
-const LiveProjection = ({ game }) => {
+const LiveProjection = ({ game, compact = false }: { game; compact?: boolean; }) => {
   const theme = useTheme();
   const Game = new HelperGame({ game });
   const { prediction, prediction_live } = game;
@@ -21,11 +21,14 @@ const LiveProjection = ({ game }) => {
 
     return (
       <div style = {{ flex: 1, minWidth: 0, textAlign: side === 'away' ? 'left' : 'right' }}>
-        <div style = {{ display: 'flex', alignItems: 'center', gap: 7, flexDirection: side === 'away' ? 'row' : 'row-reverse' }}>
-          <SideSwatch game = {game} side = {side} />
-          <Typography type = 'caption' style = {{ color: theme.text.secondary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{Game.getTeamName(side)}</Typography>
-        </div>
-        <Typography type = 'body1' style = {{ fontSize: 30, lineHeight: 1.2, color: Color.lerpColor(General.getWorstColor(), General.getBestColor(), percentage) }}>{(percentage * 100).toFixed(0)}%</Typography>
+        {
+          compact ? '' :
+            <div style = {{ display: 'flex', alignItems: 'center', gap: 7, flexDirection: side === 'away' ? 'row' : 'row-reverse' }}>
+              <SideSwatch game = {game} side = {side} />
+              <Typography type = 'caption' style = {{ color: theme.text.secondary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{Game.getTeamName(side)}</Typography>
+            </div>
+        }
+        <Typography type = 'body1' style = {{ fontSize: compact ? 20 : 30, lineHeight: 1.2, color: Color.lerpColor(General.getWorstColor(), General.getBestColor(), percentage) }}>{(percentage * 100).toFixed(0)}%</Typography>
       </div>
     );
   };
@@ -44,7 +47,7 @@ const LiveProjection = ({ game }) => {
     <>
       <div style = {{ display: 'flex', alignItems: 'flex-end' }}>
         {getSide('away')}
-        <Typography type = 'body2' style = {{ color: theme.info.light, padding: '0px 10px 7px 10px' }}>Live win %</Typography>
+        <Typography type = 'body2' style = {{ color: theme.info.light, padding: `0px 10px ${compact ? 2 : 7}px 10px` }}>Live win %</Typography>
         {getSide('home')}
       </div>
       {/* shifted back by the same share of its own width, so it sits over the marker and never leaves the card */}
@@ -58,7 +61,7 @@ const LiveProjection = ({ game }) => {
       {
         prediction_live.home_score !== null ?
           <>
-            <Divider style = {{ margin: '14px 0px 6px 0px', borderColor: theme.mode === 'dark' ? theme.grey[800] : theme.grey[300] }} />
+            {compact ? <div style = {{ height: 8 }} /> : <Divider style = {{ margin: '14px 0px 6px 0px', borderColor: theme.mode === 'dark' ? theme.grey[800] : theme.grey[300] }} />}
             {getScores(<Typography type = 'body2' style = {{ color: theme.info.light }}>Projected final</Typography>, prediction_live, { fontSize: 20 })}
             {getScores(<Typography type = 'caption' style = {{ color: theme.text.secondary }}>Pre-game</Typography>, prediction, { color: theme.text.secondary })}
           </>

@@ -2,12 +2,12 @@
 
 
 import Tile from '@/components/generic/Picks/Tile';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useAppDispatch, useAppSelector, useAppStore } from '@/redux/hooks';
 import AdditionalOptions from '@/components/generic/Picks/AdditionalOptions';
 import ConferencePicker from '@/components/generic/ConferencePicker';
 import ConferenceChips from '../ConferenceChips';
 import { setLoading } from '@/redux/features/loading-slice';
-import { useTransition } from 'react';
+import { useMemo, useTransition } from 'react';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { Button, Typography } from '@esmalley/react-material-ui';
 import { Game, General } from '@srating-io/types';
@@ -25,6 +25,7 @@ export type PickResultsWithPrediction = {
 const Picks = ({ games }: {games: PickResultsWithPrediction}) => {
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
+  const store = useAppStore();
   const [isPending, startTransition] = useTransition();
   const skip_sort_game_ids = useAppSelector((state) => state.favoriteReducer.skip_sort_game_ids);
   const game_ids = useAppSelector((state) => state.favoriteReducer.game_ids);
@@ -32,24 +33,31 @@ const Picks = ({ games }: {games: PickResultsWithPrediction}) => {
   const selectedConferences = useAppSelector((state) => state.displayReducer.conferences);
 
   const hasAccess = useAppSelector((state) => state.userReducer.isValidSession);
-  const picksData = useAppSelector((state) => state.picksReducer.picks);
+  const picksLoading = useAppSelector((state) => state.picksReducer.picksLoading);
+
+  // What each game is ordered by, read from the store once the numbers have loaded. A refresh is
+  // left out on purpose, since new live numbers would move the tile someone is reading.
+  const game_id_x_order = useMemo(() => {
+    const { picks } = store.getState().picksReducer;
+    const order: { [game_id: string]: number | null } = {};
+
+    for (const game_id in games) {
+      const Game = new HelperGame({ game: { ...games[game_id], ...picks[game_id] } });
+      const prediction = Game.getLivePrediction() || Game.getGame().prediction;
+
+      if (picksSort === 'best_value') {
+        order[game_id] = Game.getBestEdge().edge;
+      } else if (picksSort === 'win_percentage' && prediction && prediction.home_percentage !== null) {
+        order[game_id] = Math.max(prediction.home_percentage, prediction.away_percentage);
+      } else {
+        order[game_id] = null;
+      }
+    }
+
+    return order;
+  }, [games, picksSort, picksLoading]);
 
   const sorted_games = Object.values(games);
-
-  // Precomputed rather than derived inside the comparator, which runs O(n log n) times per
-  // render. The projection and the market rows arrive from the picks store after the server
-  // props, so merge a copy here rather than relying on the tile children to have run yet.
-  const game_id_x_edge: { [game_id: string]: number | null } = {};
-
-  if (picksSort === 'best_value') {
-    for (let i = 0; i < sorted_games.length; i++) {
-      const row = sorted_games[i];
-      const liveRow = (picksData && row.game_id in picksData) ? picksData[row.game_id] : null;
-      const merged = liveRow ? { ...row, ...liveRow } : row;
-
-      game_id_x_edge[row.game_id] = new HelperGame({ game: merged }).getBestEdge().edge;
-    }
-  }
 
   sorted_games.sort((a, b) => {
     const aIsPinned = (
@@ -72,36 +80,21 @@ const Picks = ({ games }: {games: PickResultsWithPrediction}) => {
       return 1;
     }
 
-    if (picksSort === 'best_value') {
-      const aEdge = game_id_x_edge[a.game_id];
-      const bEdge = game_id_x_edge[b.game_id];
+    const aOrder = game_id_x_order[a.game_id];
+    const bOrder = game_id_x_order[b.game_id];
 
-      if (aEdge !== bEdge) {
-        // Games with no market line or no projection fall to the bottom rather than being
-        // treated as a zero edge, which would scatter them through the middle of the list.
-        if (aEdge === null || aEdge === undefined) {
-          return 1;
-        }
-
-        if (bEdge === null || bEdge === undefined) {
-          return -1;
-        }
-
-        return aEdge > bEdge ? -1 : 1;
+    if (aOrder !== bOrder) {
+      // Games with no market line or no projection fall to the bottom rather than being
+      // treated as a zero, which would scatter them through the middle of the list.
+      if (aOrder === null) {
+        return 1;
       }
-    }
 
-    if (
-      picksSort === 'win_percentage' &&
-      a.prediction &&
-      b.prediction
-    ) {
-      const a_percentage = a.prediction.home_percentage > a.prediction.away_percentage ? a.prediction.home_percentage : a.prediction.away_percentage;
-      const b_percentage = b.prediction.home_percentage > b.prediction.away_percentage ? b.prediction.home_percentage : b.prediction.away_percentage;
-
-      if (a_percentage !== b_percentage) {
-        return a_percentage > b_percentage ? -1 : 1;
+      if (bOrder === null) {
+        return -1;
       }
+
+      return aOrder > bOrder ? -1 : 1;
     }
 
     return a.start_datetime > b.start_datetime ? 1 : -1;
