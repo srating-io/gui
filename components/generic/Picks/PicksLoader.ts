@@ -19,6 +19,12 @@ const PicksLoader = (
   const store = useAppStore();
 
   useEffect(() => {
+    // a season without games yet has no date to ask for
+    if (!date) {
+      dispatch(setDataKey({ key: 'picksLoading', value: false }));
+      return undefined;
+    }
+
     let stale = false;
     let requesting = false;
     let loaded = false;
