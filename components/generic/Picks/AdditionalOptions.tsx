@@ -76,6 +76,7 @@ const AdditionalOptions = () => {
       <Tooltip onClickRemove text = {'Additional options'}>
         <IconButton
           value="additional-options"
+          aria-label = 'Additional options'
           onClick={handleOpen}
           icon = {<SettingsIcon style = {{ fontSize: 24 }} />}
         />
