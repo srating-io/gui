@@ -224,7 +224,8 @@ const Tile = ({ game: pageGame }) => {
     if (Game.isInProgress()) {
       label = 'Pre-game market';
 
-      if (Game.getLiveML('away') !== '-') {
+      // both sides, the rule the analysis above follows
+      if (Game.getLiveML('away') !== '-' && Game.getLiveML('home') !== '-') {
         label = 'Live market';
         line = [Game.getLiveML('away'), Game.getLiveML('home')];
         spread = [Game.getLiveSpread('away'), Game.getLiveSpread('home')];
