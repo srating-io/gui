@@ -582,6 +582,16 @@ class Game {
   }
 
   /**
+   * The side we favored before the game and its chance, eg "PUR 67%". Expects a prediction the viewer can see.
+   */
+  getPregameFavorite(): string {
+    const { prediction } = this.getGame();
+    const side = +prediction.away_percentage > +prediction.home_percentage ? 'away' : 'home';
+
+    return `${this.getTeamNameShort(side)} ${(prediction[`${side}_percentage`] * 100).toFixed(0)}%`;
+  }
+
+  /**
    * The model's projected win probability for a side, or null when there is no projection.
    */
   getModelProbability(side: string): number | null {
