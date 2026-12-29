@@ -42,9 +42,10 @@ const Help = (
 
       <Typography type = 'subtitle2' style = {headingStyle}>The two win percentages</Typography>
       <Typography type = 'body2' style = {bodyStyle}>
-        Our projection comes from team ratings and never looks at the market. The market-implied
-        figure is the posted line converted into a percentage, with the built-in margin removed
-        so the two sides add to 100%. Removing that margin is what makes the comparison fair.
+        Our projection comes from team ratings, plus the score and clock once the game is on, and
+        never looks at the market. The market-implied figure is the posted line converted into a
+        percentage, with the built-in margin removed so the two sides add to 100%. Removing that
+        margin is what makes the comparison fair.
       </Typography>
 
       <Typography type = 'subtitle2' style = {headingStyle}>Margin and total</Typography>
@@ -59,7 +60,8 @@ const Help = (
         Two rows are there to check the rest. Source range shows how far apart the market sources
         are: a wide range means they have not settled on a number, so the edge is built on shaky
         ground. Track record shows how often the model has actually been right this season when it
-        projected a win percentage in this range.
+        projected a win percentage in this range. It covers pre-game projections, so it is left
+        out during a game.
       </Typography>
 
       <Typography type = 'subtitle2' style = {headingStyle}>A projection is not a promise</Typography>

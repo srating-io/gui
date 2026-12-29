@@ -522,8 +522,9 @@ class Game {
   /**
    * The market row the analysis should read.
    *
-   * Live numbers only while the game is actually running - a final game reads its pre-game row.
-   * The -9000 floor mirrors the guard in getLiveML. This is the only place pre-vs-live is decided.
+   * Live numbers only while the game is actually running and we have a live prediction to hold
+   * against them - a final game reads its pre-game row. The -9000 floor mirrors the guard in
+   * getLiveML. This is the only place pre-vs-live is decided.
    */
   getActiveOddsRow() {
     const { odds } = this.getGame();
@@ -533,7 +534,7 @@ class Game {
     }
 
     if (
-      this.isInProgress() &&
+      this.getLivePrediction() &&
       odds.live &&
       odds.live.money_line_away > -9000 &&
       odds.live.money_line_home > -9000
@@ -542,6 +543,17 @@ class Game {
     }
 
     return odds.pre || null;
+  }
+
+  /**
+   * The prediction from the same moment as the active market row. Our pre-game number against a
+   * live market only says that the score has changed.
+   */
+  getActivePrediction(): General.Prediction | null {
+    const { odds, prediction } = this.getGame();
+    const row = this.getActiveOddsRow();
+
+    return (row && row === odds.live ? this.getLivePrediction() : prediction) || null;
   }
 
   /**
@@ -604,7 +616,7 @@ class Game {
    * The model's projected win probability for a side, or null when there is no projection.
    */
   getModelProbability(side: string): number | null {
-    const { prediction } = this.getGame();
+    const prediction = this.getActivePrediction();
 
     if (!prediction) {
       return null;
