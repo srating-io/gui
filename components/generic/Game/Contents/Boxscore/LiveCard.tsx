@@ -12,13 +12,17 @@ const LiveCard = ({ game }) => {
   const gamePrediction = useAppSelector((state) => state.gameReducer.gamePrediction);
   const gamePredictionLoading = useAppSelector((state) => state.gameReducer.gamePredictionLoading);
   const session_id = useAppSelector((state) => state.userReducer.session_id);
+  const scoresRow = useAppSelector((state) => state.gamesReducer.scores[game.game_id]);
 
   const { prediction = null, prediction_live = null } = gamePrediction[game.game_id] || {};
   const predictedGame = { ...game, prediction, prediction_live };
   const Game = new HelperGame({ game: predictedGame });
 
+  // someone the scores page got no numbers for will get none here either
+  const refused = scoresRow && scoresRow.prediction && scoresRow.prediction.home_percentage === null;
+
   // it lands after the box score, so hold its place or everything below jumps
-  const loading = gamePredictionLoading && session_id && Game.isInProgress();
+  const loading = gamePredictionLoading && session_id && !refused && Game.isInProgress();
 
   if (!loading && !Game.getLivePrediction()) {
     return null;
