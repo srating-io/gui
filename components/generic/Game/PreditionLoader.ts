@@ -2,7 +2,7 @@
 
 import { useClientAPI } from '@/components/clientAPI';
 import { setDataKey } from '@/redux/features/game-slice';
-import { useAppDispatch } from '@/redux/hooks';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { Game } from '@srating-io/types';
 import { useEffect, useState } from 'react';
 
@@ -10,10 +10,14 @@ import { useEffect, useState } from 'react';
 const PredictionLoader = ({ game }: { game: Game.GameWithOddsAndTeams }) => {
   const { game_id, status, current_period, clock, home_score, away_score } = game;
   const dispatch = useAppDispatch();
+  const session_id = useAppSelector((state) => state.userReducer.session_id);
 
   const [lastID, setLastID] = useState<string | null>(null);
 
-  // the live prediction moves with the score and the clock, which the page refresh hands down
+  // The live prediction moves with the score and the clock, which the page refresh hands down.
+  // Nobody gets numbers without logging in, so a visitor asks once.
+  const reading = session_id ? [status, current_period, clock, home_score, away_score].join() : null;
+
   useEffect(() => {
     // a later change, or another game, makes this answer the wrong one
     let stale = false;
@@ -44,7 +48,7 @@ const PredictionLoader = ({ game }: { game: Game.GameWithOddsAndTeams }) => {
     return () => {
       stale = true;
     };
-  }, [game_id, status, current_period, clock, home_score, away_score]);
+  }, [game_id, reading]);
 
   return null;
 };
