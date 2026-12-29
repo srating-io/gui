@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAppSelector } from '@/redux/hooks';
+import useGamesFilter from '@/components/hooks/useGamesFilter';
 import { getHeaderHeight } from '@/components/generic/Games/SubNavBar';
 import Tile, { getTileBaseStyle } from '@/components/generic/Games/Tile';
 import { useScrollContext } from '@/contexts/scrollContext';
@@ -83,16 +84,13 @@ const Client = ({ games }: { games: Game.getGamesResults; }) => {
   const skip_sort_game_ids = useAppSelector((state) => state.favoriteReducer.skip_sort_game_ids);
   const favorite_team_ids = useAppSelector((state) => state.favoriteReducer.team_ids);
   const favorite_game_ids = useAppSelector((state) => state.favoriteReducer.game_ids);
-  const selectedConferences = useAppSelector((state) => state.displayReducer.conferences);
 
   // todo think of a better way to do this top 25 filter stuff, so I dont need to re-render so much
   // putting it in the page load will slow it down quite a bit (maybe)
-  const gamesFilter = useAppSelector((state) => state.displayReducer.gamesFilter);
+  const { isShown, needsRanks } = useGamesFilter();
   const gameStats = useAppSelector((state) => state.gamesReducer.gameStats);
   const gameStatsLoading = useAppSelector((state) => state.gamesReducer.gameStatsLoading);
-  const displayRank = useAppSelector((state) => state.displayReducer.rank);
 
-  const statuses = useAppSelector((state) => state.displayReducer.statuses);
   const scores = useAppSelector((state) => state.gamesReducer.scores);
   const datesChecked = useAppSelector((state) => state.gamesReducer.dates_checked);
   const scrollTop = useAppSelector((state) => state.gamesReducer.scrollTop);
@@ -119,29 +117,6 @@ const Client = ({ games }: { games: Game.getGamesResults; }) => {
       Object.assign(games[game_id], scores[game_id]);
     }
   }
-
-  const isTeamFavorite = (id: string) => {
-    if (
-      favorite_team_ids.length &&
-      favorite_team_ids.indexOf(id) > -1
-    ) {
-      return true;
-    }
-
-    return false;
-  };
-
-  const isGamePinned = (id: string) => {
-    if (
-      skip_sort_game_ids.indexOf(id) === -1 &&
-      favorite_game_ids.length &&
-      favorite_game_ids.indexOf(id) > -1
-    ) {
-      return true;
-    }
-
-    return false;
-  };
 
   const gameContainers: React.JSX.Element[] = [];
   const containersByDate: { [date: string]: React.JSX.Element[] } = {};
@@ -231,28 +206,6 @@ const Client = ({ games }: { games: Game.getGamesResults; }) => {
   for (let i = 0; i < sorted_games.length; i++) {
     const sortedGame = sorted_games[i];
 
-    // remove games where a team is TBA
-
-    if (
-      !sortedGame.teams ||
-      !sortedGame.teams[sortedGame.away_team_id] ||
-      !sortedGame.teams[sortedGame.home_team_id]
-    ) {
-      continue;
-    }
-
-    if (
-      selectedConferences.length &&
-      selectedConferences.indexOf(sortedGame.teams[sortedGame.away_team_id].conference_id || '') === -1 &&
-      selectedConferences.indexOf(sortedGame.teams[sortedGame.home_team_id].conference_id || '') === -1
-    ) {
-      continue;
-    }
-
-    if (statuses.indexOf(sortedGame.status) === -1) {
-      continue;
-    }
-
     const awayCurrent = (gameStats && gameStats[sortedGame.game_id] && gameStats[sortedGame.game_id].current[sortedGame.away_team_id]) || null;
     const awayHistorical = (gameStats && gameStats[sortedGame.game_id] && gameStats[sortedGame.game_id].historical[sortedGame.away_team_id]) || null;
     const homeCurrent = (gameStats && gameStats[sortedGame.game_id] && gameStats[sortedGame.game_id].current[sortedGame.home_team_id]) || null;
@@ -261,48 +214,7 @@ const Client = ({ games }: { games: Game.getGamesResults; }) => {
     const awayStats = sortedGame.status === 'final' ? awayHistorical : awayCurrent;
     const homeStats = sortedGame.status === 'final' ? homeHistorical : homeCurrent;
 
-    let awayRank = Infinity;
-    let homeRank = Infinity;
-    if (
-      awayStats &&
-      displayRank in awayStats &&
-      awayStats[displayRank] !== null
-    ) {
-      awayRank = awayStats[displayRank];
-    }
-    if (
-      homeStats &&
-      displayRank in homeStats &&
-      homeStats[displayRank] !== null
-    ) {
-      homeRank = homeStats[displayRank];
-    }
-
-    // if both teams are greater than 25, skip them, unless one of the teams is a favorite or pinned game
-    if (
-      gamesFilter === 'top_25' &&
-      awayRank > 25 &&
-      homeRank > 25 &&
-      (
-        !favorite_team_ids.length ||
-        (!isTeamFavorite(sortedGame.away_team_id) && !isTeamFavorite(sortedGame.home_team_id))
-      ) &&
-      (!isGamePinned(sortedGame.game_id))
-    ) {
-      continue;
-    }
-
-    // if both teams are greater than 50, skip them, unless one of the teams is a favorite or pinned game
-    if (
-      gamesFilter === 'top_50' &&
-      awayRank > 50 &&
-      homeRank > 50 &&
-      (
-        !favorite_team_ids.length ||
-        (!isTeamFavorite(sortedGame.away_team_id) && !isTeamFavorite(sortedGame.home_team_id))
-      ) &&
-      (!isGamePinned(sortedGame.game_id))
-    ) {
+    if (!isShown(sortedGame, awayStats, homeStats)) {
       continue;
     }
 
@@ -317,7 +229,7 @@ const Client = ({ games }: { games: Game.getGamesResults; }) => {
     containersByDate[sortedGame.start_date].push(tile);
   }
 
-  if ((gamesFilter === 'top_25' || gamesFilter === 'top_50') && gameStatsLoading) {
+  if (needsRanks && gameStatsLoading) {
     return (
       <ClientSkeleton games={games} />
     );
