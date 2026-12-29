@@ -523,8 +523,8 @@ class Game {
    * The market row the analysis should read.
    *
    * Live numbers only while the game is actually running and we have a live prediction to hold
-   * against them - a final game reads its pre-game row. The -9000 floor mirrors the guard in
-   * getLiveML. This is the only place pre-vs-live is decided.
+   * against them - a final game reads its pre-game row. An edge needs both money lines, and
+   * getLiveML also drops one past -9000. This is the only place pre-vs-live is decided.
    */
   getActiveOddsRow() {
     const { odds } = this.getGame();
@@ -533,12 +533,7 @@ class Game {
       return null;
     }
 
-    if (
-      this.getLivePrediction() &&
-      odds.live &&
-      odds.live.money_line_away > -9000 &&
-      odds.live.money_line_home > -9000
-    ) {
+    if (this.getLivePrediction() && this.getLiveML('away') !== '-' && this.getLiveML('home') !== '-') {
       return odds.live;
     }
 
