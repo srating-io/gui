@@ -26,11 +26,10 @@ import AppsIcon from '@esmalley/react-material-icons/Apps';
 import { reset } from '@/redux/features/compare-slice';
 import { setLoading } from '@/redux/features/loading-slice';
 import Organization from '../helpers/Organization';
-import { Style } from '@esmalley/ts-utils';
 import { useNavigation } from '../hooks/useNavigation';
 
 import sratingLogo from '../../public/favicon-32x32.png';
-import { Divider, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Divider, List, ListItem, useTheme } from '@esmalley/react-material-ui';
 
 
 const Sidebar = (
@@ -114,138 +113,135 @@ const Sidebar = (
     }
   };
 
-  const getButtonContainer = ({ onClick, icon, text }) => {
-    const containerStyle = {
-      width: '100%',
-      padding: 10,
-      display: 'flex',
-      alignItems: 'center',
-      height: 48,
-      cursor: 'pointer',
-      '&:hover': {
-        backgroundColor: theme.action.hover,
-      },
-    };
+  const getItem = ({ onClick, icon, text, path }: { onClick: () => void; icon: React.JSX.Element; text: string; path?: string; }) => (
+    <ListItem primary = {text} leading = {icon} selected = {path === pathName} onClick = {onClick} />
+  );
 
-    return (
-      <div className = {Style.getStyleClassName(containerStyle)} onClick={onClick}>
-        <div style = {{ display: 'flex', width: 48, alignItems: 'center', margin: '0px 0px 0px 10px' }}>{icon}</div>
-        <div><Typography type = 'body1'>{text}</Typography></div>
-      </div>
-    );
-  };
-
-  const iconStyle = {
-    color: (theme.mode === 'light' ? theme.grey[600] : '#fff'),
-    fontSize: 24,
-  };
+  const iconStyle = { fontSize: 24 };
 
 
   return (
     <div style = {{ width: 250 }}>
+      <List>
+        {getItem({
+          onClick: () => { router.push('/'); },
+          icon: <img src={sratingLogo.src} width = '24' height = '24' />,
+          text: 'srating.io',
+          path: '/',
+        })}
 
-      {getButtonContainer({
-        onClick: () => { router.push('/'); },
-        icon: <img src={sratingLogo.src} width = '24' height = '24' />,
-        text: 'srating.io',
-      })}
-
-      {validSession && getButtonContainer({
-        onClick: () => {
-          if (pathName !== '/account') {
-            navigation.user('/account?view=settings');
-          } else if (pathName === '/account') {
-            navigation.userView({ view: 'settings' });
-          }
-        },
-        icon: <SettingsIcon style={iconStyle} />,
-        text: 'My account',
-      })}
-
-      <Divider />
-
-      {getButtonContainer({
-        onClick: handleRanking,
-        icon: <RankingIcon style={iconStyle} />,
-        text: 'Ranking',
-      })}
-
-      {getButtonContainer({
-        onClick: handleScores,
-        icon: <ScoresIcon style={iconStyle} />,
-        text: 'Scores',
-      })}
-
-      {getButtonContainer({
-        onClick: handlePicks,
-        icon: <PicksIcon style={iconStyle} />,
-        text: 'Projections',
-      })}
-
-      {organization_id === Organization.getCBBID() && getButtonContainer({
-        onClick: handleBracket,
-        icon: <BracketIcon style={iconStyle} />,
-        text: 'Bracket',
-      })}
-
-      {getButtonContainer({
-        onClick: handleCompareTool,
-        icon: <QueryStatsIcon style={iconStyle} />,
-        text: 'Compare tool',
-      })}
+        {validSession && getItem({
+          onClick: () => {
+            if (pathName !== '/account') {
+              navigation.user('/account?view=settings');
+            } else if (pathName === '/account') {
+              navigation.userView({ view: 'settings' });
+            }
+          },
+          icon: <SettingsIcon style={iconStyle} />,
+          text: 'My account',
+          path: '/account',
+        })}
+      </List>
 
       <Divider />
 
-      {getButtonContainer({
-        onClick: () => { onClick(); router.push('/features'); },
-        icon: <AppsIcon style={iconStyle} />,
-        text: 'Features',
-      })}
+      <List>
+        {getItem({
+          onClick: handleRanking,
+          icon: <RankingIcon style={iconStyle} />,
+          text: 'Ranking',
+          path: `/${path}/ranking`,
+        })}
 
-      {getButtonContainer({
-        onClick: () => { onClick(); router.push('/ai'); },
-        icon: <SmartToyIcon style={iconStyle} />,
-        text: 'AI assistants',
-      })}
+        {getItem({
+          onClick: handleScores,
+          icon: <ScoresIcon style={iconStyle} />,
+          text: 'Scores',
+          path: `/${path}/games`,
+        })}
 
-      {getButtonContainer({
-        onClick: () => { window.open('https://docs.srating.io', '_blank'); },
-        icon: <ArticleIcon style={iconStyle} />,
-        text: 'API Docs',
-      })}
+        {getItem({
+          onClick: handlePicks,
+          icon: <PicksIcon style={iconStyle} />,
+          text: 'Projections',
+          path: `/${path}/projections`,
+        })}
 
-      {getButtonContainer({
-        onClick: () => { window.open('https://ux.srating.io', '_blank'); },
-        icon: <FormatPaintIcon style={iconStyle} />,
-        text: 'UX Docs',
-      })}
+        {organization_id === Organization.getCBBID() && getItem({
+          onClick: handleBracket,
+          icon: <BracketIcon style={iconStyle} />,
+          text: 'Bracket',
+          path: `/${path}/bracket`,
+        })}
 
-      {getButtonContainer({
-        onClick: () => { window.open('https://github.com/srating-io/gui', '_blank'); },
-        icon: <GitHubIcon style={iconStyle} />,
-        text: 'Github',
-      })}
-
-      {getButtonContainer({
-        onClick: () => { onClick(); router.push('/about'); },
-        icon: <InfoIcon style={iconStyle} />,
-        text: 'About us',
-      })}
-
-      {getButtonContainer({
-        onClick: () => { onClick(); router.push('/blog'); },
-        icon: <RSSFeedIcon style={iconStyle} />,
-        text: 'Blog',
-      })}
+        {getItem({
+          onClick: handleCompareTool,
+          icon: <QueryStatsIcon style={iconStyle} />,
+          text: 'Compare tool',
+          path: `/${path}/compare`,
+        })}
+      </List>
 
       <Divider />
 
-      {getButtonContainer({
-        onClick: () => { dispatch(updateTheme(theme.mode === 'dark' ? 'light' : 'dark')); },
-        icon: theme.mode === 'dark' ? <LightModeIcon style={iconStyle} /> : <DarkModeIcon style={iconStyle} />,
-        text: theme.mode === 'dark' ? 'Light mode' : 'Dark mode',
-      })}
+      <List>
+        {getItem({
+          onClick: () => { onClick(); router.push('/features'); },
+          icon: <AppsIcon style={iconStyle} />,
+          text: 'Features',
+          path: '/features',
+        })}
 
+        {getItem({
+          onClick: () => { onClick(); router.push('/ai'); },
+          icon: <SmartToyIcon style={iconStyle} />,
+          text: 'AI assistants',
+          path: '/ai',
+        })}
+
+        {getItem({
+          onClick: () => { window.open('https://docs.srating.io', '_blank'); },
+          icon: <ArticleIcon style={iconStyle} />,
+          text: 'API Docs',
+        })}
+
+        {getItem({
+          onClick: () => { window.open('https://ux.srating.io', '_blank'); },
+          icon: <FormatPaintIcon style={iconStyle} />,
+          text: 'UX Docs',
+        })}
+
+        {getItem({
+          onClick: () => { window.open('https://github.com/srating-io/gui', '_blank'); },
+          icon: <GitHubIcon style={iconStyle} />,
+          text: 'Github',
+        })}
+
+        {getItem({
+          onClick: () => { onClick(); router.push('/about'); },
+          icon: <InfoIcon style={iconStyle} />,
+          text: 'About us',
+          path: '/about',
+        })}
+
+        {getItem({
+          onClick: () => { onClick(); router.push('/blog'); },
+          icon: <RSSFeedIcon style={iconStyle} />,
+          text: 'Blog',
+          path: '/blog',
+        })}
+      </List>
+
+      <Divider />
+
+      <List>
+        {getItem({
+          onClick: () => { dispatch(updateTheme(theme.mode === 'dark' ? 'light' : 'dark')); },
+          icon: theme.mode === 'dark' ? <LightModeIcon style={iconStyle} /> : <DarkModeIcon style={iconStyle} />,
+          text: theme.mode === 'dark' ? 'Light mode' : 'Dark mode',
+        })}
+      </List>
     </div>
   );
 };
