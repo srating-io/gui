@@ -5,10 +5,6 @@ import { Theme } from '@esmalley/ts-utils';
 
 
 class General {
-  /**
-   * Green for the good end of a scale. It is for text, so in dark mode it is a light shade that
-   * white text can not sit on.
-   */
   public static getBestColor(): string {
     const store = getStore();
 
@@ -16,12 +12,9 @@ class General {
 
     const theme = new Theme(mode).getTheme();
 
-    return mode === 'light' ? theme.success.main : theme.success.light;
+    return mode === 'light' ? theme.success.main : theme.success.dark;
   }
 
-  /**
-   * Red for the bad end, for text like the green above.
-   */
   public static getWorstColor(): string {
     const store = getStore();
 
@@ -29,7 +22,7 @@ class General {
 
     const theme = new Theme(mode).getTheme();
 
-    return mode === 'light' ? theme.error.main : theme.error.light;
+    return mode === 'light' ? theme.error.main : theme.error.dark;
   }
 
   public static getWeakerColor(): string {

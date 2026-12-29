@@ -7,7 +7,6 @@ import Help from '@/components/generic/Picks/Stats/Help';
 import { Color, Dates, Objector } from '@esmalley/ts-utils';
 import { CalibrationPoint, ChartCalibration } from '@/components/generic/Chart';
 import MarginChart from '@/components/generic/Picks/Stats/MarginChart';
-import General from '@/components/helpers/General';
 
 
 const getCardStyle = () => {
@@ -113,8 +112,8 @@ const Client = ({ date, stats, season, organization_id, division_id }) => {
     const weekDate = Dates.format(Dates.subtract(date, 7, 'days'), 'M jS');
     const monthDate = Dates.format(Dates.subtract(date, 1, 'months'), 'M jS');
 
-    const bestColor = General.getBestColor();
-    const worstColor = General.getWorstColor();
+    const bestColor = theme.mode === 'light' ? theme.success.main : theme.success.dark;
+    const worstColor = theme.mode === 'light' ? theme.error.main : theme.error.dark;
 
     for (let i = 0; i < orderedBuckets.length; i++) {
       if (orderedBuckets[i] in stats) {
