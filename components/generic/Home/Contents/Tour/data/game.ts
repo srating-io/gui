@@ -4,13 +4,13 @@
  *
  * Every row is a pulse the site recorded while the game was being played, with the score at that
  * moment and, where a price existed, the win probability the market implied once the book's
- * margin was divided back out - the same arithmetic the live game page does.
+ * margin was divided back out.
  *
  * It is a good game to show because the scoreboard alone is a poor record of it: a reader who
  * knows only the final score cannot tell whether it was close, and the flow says so immediately.
  */
 
-/** Matches `GameFlowRow` in the game page's flow chart. */
+/** For the panel commented out in Schedules.tsx. The game page's flow chart draws our own predictions now, not these. */
 export const gameFlowRows = [
   { time: '1H 20:00', margin: 0, home_win_probability: null },
   { time: '1H 19:34', margin: 0, home_win_probability: null },
