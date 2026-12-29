@@ -274,8 +274,8 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
   let homeWinPercentageContainer: React.JSX.Element;
 
   if (isLoadingWinPercentage) {
-    awayWinPercentageContainer = <Skeleton key = {1} style = {{ width: 32 }} />;
-    homeWinPercentageContainer = <Skeleton key = {2} style = {{ width: 32 }} />;
+    awayWinPercentageContainer = <Skeleton key = {1} style = {{ width: 24 }} />;
+    homeWinPercentageContainer = <Skeleton key = {2} style = {{ width: 24 }} />;
   } else if (!hasAccessToPercentages) {
     awayWinPercentageContainer = (
       <div style = {{ display: 'flex' }}>
@@ -490,29 +490,22 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
   };
 
   const getTeamLines = () => {
-    const flexContainer = {
-      display: 'flex',
-      alignItems: 'center',
+    const showPercentages = displayCardView === 'compact' && hideOdds !== 1;
+
+    const containerStyle: React.CSSProperties = {
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1fr) auto',
+      alignContent: 'center',
+      minHeight: showPercentages && !showLiveBar ? 80 : 0,
     };
 
-    // without the min width a long name widens the column and pushes the percentages out of the card
-    const teamStyle = {
-      flex: 1,
-      minWidth: 0,
-    };
-
-    const percentagesStyle: React.CSSProperties = { display: 'flex', flexFlow: 'column', padding: `0px ${hasAccessToPercentages || isLoadingWinPercentage ? 5 : 0}px` };
-    const percentageStyle: React.CSSProperties = { minHeight: 40, minWidth: 24, textAlign: 'center', lineHeight: '40px', alignContent: 'center' };
-
-    // spaced like the team lines, so each number sits level with its score
-    if (showLiveBar) {
-      Object.assign(percentagesStyle, { alignSelf: 'stretch', padding: 5, gap: 5 });
-      Object.assign(percentageStyle, { flex: 1, minHeight: 0, minWidth: 34, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' });
-    }
+    // as tall as the team lines and spaced like them, so each number sits level with its score
+    const percentagesStyle: React.CSSProperties = { display: 'flex', flexFlow: 'column', gap: 5, padding: `5px ${hasAccessToPercentages || isLoadingWinPercentage ? 5 : 0}px` };
+    const percentageStyle: React.CSSProperties = { flex: 1, minWidth: 24, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' };
 
     return (
-      <div style = {flexContainer}>
-        <div style = {teamStyle}>
+      <div style = {containerStyle}>
+        <div>
           {
             displayCardView === 'super_compact' ?
               <div><Typography style = {{ display: 'inline-block', lineHeight: 'initial', color: (!Game.isFinal() ? theme.info.dark : theme.text.secondary) }} type = 'overline'>{Game.getTime(timeZone)}{(!Game.isFinal() && !Game.isInProgress() ? <Typography key = {Game.getNetwork()} style = {{ display: 'inline-block', lineHeight: 'initial', color: theme.text.secondary }} type = 'overline'>{Game.getNetwork()}</Typography> : '')}</Typography></div>
@@ -522,7 +515,7 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
           {getTeamLine('home')}
         </div>
         {
-          displayCardView === 'compact' && hideOdds !== 1 ?
+          showPercentages ?
           <div style = {percentagesStyle}>
             <div style = {percentageStyle}>{awayWinPercentageContainer}</div>
             <div style = {percentageStyle}>{homeWinPercentageContainer}</div>
