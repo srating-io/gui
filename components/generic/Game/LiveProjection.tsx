@@ -28,7 +28,17 @@ const LiveProjection = ({ game, compact = false }: { game; compact?: boolean; })
               <Typography type = 'caption' style = {{ color: theme.text.secondary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{Game.getTeamName(side)}</Typography>
             </div>
         }
-        <Typography type = 'body1' style = {{ fontSize: compact ? 20 : 30, lineHeight: 1.2, color: Color.lerpColor(General.getWorstColor(), General.getBestColor(), percentage) }}>{(percentage * 100).toFixed(0)}%</Typography>
+        <Typography
+          type = 'body1'
+          style = {{
+            fontSize: compact ? 20 : 30,
+            lineHeight: 1.2,
+            fontWeight: theme.mode === 'light' ? 700 : 400,
+            color: Color.lerpColor(General.getWorstColor(), General.getBestColor(), percentage),
+          }}
+        >
+          {(percentage * 100).toFixed(0)}%
+        </Typography>
       </div>
     );
   };

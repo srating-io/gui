@@ -303,8 +303,8 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
 
       return (
         <Tooltip key = {side} text = {winPercentageTitle}>
-          <Typography type = 'caption' style = {{ color: Color.lerpColor(worstColor, bestColor, current), whiteSpace: 'nowrap' }}>
-            {livePrediction && !showLiveBar ? <span style = {{ color: theme.text.secondary }}>{(pregame * 100).toFixed(0)} / </span> : ''}
+          <Typography type = 'caption' style = {{ color: Color.lerpColor(worstColor, bestColor, current), fontWeight: theme.mode === 'light' ? 700 : 400, whiteSpace: 'nowrap' }}>
+            {livePrediction && !showLiveBar ? <span style = {{ color: theme.text.secondary, fontWeight: 400 }}>{(pregame * 100).toFixed(0)} / </span> : ''}
             {(current * 100).toFixed(0)}{(displayCardView === 'compact' ? '%' : '')}
           </Typography>
         </Tooltip>
