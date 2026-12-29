@@ -337,7 +337,7 @@ const Stints = ({ game, data }: { game: General.Game; data: StintData }) => {
               }
               return (
                 <Tr key = {pair.index} style = {{ backgroundColor, cursor: 'pointer' }} onClick = {() => setActive(active === pair.index ? null : pair.index)}>
-                  <Td id = {`stint-row-${pair.index}`} style = {{ ...cellStyle, backgroundColor: bad ? worst : undefined, color: bad ? '#fff' : undefined }}>{pair.index + 1}</Td>
+                  <Td id = {`stint-row-${pair.index}`} style = {{ ...cellStyle, backgroundColor: bad ? theme.red[700] : undefined, color: bad ? '#fff' : undefined }}>{pair.index + 1}</Td>
                   <Td style = {cellStyle}>{stint.period}</Td>
                   <Td style = {cellStyle}>{stint.start_clock}</Td>
                   <Td style = {cellStyle}>{stint.end_clock}</Td>
