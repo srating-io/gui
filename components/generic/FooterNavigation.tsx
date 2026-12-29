@@ -10,18 +10,16 @@ import SportsEsportsIcon from '@esmalley/react-material-icons/SportsEsports';
 import { useAppSelector } from '@/redux/hooks';
 import Organization from '@/components/helpers/Organization';
 import { usePathname } from 'next/navigation';
-import { Style } from '@esmalley/ts-utils';
 import { useNavigation } from '../hooks/useNavigation';
-import { Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import { NavigationBar } from '@esmalley/react-material-ui';
 
 
-export const footerNavigationHeight = 56;
+export const footerNavigationHeight = 64;
 
 const FooterNavigation = () => {
   const navigation = useNavigation();
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
   const organization_id = useAppSelector((state) => state.organizationReducer.organization_id);
-  const theme = useTheme();
   const [isPending, startTransition] = useTransition();
 
   const viewingSport = Organization.getPath({ organizations, organization_id });
@@ -144,57 +142,13 @@ const FooterNavigation = () => {
     });
   }
 
-  const footerStyle = {
-    display: 'flex',
-    justifyContent: 'center',
-    height: 56,
-    // zIndex: Style.getZIndex().appBar,
-    backgroundColor: theme.mode === 'dark' ? theme.grey[900] : theme.blue[700],
-    color: '#fff',
-  };
-
-  const buttonStyle = {
-    display: 'inline-flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    // position: 'relative',
-    // backgroundColor: 'transparent',
-    cursor: 'pointer',
-    // verticalAlign: 'middle',
-    minWidth: '80px',
-    maxWidth: '160px',
-    flexDirection: 'column',
-    // color: 'rgb(255, 255, 255)',
-    // margin: '0px',
-    // borderRadius: '0px',
-    transition: 'color 250ms cubic-bezier(0.4, 0, 0.2, 1), padding-top 250ms cubic-bezier(0.4, 0, 0.2, 1)',
-    padding: '0px 12px',
-    flex: '1 1 0%',
-    '&.selected_footer': {
-      color: theme.mode === 'light' ? theme.warning.light : theme.success.dark,
-    },
-  };
-
-
-  const getClassName = (type) => {
-    return `${Style.getStyleClassName(buttonStyle)} ${(type === viewingPage ? 'selected_footer' : '')}`;
-  };
-
-
   return (
-    <div>
-      <Paper style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 4 }}>
-        <div className = {Style.getStyleClassName(footerStyle)}>
-          {options.map((r) => {
-            return (
-              <div key = {r.value} onClick = {r.handler} className = {getClassName(r.value)}>
-                <div style = {{ height: 24 }}>{r.icon}</div>
-                <Typography type = 'body2' style = {{ color: 'inherit' }}>{r.label}</Typography>
-              </div>
-            );
-          })}
-        </div>
-      </Paper>
+    <div style = {{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 4 }}>
+      <NavigationBar
+        options = {options}
+        value = {viewingPage}
+        onChange = {(value) => options.find((option) => option.value === value)?.handler()}
+      />
     </div>
   );
 };

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { useScrollContext } from '@/contexts/scrollContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { updateGameSort } from '@/redux/features/favorite-slice';
@@ -51,7 +52,7 @@ const FloatingButtons = () => {
   return (
     <div>
       {showScrollFAB ?
-        <div style = {{ position: 'absolute', bottom: 70, left: 15 }}>
+        <div style = {{ position: 'absolute', bottom: footerNavigationHeight + 14, left: 15 }}>
           {/* <Tooltip position = 'top' text={'Scroll to top'}> */}
             <IconButton
               containerStyle = {{

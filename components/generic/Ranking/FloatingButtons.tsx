@@ -1,5 +1,6 @@
 'use client';
 
+import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import OpenInFullIcon from '@esmalley/react-material-icons/OpenInFull';
 import CloseFullscreenIcon from '@esmalley/react-material-icons/CloseFullscreen';
@@ -18,7 +19,7 @@ const FloatingButtons = () => {
 
 
   return (
-    <div style = {{ position: 'absolute', bottom: 70, right: 15 }}>
+    <div style = {{ position: 'absolute', bottom: footerNavigationHeight + 14, right: 15 }}>
       <Tooltip position = 'top' text={`${tableFullscreen ? 'Minimize' : 'Full screen'} table`}>
         <IconButton
           containerStyle = {{
