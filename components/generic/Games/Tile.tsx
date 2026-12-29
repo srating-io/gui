@@ -174,6 +174,8 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
       oddsTexts.push(`O${overUnderToUse}`);
     }
 
+    // the line at the top is where we have the game now, so once it is on the pre-game one moves to getPregame
+    const prediction = livePrediction || game.prediction;
     let predictedSpreadContainer: React.JSX.Element | null = null;
 
     if (isLoadingWinPercentage) {
@@ -184,12 +186,13 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
           <Locked iconFontSize={'20px'} key = {`${game.game_id}-predicted-spread-and-over-locked`} />
         </Tooltip>
       );
-    } else if (game.prediction.home_score && game.prediction.away_score) {
-      const spread = +(game.prediction.home_score - game.prediction.away_score).toFixed(0);
-      const over = (game.prediction.home_score + game.prediction.away_score).toFixed(0);
+    } else if (prediction.home_score !== null) {
+      const title = livePrediction ?
+        `Live predicted spread and over, projected final ${Game.getTeamNameShort('away')} ${prediction.away_score}, ${Game.getTeamNameShort('home')} ${prediction.home_score}` :
+        'Predicted spread and over';
       predictedSpreadContainer = (
-        <Tooltip onClickRemove text = {'Predicted spread and over'}>
-          <Typography key = {'predicted_spread'} type = 'overline' style = {{ color: theme.info.main, marginLeft: 10, fontSize: '11px' }}>{`${spread < 0 ? Game.getTeamNameShort('away') : Game.getTeamNameShort('home')} ${(spread > 0 ? spread * -1 : spread)} | O${over}`}</Typography>
+        <Tooltip onClickRemove text = {title}>
+          <Typography key = {'predicted_spread'} type = 'overline' style = {{ color: theme.info.main, marginLeft: 10, fontSize: '11px' }}>{Game.getPredictedLine(prediction)}</Typography>
         </Tooltip>
       );
     }
@@ -290,28 +293,17 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
   } else {
     let winPercentageTitle = 'Predicted win %';
     if (livePrediction) {
-      winPercentageTitle = 'Pre / Live win %';
-      if (livePrediction.home_score !== null) {
-        winPercentageTitle += `, live projection ${Game.getTeamNameShort('away')} ${livePrediction.away_score}, ${Game.getTeamNameShort('home')} ${livePrediction.home_score}`;
-      }
+      winPercentageTitle = showLiveBar ? 'Live win %' : 'Pre / Live win %';
     }
 
     const getWinPercentage = (side: 'away' | 'home') => {
       const pregame = game.prediction[`${side}_percentage`];
       const current = livePrediction ? livePrediction[`${side}_percentage`] : pregame;
 
-      if (showLiveBar) {
-        return (
-          <Tooltip key = {side} text = {'Live win %'}>
-            <Typography type = 'body2' style = {{ fontWeight: 500, color: current < 0.5 ? theme.text.secondary : theme.text.primary }}>{(current * 100).toFixed(0)}%</Typography>
-          </Tooltip>
-        );
-      }
-
       return (
         <Tooltip key = {side} text = {winPercentageTitle}>
           <Typography type = 'caption' style = {{ color: Color.lerpColor(worstColor, bestColor, current), whiteSpace: 'nowrap' }}>
-            {livePrediction ? <span style = {{ color: theme.text.secondary }}>{(pregame * 100).toFixed(0)} / </span> : ''}
+            {livePrediction && !showLiveBar ? <span style = {{ color: theme.text.secondary }}>{(pregame * 100).toFixed(0)} / </span> : ''}
             {(current * 100).toFixed(0)}{(displayCardView === 'compact' ? '%' : '')}
           </Typography>
         </Tooltip>
@@ -403,20 +395,26 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
   };
 
 
+  /**
+   * What we had before the game, for a tile whose other numbers have gone live
+   */
+  const getPregame = () => {
+    const { prediction } = game;
+
+    return (
+      <Typography type = 'caption' style = {{ color: theme.text.secondary, whiteSpace: 'nowrap' }}>
+        Pre-game {Game.getPregameFavorite()}{prediction.home_score !== null ? ` | ${Game.getPredictedLine(prediction)}` : ''}
+      </Typography>
+    );
+  };
+
   const getLiveBar = () => {
     return (
       <div style = {{ paddingRight: 5 }}>
         <WinBar game = {game} height = {6} markerWidth = {9} />
-        <div style = {{ display: 'flex', justifyContent: 'space-between', marginTop: 3, whiteSpace: 'nowrap' }}>
-          <div style = {{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <PregameMarker width = {8} />
-            <Typography type = 'caption' style = {{ color: theme.text.secondary }}>Pre-game {Game.getPregameFavorite()}</Typography>
-          </div>
-          {
-            livePrediction && livePrediction.home_score !== null ?
-              <Typography type = 'caption' style = {{ color: theme.text.secondary }}>Projected final <span style = {{ fontWeight: 500, color: theme.text.primary }}>{livePrediction.away_score}–{livePrediction.home_score}</span></Typography>
-              : ''
-          }
+        <div style = {{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
+          <PregameMarker width = {8} />
+          {getPregame()}
         </div>
       </div>
     );
@@ -549,8 +547,10 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
       alignItems: 'center',
     };
 
+    // without the min width a long name widens the column and pushes the percentages out of the card
     const teamStyle = {
       flex: 1,
+      minWidth: 0,
     };
 
     const percentagesStyle: React.CSSProperties = { display: 'flex', flexFlow: 'column', padding: `0px ${hasAccessToPercentages || isLoadingWinPercentage ? 5 : 0}px` };
@@ -645,6 +645,7 @@ const Tile = ({ game, isLoadingWinPercentage }) => {
                 <div style = {{ padding: '0px 10px 10px 10px' }}>
                   <hr style ={{ marginTop: 0 }} />
                   {hideOdds !== 1 ? getOddsLine() : ''}
+                  {hideOdds !== 1 && livePrediction ? getPregame() : ''}
                 </div>
                 : ''
             }

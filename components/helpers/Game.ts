@@ -592,6 +592,15 @@ class Game {
   }
 
   /**
+   * The spread and total a prediction comes to, eg "PUR -7 | O148". Expects one with a projected score.
+   */
+  getPredictedLine({ away_score, home_score }): string {
+    const spread = +(home_score - away_score).toFixed(0);
+
+    return `${this.getTeamNameShort(spread < 0 ? 'away' : 'home')} ${-Math.abs(spread)} | O${(home_score + away_score).toFixed(0)}`;
+  }
+
+  /**
    * The model's projected win probability for a side, or null when there is no projection.
    */
   getModelProbability(side: string): number | null {
