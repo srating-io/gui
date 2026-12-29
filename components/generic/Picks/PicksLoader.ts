@@ -13,7 +13,12 @@ const refreshRate = 15;
 
 const PicksLoader = (
   { organization_id, division_id, date, games }:
-  { organization_id: string; division_id: string; date: string | null; games: Game.getGamesResults; },
+  {
+    organization_id: string;
+    division_id: string;
+    date: string | null;
+    games: { [game_id: string]: Pick<Game.GameWithOddsAndTeams, 'game_id' | 'status' | 'start_timestamp'> };
+  },
 ) => {
   const dispatch = useAppDispatch();
   const store = useAppStore();
