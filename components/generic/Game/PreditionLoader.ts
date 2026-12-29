@@ -11,21 +11,19 @@ const PredictionLoader = ({ game }: { game: Game.GameWithOddsAndTeams }) => {
   const { game_id, status, current_period, clock, home_score, away_score } = game;
   const dispatch = useAppDispatch();
 
-  const [loading, setLoading] = useState(false);
   const [lastID, setLastID] = useState<string | null>(null);
 
-  const getData = () => {
-    if (loading) {
-      return;
-    }
-
-    setLoading(true);
-    setLastID(game_id);
+  // the live prediction moves with the score and the clock, which the page refresh hands down
+  useEffect(() => {
+    // a later change, or another game, makes this answer the wrong one
+    let stale = false;
 
     // a refetch during the game leaves the last numbers up, not a skeleton
     if (lastID !== game_id) {
       dispatch(setDataKey({ key: 'gamePredictionLoading', value: true }));
     }
+
+    setLastID(game_id);
 
     useClientAPI({
       class: 'game',
@@ -34,21 +32,18 @@ const PredictionLoader = ({ game }: { game: Game.GameWithOddsAndTeams }) => {
         game_id,
       },
     }).then((response: Game.getScoresResults | { error: string }) => {
-      if (response && !('error' in response)) {
+      if (!stale && response && !('error' in response)) {
         dispatch(setDataKey({ key: 'gamePrediction', value: response }));
       }
-      dispatch(setDataKey({ key: 'gamePredictionLoading', value: false }));
-      setLoading(false);
-    }).catch((e) => {
-      dispatch(setDataKey({ key: 'gamePredictionLoading', value: false }));
-      setLoading(false);
+    }).finally(() => {
+      if (!stale) {
+        dispatch(setDataKey({ key: 'gamePredictionLoading', value: false }));
+      }
     });
-  };
 
-
-  // the live prediction moves with the score and the clock, which the page refresh hands down
-  useEffect(() => {
-    getData();
+    return () => {
+      stale = true;
+    };
   }, [game_id, status, current_period, clock, home_score, away_score]);
 
   return null;
