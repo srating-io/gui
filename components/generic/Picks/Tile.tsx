@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import HelperGame from '@/components/helpers/Game';
 import useDisplayTimeZone from '@/components/hooks/useDisplayTimeZone';
 import Url from '@/components/helpers/Url';
@@ -268,4 +269,5 @@ const Tile = ({ game: pageGame }) => {
 };
 
 
-export default Tile;
+// the list draws again when a game starts or ends, and only that game's tile has to
+export default memo(Tile);
