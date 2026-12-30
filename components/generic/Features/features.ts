@@ -199,9 +199,9 @@ export const features: Feature[] = [
       { title: 'See who has earned it', body: 'A win over a great team counts for more. We work out who has done the most with their schedule.' },
     ],
     questions: [
-      { question: 'Who decides who is in?', answer: 'Our numbers do. 32 teams get in by leading their conference, and the other 44 are the best teams left.' },
-      { question: 'Is this what the committee will do?', answer: 'It is not a guess at that. It shows who has earned a spot so far, and it does not know about injuries.' },
       { question: 'Is this the official bracket?', answer: 'No. It is ours, and it is not made by or affiliated with the NCAA.' },
+      { question: 'What decides who is in?', answer: 'Our numbers do. 32 teams get in by leading their conference, and the other 44 are the best teams left.' },
+      { question: 'Is this what the committee will do?', answer: 'No, but it is a good estimate. It shows who has earned a spot so far, and it does not know about injuries.' },
     ],
     post: { href: '/blog/bracket-projection', title: 'How the bracket is built' },
     meta: {
