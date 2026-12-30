@@ -27,7 +27,7 @@ const Server = async ({ games, dates, organization_id, division_id, season }) =>
     for (const game_id in scores) {
       if (game_id in games) {
         delete scores[game_id].prediction;
-        delete scores[game_id].prediction;
+        delete scores[game_id].prediction_live;
         Objector.extender(games[game_id], scores[game_id]);
       }
     }

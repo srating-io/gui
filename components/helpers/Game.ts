@@ -6,6 +6,7 @@ import { Bookmakers } from '@/types/general';
 import Odds from './Odds';
 import { Color, Dates } from '@esmalley/ts-utils';
 import { useTheme } from '@esmalley/react-material-ui';
+import { General } from '@srating-io/types';
 
 // building a formatter is the slow part, and a scores page prints a time per tile
 const clockFormatters: Record<string, Intl.DateTimeFormat> = {};
@@ -521,8 +522,9 @@ class Game {
   /**
    * The market row the analysis should read.
    *
-   * Live numbers only while the game is actually running - a final game reads its pre-game row.
-   * The -9000 floor mirrors the guard in getLiveML. This is the only place pre-vs-live is decided.
+   * Live numbers only while the game is actually running and we have a live prediction to hold
+   * against them - a final game reads its pre-game row. An edge needs both money lines, and
+   * getLiveML also drops one past -9000. This is the only place pre-vs-live is decided.
    */
   getActiveOddsRow() {
     const { odds } = this.getGame();
@@ -531,16 +533,22 @@ class Game {
       return null;
     }
 
-    if (
-      this.isInProgress() &&
-      odds.live &&
-      odds.live.money_line_away > -9000 &&
-      odds.live.money_line_home > -9000
-    ) {
+    if (this.getLivePrediction() && this.getLiveML('away') !== '-' && this.getLiveML('home') !== '-') {
       return odds.live;
     }
 
     return odds.pre || null;
+  }
+
+  /**
+   * The prediction from the same moment as the active market row. Our pre-game number against a
+   * live market only says that the score has changed.
+   */
+  getActivePrediction(): General.Prediction | null {
+    const { odds, prediction } = this.getGame();
+    const row = this.getActiveOddsRow();
+
+    return (row && row === odds.live ? this.getLivePrediction() : prediction) || null;
   }
 
   /**
@@ -567,10 +575,43 @@ class Game {
   }
 
   /**
+   * The prediction for the game as it stands, or null when there is none to show.
+   * Checks the status because the scores page merges refreshes onto the same game, so the last one outlives the final.
+   */
+  getLivePrediction(): General.Prediction | null {
+    const { prediction_live } = this.getGame();
+
+    if (!this.isInProgress() || !prediction_live || prediction_live.home_percentage === null) {
+      return null;
+    }
+
+    return prediction_live;
+  }
+
+  /**
+   * The side we favored before the game and its chance, eg "PUR 67%". Expects a prediction the viewer can see.
+   */
+  getPregameFavorite(): string {
+    const { prediction } = this.getGame();
+    const side = +prediction.away_percentage > +prediction.home_percentage ? 'away' : 'home';
+
+    return `${this.getTeamNameShort(side)} ${(prediction[`${side}_percentage`] * 100).toFixed(0)}%`;
+  }
+
+  /**
+   * The spread and total a prediction comes to, eg "PUR -7 | O148". Expects one with a projected score.
+   */
+  getPredictedLine({ away_score, home_score }): string {
+    const spread = +(home_score - away_score).toFixed(0);
+
+    return `${this.getTeamNameShort(spread < 0 ? 'away' : 'home')} ${-Math.abs(spread)} | O${(home_score + away_score).toFixed(0)}`;
+  }
+
+  /**
    * The model's projected win probability for a side, or null when there is no projection.
    */
   getModelProbability(side: string): number | null {
-    const { prediction } = this.getGame();
+    const prediction = this.getActivePrediction();
 
     if (!prediction) {
       return null;

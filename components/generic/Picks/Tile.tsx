@@ -1,10 +1,13 @@
 'use client';
 
+import { memo } from 'react';
 import HelperGame from '@/components/helpers/Game';
 import useDisplayTimeZone from '@/components/hooks/useDisplayTimeZone';
 import Url from '@/components/helpers/Url';
 import Indicator from '@/components/generic/Indicator';
 import Pin from '@/components/generic/Pin';
+import ScoreBox from '@/components/generic/Game/ScoreBox';
+import { SideSwatch } from '@/components/generic/Game/WinBar';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { updateGameSort } from '@/redux/features/favorite-slice';
 import { useScrollContext } from '@/contexts/scrollContext';
@@ -35,7 +38,11 @@ export const getSkeleton = (numberOfSkeletons: number): React.JSX.Element[] => {
 
 export const maxWidth = 750;
 
-const Tile = ({ game }) => {
+const Tile = ({ game: pageGame }) => {
+  // the page's copy is cached, the score, clock and predictions come in here
+  const row = useAppSelector((state) => state.picksReducer.picks[pageGame.game_id]);
+  const game = { ...pageGame, ...row };
+
   const navigation = useNavigation();
   const theme = useTheme();
   const timeZone = useDisplayTimeZone();
@@ -53,6 +60,8 @@ const Tile = ({ game }) => {
   const Game = new HelperGame({
     game,
   });
+
+  const isStarted = Game.isInProgress() || Game.isFinal();
 
   const handleMatchup = (e) => {
     if (
@@ -130,18 +139,42 @@ const Tile = ({ game }) => {
     const maxWidthTypography = width <= 425 ? 140 : (width <= 375 ? 120 : 1000);
 
 
+    // which part of the live bar is whose
+    const isLive = Game.getLivePrediction() !== null;
+    const sideStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 };
+
     return (
       <div style={flexContainerStyle}>
-        <Typography type = 'h6' style = {{
-          textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', fontSize, maxWidth: maxWidthTypography,
-        }}>
-          <Rank game={game} team_id={game.away_team_id} /> {awayName}
-        </Typography>
-        <Typography type = 'h6' style = {{
-          textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', fontSize, maxWidth: maxWidthTypography,
-        }}>
-          <Rank game={game} team_id={game.home_team_id} /> {homeName}
-        </Typography>
+        <div style = {sideStyle}>
+          {isLive ? <SideSwatch game = {game} side = 'away' /> : ''}
+          <Typography type = 'h6' style = {{
+            textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', fontSize, maxWidth: maxWidthTypography,
+          }}>
+            <Rank game={game} team_id={game.away_team_id} /> {awayName}
+          </Typography>
+        </div>
+        <div style = {sideStyle}>
+          <Typography type = 'h6' style = {{
+            textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', fontSize, maxWidth: maxWidthTypography,
+          }}>
+            <Rank game={game} team_id={game.home_team_id} /> {homeName}
+          </Typography>
+          {isLive ? <SideSwatch game = {game} side = 'home' /> : ''}
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Get the score, laid out like the rows under it
+   * @return {Object} div container
+   */
+  const getScore = () => {
+    return (
+      <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '5px 0px' }}>
+        <ScoreBox game = {game} side = 'away' />
+        <Typography type = 'body2' style = {{ color: theme.info.light }}>{Game.isFinal() ? 'Final score' : 'Score'}</Typography>
+        <ScoreBox game = {game} side = 'home' />
       </div>
     );
   };
@@ -183,16 +216,33 @@ const Tile = ({ game }) => {
       alignItems: 'center',
     };
 
+    let label = 'Market';
+    let line = [Game.getPreML('away'), Game.getPreML('home')];
+    let spread = [Game.getPreSpread('away'), Game.getPreSpread('home')];
+    let total = [Game.getPreOver(), Game.getPreUnder()];
+
+    if (Game.isInProgress()) {
+      label = 'Pre-game market';
+
+      // both sides, the rule the analysis above follows
+      if (Game.getLiveML('away') !== '-' && Game.getLiveML('home') !== '-') {
+        label = 'Live market';
+        line = [Game.getLiveML('away'), Game.getLiveML('home')];
+        spread = [Game.getLiveSpread('away'), Game.getLiveSpread('home')];
+        total = [Game.getLiveOver(), Game.getLiveUnder()];
+      }
+    }
+
     return (
       <div>
         <div style={containerStyle}>
-          <Typography style = {{ display: 'block', lineHeight: '20px', color: theme.text.secondary }} type = 'overline'>Market line: {Game.getPreML('away')} / {Game.getPreML('home')}</Typography>
+          <Typography style = {{ display: 'block', lineHeight: '20px', color: theme.text.secondary }} type = 'overline'>{label} line: {line.join(' / ')}</Typography>
         </div>
         <div style={containerStyle}>
-          <Typography style = {{ display: 'block', lineHeight: '20px', color: theme.text.secondary }} type = 'overline'>Market spread: {Game.getPreSpread('away')} / {Game.getPreSpread('home')}</Typography>
+          <Typography style = {{ display: 'block', lineHeight: '20px', color: theme.text.secondary }} type = 'overline'>{label} spread: {spread.join(' / ')}</Typography>
         </div>
         <div style={containerStyle}>
-          <Typography style = {{ display: 'block', lineHeight: '20px', color: theme.text.secondary }} type = 'overline'>Market total: {Game.getPreOver()} / {Game.getPreUnder()}</Typography>
+          <Typography style = {{ display: 'block', lineHeight: '20px', color: theme.text.secondary }} type = 'overline'>{label} total: {total.join(' / ')}</Typography>
         </div>
       </div>
     );
@@ -206,6 +256,7 @@ const Tile = ({ game }) => {
         {getTime()}
         {getHeader()}
         {getSecondaryHeader()}
+        {isStarted ? getScore() : ''}
         <PredictionLine game = {game} />
         <StatLine game = {game} />
         <Analysis game = {game} />
@@ -219,4 +270,5 @@ const Tile = ({ game }) => {
 };
 
 
-export default Tile;
+// the list draws again when a game starts or ends, and only that game's tile has to
+export default memo(Tile);

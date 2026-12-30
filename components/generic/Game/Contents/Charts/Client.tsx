@@ -3,7 +3,6 @@
 import { useState } from 'react';
 
 import HelperGame from '@/components/helpers/Game';
-import Odds from '@/components/helpers/Odds';
 import Chart from '@/components/generic/Chart';
 import GameFlow from './GameFlow';
 import { LineProps } from 'recharts';
@@ -58,7 +57,6 @@ const Client = ({ game, game_pulses, odds }: {game: General.Game, game_pulses: G
     game,
   });
 
-  // todo this needs to use my live predicted win %
   const intervalCompare = [
     {
       label: 'Game flow',
@@ -107,8 +105,7 @@ const Client = ({ game, game_pulses, odds }: {game: General.Game, game_pulses: G
     away_score: number;
     /** Home score minus away score, so positive is the home side ahead. */
     margin: number;
-    /** Vig free home win probability, 0 to 100, or null where the book gave no price. */
-    home_win_probability: number | null;
+    prediction_id: string | null;
     money_line_home?: number;
     money_line_away?: number;
     spread_home?: number;
@@ -122,9 +119,10 @@ const Client = ({ game, game_pulses, odds }: {game: General.Game, game_pulses: G
 
   for (let i = 0; i < sorted_game_pulses.length; i++) {
     const { clock, current_period } = sorted_game_pulses[i];
+    // college football's overtime has no clock
     if (
-      clock &&
-      current_period
+      current_period &&
+      (clock || current_period.includes('OT'))
     ) {
       const showPeriod = false;
 
@@ -137,26 +135,14 @@ const Client = ({ game, game_pulses, odds }: {game: General.Game, game_pulses: G
       const game_pulse_odds: General.Odds | null = sorted_game_pulses[i].odds_id in odds ? odds[sorted_game_pulses[i].odds_id] : null;
 
       const data: Data = {
-        time: clock + (showPeriod ? ` ${current_period}` : ''),
+        time: (clock || current_period) + (showPeriod ? ` ${current_period}` : ''),
         home_score: sorted_game_pulses[i].home_score,
         away_score: sorted_game_pulses[i].away_score,
         margin: sorted_game_pulses[i].home_score - sorted_game_pulses[i].away_score,
-        home_win_probability: null,
+        prediction_id: sorted_game_pulses[i].prediction_id,
       };
 
       if (game_pulse_odds) {
-        // the two sides of a money line add up to more than one, and the excess is the book's
-        // margin rather than anything anyone believed. Taking it out first is what makes this a
-        // probability instead of a price
-        const fair = Odds.getFairProbabilities({
-          away: game_pulse_odds.money_line_away,
-          home: game_pulse_odds.money_line_home,
-        });
-
-        if (fair) {
-          data.home_win_probability = +(fair.home * 100).toFixed(1);
-        }
-
         data.money_line_home = game_pulse_odds.money_line_home < -10000 ? -10000 : game_pulse_odds.money_line_home;
         data.money_line_away = game_pulse_odds.money_line_away < -10000 ? -10000 : game_pulse_odds.money_line_away;
         data.spread_home = game_pulse_odds.spread_home < -10000 ? -10000 : game_pulse_odds.spread_home;
@@ -176,6 +162,7 @@ const Client = ({ game, game_pulses, odds }: {game: General.Game, game_pulses: G
   if (selectedIntervalChip === 'gameFlow') {
     intervalChart = (
       <GameFlow
+        game_id = {game.game_id}
         rows = {formattedData}
         homeColor = {Color.getTextColor(colors.homeColor, backgroundColor)}
         awayColor = {Color.getTextColor(colors.awayColor, backgroundColor)}

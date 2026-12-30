@@ -4,6 +4,7 @@ import { useServerAPI } from '@/components/serverAPI';
 
 import HeaderClientWrapper from '@/components/generic/Game/Header/ClientWrapper';
 import HeaderServer from '@/components/generic/Game/Header/Server';
+import StreamedTheme from '@/components/generic/StreamedTheme';
 
 import NavBar from '@/components/generic/Game/NavBar';
 
@@ -355,11 +356,13 @@ class Game extends Surface {
           </Suspense>
           <HeaderClientWrapper game = {game} coaches = {coaches} coach_team_seasons = {coach_team_seasons}>
             <Suspense key = {`${game_id}_headerloader`}>
-              <HeaderServer game_id = {game_id} />
+              <StreamedTheme>
+                <HeaderServer game_id = {game_id} />
+              </StreamedTheme>
             </Suspense>
           </HeaderClientWrapper>
           <NavBar />
-          <PredictionLoader key = {`${game_id}_predictionloader`} game_id = {game_id} />
+          <PredictionLoader key = {`${game_id}_predictionloader`} game = {game} />
           <ContentsWrapper>
             {getContent()}
           </ContentsWrapper>
