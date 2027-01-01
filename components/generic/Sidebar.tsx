@@ -194,13 +194,6 @@ const Sidebar = (
         })}
 
         {getItem({
-          onClick: () => { onClick(); router.push('/ai'); },
-          icon: <SmartToyIcon style={iconStyle} />,
-          text: 'AI assistants',
-          path: '/ai',
-        })}
-
-        {getItem({
           onClick: () => { window.open('https://docs.srating.io', '_blank'); },
           icon: <ArticleIcon style={iconStyle} />,
           text: 'API Docs',
@@ -213,6 +206,13 @@ const Sidebar = (
         })}
 
         {getItem({
+          onClick: () => { onClick(); router.push('/ai'); },
+          icon: <SmartToyIcon style={iconStyle} />,
+          text: 'AI assistants',
+          path: '/ai',
+        })}
+
+        {getItem({
           onClick: () => { window.open('https://github.com/srating-io/gui', '_blank'); },
           icon: <GitHubIcon style={iconStyle} />,
           text: 'Github',
@@ -221,7 +221,7 @@ const Sidebar = (
         {getItem({
           onClick: () => { onClick(); router.push('/about'); },
           icon: <InfoIcon style={iconStyle} />,
-          text: 'About us',
+          text: 'About',
           path: '/about',
         })}
 
