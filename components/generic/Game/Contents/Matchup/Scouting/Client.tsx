@@ -8,7 +8,7 @@ import {
   Button, Chip, Columns, Paper, Skeleton, Table, Tbody, Td, Thead, ThemeProvider, Tr, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { Color, Dates, Objector } from '@esmalley/ts-utils';
-import { Game, Team } from '@srating-io/types';
+import { General, Team } from '@srating-io/types';
 import HelperGeneral from '@/components/helpers/General';
 import HelperTeam from '@/components/helpers/Team';
 import Organization from '@/components/helpers/Organization';
@@ -18,6 +18,14 @@ import {
 } from '@/components/helpers/Scouting';
 import { useAppSelector } from '@/redux/hooks';
 import { useNavigation } from '@/components/hooks/useNavigation';
+
+/** The two teams to report on. A game row fits, and so do two teams with no game between them. */
+export type ScoutingMatchup = {
+  organization_id: string;
+  away_team_id: string;
+  home_team_id: string;
+  teams: {[team_id: string]: Partial<General.Team>};
+};
 
 type Report = Extract<Team.getScoutingReportResults, { scouts: unknown }>;
 
@@ -297,7 +305,10 @@ const PrintRoot = ({ children }: { children: React.ReactNode }) => {
  * A scouting report on the other team in a game: where the two match up, what decides its wins,
  * how it fared against teams like yours, and who it has been playing. Printable.
  */
-const Client = ({ game, report }: { game: Game.GameWithOddsAndTeams; report: Report | null }) => {
+const Client = (
+  { game, report, unavailableText = 'The scouting report is not available for this game yet.' }:
+  { game: ScoutingMatchup; report: Report | null; unavailableText?: string; },
+) => {
   const searchParams = useSearchParams();
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
   const favorite_team_ids = useAppSelector((state) => state.favoriteReducer.team_ids);
@@ -333,7 +344,7 @@ const Client = ({ game, report }: { game: Game.GameWithOddsAndTeams; report: Rep
   if (!report || !team_ids.every((team_id) => team_id in report.scouts)) {
     return (
       <div style = {{ padding: 20 }}>
-        <Typography type = 'body1'>The scouting report is not available for this game yet.</Typography>
+        <Typography type = 'body1'>{unavailableText}</Typography>
       </div>
     );
   }
