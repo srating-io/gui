@@ -56,15 +56,12 @@ const Analysis = (
   const hideOdds = useAppSelector((state) => state.displayReducer.hideOdds);
   const hasAccess = useAppSelector((state) => state.userReducer.isValidSession);
 
-  // On the projections page PredictionLine merges this same data onto the shared game object
-  // during its own render, which runs after ours. Merge a copy here instead of depending on
-  // that ordering, and without mutating.
   const liveRow = (liveRows && game.game_id in liveRows) ? liveRows[game.game_id] : null;
   const merged = liveRow ? { ...game, ...liveRow } : game;
 
   const Game = new HelperGame({ game: merged });
 
-  const prediction = merged.prediction || null;
+  const prediction = Game.getActivePrediction();
   const preOdds = (merged.odds && merged.odds.pre) || null;
 
   // HelperGame owns the pre-vs-live decision so every surface agrees.
@@ -182,10 +179,10 @@ const Analysis = (
   const getSummary = () => {
     let label = 'Edge';
 
-    if (Game.isFinal()) {
-      label = 'Pre-game edge';
-    } else if (Game.isInProgress()) {
+    if (isLiveRow) {
       label = 'Live edge';
+    } else if (Game.isFinal() || Game.isInProgress()) {
+      label = 'Pre-game edge';
     }
 
     if (locked) {
@@ -226,7 +223,7 @@ const Analysis = (
       rows.win_percentage = getRow(
         'win_percentage',
         `Projected vs market win % (${Game.getTeamNameShort(side)})`,
-        'Our win percentage for this team next to the one the market line implies, and the gap between them. Ours comes from team ratings and never looks at the market; the market figure has its built-in margin removed so both sides add to 100%.',
+        'Our win percentage for this team next to the one the market line implies, and the gap between them. Ours comes from team ratings, plus the score and clock once the game is on, and never looks at the market; the market figure has its built-in margin removed so both sides add to 100%.',
         `${Odds.formatProbability(modelProbability)} vs ${Odds.formatProbability(fairProbability)} (${edge === null ? '-' : Odds.formatSigned(edge)})`,
         edge === null ? undefined : getEdgeColor(edge),
       );
@@ -297,7 +294,7 @@ const Analysis = (
           rows.movement = getRow(
             'movement',
             'Market move',
-            'How far the market-implied win % has moved since before the game started. A large move means the market has changed its mind; our projection may not have.',
+            'How far the market-implied win % has moved since before the game started.',
             `${Odds.formatSigned(movement)}%`,
             getMagnitudeColor(movement, 10),
           );
@@ -307,7 +304,8 @@ const Analysis = (
 
     // getBody only runs for a subscriber with a projection, but the early return above is now
     // conditional, so narrow explicitly rather than leaning on it.
-    const topProbability = (modelAway === null || modelHome === null) ? null : Math.max(modelAway, modelHome);
+    // The record is of our pre-game numbers, so it says nothing about a live one.
+    const topProbability = (isLiveRow || modelAway === null || modelHome === null) ? null : Math.max(modelAway, modelHome);
     const calibration = (
       Odds.getCalibrationAccuracy({ buckets: accuracy && accuracy.season, probability: topProbability }) ||
       Odds.getCalibrationAccuracy({ buckets: accuracy && accuracy.month, probability: topProbability }) ||

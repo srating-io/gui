@@ -15,6 +15,7 @@ import ReduxWrapper from '@/components/generic/Player/ReduxWrapper';
 
 import HeaderClientWrapper from '@/components/generic/Player/Header/ClientWrapper';
 import HeaderServer from '@/components/generic/Player/Header/Server';
+import StreamedTheme from '@/components/generic/StreamedTheme';
 
 import { ClientSkeleton as GamelogClientSkeleton } from '@/components/generic/Player/Contents/Gamelog/Client';
 import GamelogClientWrapper from '@/components/generic/Player/Contents/Gamelog/ClientWrapper';
@@ -281,7 +282,9 @@ class Player extends Surface {
             { label: 'slug', value: player.slug },
           ]}>
             <Suspense fallback = {<HeaderClientSkeleton />}>
-              <HeaderServer organization_id={organization_id} division_id={division_id} player_id = {player_id} team_id={team.team_id} player_team_season_id = {player_team_season_id} season = {viewSeason} player = {player} team = {team} teams = {teams} player_team_season = {player_team_season} player_team_seasons = {player_team_seasons} />
+              <StreamedTheme>
+                <HeaderServer organization_id={organization_id} division_id={division_id} player_id = {player_id} team_id={team.team_id} player_team_season_id = {player_team_season_id} season = {viewSeason} player = {player} team = {team} teams = {teams} player_team_season = {player_team_season} player_team_seasons = {player_team_seasons} />
+              </StreamedTheme>
             </Suspense>
           </HeaderClientWrapper>
           <NavBar view = {view} />

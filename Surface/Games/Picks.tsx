@@ -63,12 +63,15 @@ class Picks extends Games {
     const selectedDate = date || Dates.getClosestDate(Dates.getTodayEST(), dates);
     const games = await this.getGames({ dates: [selectedDate], organization_id, division_id });
 
+    // all the loader needs, so a tab that lists no games does not send every team and market line
+    const starts = Object.fromEntries(Object.values(games).map(({ game_id, status, start_timestamp }) => [game_id, { game_id, status, start_timestamp }]));
+
     return (
       <>
         <ReduxWrapper view = {view} season = {season}>
           <DateBar dates = {dates} date = {selectedDate} />
           <SubNavBar />
-          <PicksLoader organization_id={organization_id} division_id={division_id} date = {selectedDate} />
+          <PicksLoader organization_id={organization_id} division_id={division_id} date = {selectedDate} games = {starts} />
 
           <ContentsWrapper>
             <>

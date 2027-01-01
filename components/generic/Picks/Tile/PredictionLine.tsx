@@ -2,18 +2,15 @@
 
 import { useAppSelector } from '@/redux/hooks';
 import CompareStatistic, { CompareStatisticRow } from '@/components/generic/CompareStatistic';
+import LiveProjection from '@/components/generic/Game/LiveProjection';
+import HelperGame from '@/components/helpers/Game';
 import { getSkeleton, maxWidth } from '../Tile';
 import Organization from '@/components/helpers/Organization';
 
 
 const PredictionLine = ({ game }) => {
   const picksLoading = useAppSelector((state) => state.picksReducer.picksLoading);
-  const picksData = useAppSelector((state) => state.picksReducer.picks);
   const numberOfTeams = Organization.getNumberOfTeams({ organization_id: game.organization_id, division_id: game.division_id, season: game.season });
-
-  if (picksData && game.game_id in picksData) {
-    Object.assign(game, picksData[game.game_id]);
-  }
 
   const locked = (!game.prediction || (game.prediction.home_percentage === null && game.prediction.away_percentage === null));
 
@@ -49,7 +46,7 @@ const PredictionLine = ({ game }) => {
       leftRow: { win_percentage: away_percentage },
       rightRow: { win_percentage: home_percentage },
       numeric: false,
-      organization_ids: [Organization.getCBBID(), Organization.getCFBID()],
+      organization_ids: [Organization.getCBBID(), Organization.getCFBID(), Organization.getNBAID()],
       getViews: () => ['matchup'],
       graphable: false,
       sort: 'higher',
@@ -68,7 +65,7 @@ const PredictionLine = ({ game }) => {
       leftRow: { score: away_score },
       rightRow: { score: home_score },
       numeric: false,
-      organization_ids: [Organization.getCBBID(), Organization.getCFBID()],
+      organization_ids: [Organization.getCBBID(), Organization.getCFBID(), Organization.getNBAID()],
       getViews: () => ['matchup'],
       graphable: false,
       sort: 'higher',
@@ -82,16 +79,19 @@ const PredictionLine = ({ game }) => {
     },
   ];
 
+  if (picksLoading) {
+    return <>{getSkeleton(2)}</>;
+  }
 
-  return (
-    <>
-      {
-        picksLoading ?
-          getSkeleton(2) :
-          <CompareStatistic key = {game.game_id} maxWidth = {maxWidth} paper = {false} rows = {compareRows} max = {numberOfTeams} />
-      }
-    </>
-  );
+  if (new HelperGame({ game }).getLivePrediction()) {
+    return (
+      <div style = {{ margin: '10px 5px' }}>
+        <LiveProjection game = {game} compact />
+      </div>
+    );
+  }
+
+  return <CompareStatistic key = {game.game_id} maxWidth = {maxWidth} paper = {false} rows = {compareRows} max = {numberOfTeams} />;
 };
 
 export default PredictionLine;

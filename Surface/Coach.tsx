@@ -2,6 +2,7 @@
 
 import { useServerAPI } from '@/components/serverAPI';
 import HeaderServer from '@/components/generic/Coach/Header/Server';
+import StreamedTheme from '@/components/generic/StreamedTheme';
 import HeaderClientWrapper from '@/components/generic/Coach/Header/ClientWrapper';
 import { ClientSkeleton as HeaderClientSkeleon } from '@/components/generic/Coach/Header/Client';
 
@@ -212,7 +213,9 @@ class Coach extends Surface {
             { label: 'slug', value: coach.slug },
           ]}>
             <Suspense fallback = {<HeaderClientSkeleon />}>
-              <HeaderServer organization_id={organization_id} division_id={division_id} coach_id = {coach_id} season = {season} coach = {data.coach} coach_team_seasons = {data.coach_team_seasons} teams = {data.teams} statistic_rankings = {data.statistic_rankings} />
+              <StreamedTheme>
+                <HeaderServer organization_id={organization_id} division_id={division_id} coach_id = {coach_id} season = {season} coach = {data.coach} coach_team_seasons = {data.coach_team_seasons} teams = {data.teams} statistic_rankings = {data.statistic_rankings} />
+              </StreamedTheme>
             </Suspense>
           </HeaderClientWrapper>
           <NavBar view = {view} />

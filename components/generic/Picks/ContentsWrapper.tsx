@@ -5,7 +5,7 @@ import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
 import { useEffect } from 'react';
 import { setDataKey } from '@/redux/features/picks-slice';
-import { getHeaderHeight } from './SubNavBar';
+import { useHeaderHeight } from './SubNavBar';
 import { getDateBarHeight } from '../DateBar';
 import { LinearProgress, useTheme } from '@esmalley/react-material-ui';
 
@@ -19,7 +19,7 @@ const ContentsWrapper = (
 
   const loadingView = useAppSelector((state) => state.picksReducer.loadingView);
 
-  const paddingTop = getHeaderHeight() + getDateBarHeight();
+  const paddingTop = useHeaderHeight() + getDateBarHeight();
 
   const heightToRemove = paddingTop + footerNavigationHeight + headerBarHeight + 120;
 

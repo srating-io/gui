@@ -1,19 +1,40 @@
 'use client';
 
 import React, { useState, useTransition } from 'react';
-import { getBreakPoint, getMarginTop, getDateBarHeight } from '@/components/generic/DateBar';
+import { getMarginTop, getDateBarHeight } from '@/components/generic/DateBar';
+import AdditionalOptions from '@/components/generic/Picks/AdditionalOptions';
+import ConferencePicker from '@/components/generic/ConferencePicker';
+import GamesFilterPicker from '@/components/generic/Games/GamesFilterPicker';
+import StatusPicker from '@/components/generic/StatusPicker';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setLoading } from '@/redux/features/loading-slice';
 import { Style } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Button, Modal, Tab, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Button, Modal, Tab, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
-const getHeaderHeight = () => {
-  return 48;
+const rowHeight = 48;
+
+/**
+ * The filters only act on the projections. A phone has no room for them beside the tabs, so there they get a second row.
+ */
+const useFilterLayout = () => {
+  const { width } = useWindowDimensions();
+  const view = useAppSelector((state) => state.picksReducer.view);
+  const isValidSession = useAppSelector((state) => state.userReducer.isValidSession);
+
+  const showFilters = view === 'picks' && isValidSession;
+
+  return { showFilters, isStacked: showFilters && width < 700 };
+};
+
+const useHeaderHeight = () => {
+  const { isStacked } = useFilterLayout();
+
+  return isStacked ? rowHeight * 2 : rowHeight;
 };
 
 
-export { getHeaderHeight };
+export { useHeaderHeight };
 
 const SubNavBar = () => {
   const navigation = useNavigation();
@@ -35,7 +56,8 @@ const SubNavBar = () => {
 
   const calcAccess = useAppSelector((state) => state.userReducer.isValidSession);
 
-  const subHeaderHeight = getHeaderHeight();
+  const { showFilters, isStacked } = useFilterLayout();
+  const subHeaderHeight = useHeaderHeight();
   const subHeaderTop = getMarginTop() + getDateBarHeight();
 
   const subHeaderStyle: React.CSSProperties = {
@@ -43,8 +65,10 @@ const SubNavBar = () => {
     position: 'fixed',
     backgroundColor: theme.background.main,
     zIndex: Style.getStyle().zIndex.appBar,
-    display: 'flex',
-    justifyContent: 'center',
+    display: 'grid',
+    gridTemplateColumns: isStacked ? '1fr auto' : 'minmax(max-content, 1fr) auto minmax(max-content, 1fr)',
+    gridTemplateAreas: isStacked ? '"tabs tabs" "filters options"' : '"filters tabs options"',
+    gridAutoRows: rowHeight,
     alignItems: 'center',
     top: subHeaderTop,
     left: 0,
@@ -89,21 +113,28 @@ const SubNavBar = () => {
     });
   };
 
-  const divStyle = Style.getStyleClassName({
-    ...Style.getNavBar(),
-  });
-
 
   return (
     <div style = {subHeaderStyle}>
 
-      <div className={divStyle}>
+      <div style = {{ gridArea: 'tabs', display: 'flex', justifyContent: 'center' }}>
         {tabs}
       </div>
 
-      {/* <div style = {{'minWidth': minSubBarWidth, 'display': 'flex', 'alignItems': 'center'}}>
-        <AdditionalOptions />
-      </div> */}
+      {
+        showFilters ?
+          <>
+            <div style = {{ gridArea: 'filters', display: 'flex' }}>
+              <ConferencePicker />
+              <StatusPicker />
+              <GamesFilterPicker />
+            </div>
+            <div style = {{ gridArea: 'options', justifySelf: 'end' }}>
+              <AdditionalOptions />
+            </div>
+          </>
+          : ''
+      }
 
       <Modal
         open={showLockedDialog}

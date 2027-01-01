@@ -49,7 +49,7 @@ export default function StoreProvider({
   if (!storeRef.current) {
     // Create the store instance the first time this renders
     storeRef.current = makeStore({
-      themeReducer: { mode: themeMode },
+      themeReducer: { mode: themeMode, serverMode: themeMode },
       organizationReducer: {
         organization_id: Initializer.getInitialOrganizationID(pathName),
         division_id: Initializer.getInitialDivisionID(pathName),

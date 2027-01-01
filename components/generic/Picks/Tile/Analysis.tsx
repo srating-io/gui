@@ -10,14 +10,12 @@ import { maxWidth } from '../Tile';
  * because a full slate renders one of these per game.
  */
 const TileAnalysis = ({ game }) => {
-  const picksData = useAppSelector((state) => state.picksReducer.picks);
   const picksLoading = useAppSelector((state) => state.picksReducer.picksLoading);
   const accuracy = useAppSelector((state) => state.picksReducer.accuracy);
 
   return (
     <Analysis
       game = {game}
-      liveRows = {picksData}
       accuracy = {accuracy}
       loading = {picksLoading}
       maxWidth = {maxWidth}
