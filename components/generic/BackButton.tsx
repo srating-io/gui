@@ -7,7 +7,8 @@ import { IconButton, Tooltip } from '@esmalley/react-material-ui';
 import { useEffect, useState } from 'react';
 
 
-const BackButton = () => {
+/** `color` is for a bar the default grey does not read on */
+const BackButton = ({ color }: { color?: string }) => {
   const dispatch = useAppDispatch();
   // the server has no idea how deep the visitor's history is, so it starts hidden and the
   // effect below fills it in. Guessing here renders a button the client then removes.
@@ -31,7 +32,7 @@ const BackButton = () => {
         {
           showBack &&
           <Tooltip onClickRemove text = {'Back'}>
-            <IconButton onClick = {handleClick} value = 'back' icon = {<ArrowBackIcon style = {{ fontSize: 24 }} />} />
+            <IconButton onClick = {handleClick} value = 'back' icon = {<ArrowBackIcon style = {{ fontSize: 24, color }} />} />
           </Tooltip>
         }
       </div>

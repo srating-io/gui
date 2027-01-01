@@ -3,7 +3,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import State from '@/components/helpers/State';
 import { Basketball, Football, General } from '@srating-io/types';
 
-type InitialState = {
+export type InitialState = {
   view: string,
   subview: string | null,
   scrollTop: number,
@@ -19,7 +19,7 @@ type ActionPayload<K extends keyof InitialState> = {
   value: InitialState[K];
 };
 
-type InitialStateKeys = keyof InitialState;
+export type InitialStateKeys = keyof InitialState;
 
 
 const stateController = new State<InitialState>({

@@ -8,10 +8,12 @@ import LuggageIcon from '@esmalley/react-material-icons/Luggage';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/compare-slice';
 import { usePathname, useRouter } from 'next/navigation';
-import { IconButton, Menu, MenuOption } from '@esmalley/react-material-ui';
+import { Color } from '@esmalley/ts-utils';
+import { IconButton, Menu, MenuOption, useTheme } from '@esmalley/react-material-ui';
 
 
 const TeamAdditionalOptions = () => {
+  const theme = useTheme();
   const router = useRouter();
   const pathName = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -65,7 +67,7 @@ const TeamAdditionalOptions = () => {
       <IconButton
         value="team-additional-options"
         onClick={handleOpen}
-        icon = {<TripleDotsIcon style = {{ fontSize: 24 }} />}
+        icon = {<TripleDotsIcon style = {{ fontSize: 24, color: Color.getTextColor(theme.color.onSurfaceVariant, theme.header.main) }} />}
       />
       <Menu
         anchor={anchor}

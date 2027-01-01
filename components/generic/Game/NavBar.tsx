@@ -1,29 +1,22 @@
 'use client';
 
 import { getHeaderHeight, getMarginTop } from './Header/ClientWrapper';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useAppSelector } from '@/redux/hooks';
 import HelperGame from '@/components/helpers/Game';
 import Organization from '@/components/helpers/Organization';
-import { setDataKey } from '@/redux/features/game-slice';
-import { startTransition } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { Style } from '@esmalley/ts-utils';
-import { Tab, useTheme } from '@esmalley/react-material-ui';
+import { TabOption } from '@esmalley/react-material-ui';
+import { useNavigation } from '@/components/hooks/useNavigation';
+import NavBarBase, { navBarHeight } from '@/components/generic/NavBar';
 
 
-const getNavHeaderHeight = () => {
-  return 48;
-};
+const getNavHeaderHeight = () => navBarHeight;
 
-const getSubNavHeaderHeight = () => 48;
+const getSubNavHeaderHeight = () => navBarHeight;
 
 export { getNavHeaderHeight, getSubNavHeaderHeight };
 
 const NavBar = () => {
-  const dispatch = useAppDispatch();
-  const theme = useTheme();
-  const router = useRouter();
-  const pathName = usePathname();
+  const navigation = useNavigation();
 
   const game = useAppSelector((state) => state.gameReducer.game);
 
@@ -31,136 +24,63 @@ const NavBar = () => {
     game,
   });
 
-  const view = useAppSelector((state) => state.gameReducer.view) || (Game.isInProgress() || Game.isFinal() ? 'game_details' : 'matchup');
-  const subview = useAppSelector((state) => state.gameReducer.subview) || (view === 'game_details' ? 'boxscore' : null) || (view === 'trends' ? 'stat_compare' : null) || (view === 'matchup' ? 'team' : null);
+  const hasStarted = Game.isInProgress() || Game.isFinal();
 
-  let tabOrder = ['matchup', 'trends'];
-  if (Game.isInProgress() || Game.isFinal()) {
-    tabOrder = ['game_details', 'matchup', 'trends'];
-  }
+  const view = useAppSelector((state) => state.gameReducer.view) || (hasStarted ? 'game_details' : 'matchup');
+  const storeSubview = useAppSelector((state) => state.gameReducer.subview);
 
-  const tabOptions = {
-    game_details: 'Game details',
-    trends: 'Trends',
-    matchup: 'Matchup',
-  };
+  const tabs: TabOption<string>[] = [
+    ...(hasStarted ? [{ value: 'game_details', label: 'Game details' }] : []),
+    { value: 'matchup', label: 'Matchup' },
+    { value: 'trends', label: 'Trends' },
+  ];
 
-  let subTabOptions = {};
+  let subTabs: TabOption<string>[] = [];
+  let defaultSubview: string | null = null;
+
   if (view === 'game_details') {
-    subTabOptions = {
-      charts: 'Charts',
-      boxscore: 'Boxscore',
-      pbp: 'Play by play',
-    };
+    defaultSubview = 'boxscore';
+    subTabs = [
+      { value: 'boxscore', label: 'Boxscore' },
+      { value: 'charts', label: 'Charts' },
+      { value: 'pbp', label: 'Play by play' },
+    ];
   } else if (view === 'trends') {
-    subTabOptions = {
-      stat_compare: 'Stat compare',
-      previous_matchups: 'Prev. Matchups',
-      odds: 'Lines',
-      momentum: 'Momentum',
-    };
+    defaultSubview = 'stat_compare';
+    subTabs = [
+      { value: 'stat_compare', label: 'Stat compare' },
+      { value: 'previous_matchups', label: 'Prev. Matchups' },
+      { value: 'odds', label: 'Lines' },
+      { value: 'momentum', label: 'Momentum' },
+    ];
   } else if (view === 'matchup') {
-    subTabOptions = {
-      team: 'Team',
-      player: 'Players',
-      scouting: 'Scouting',
-      info: 'Info',
-    };
+    defaultSubview = 'team';
+    subTabs = [
+      { value: 'team', label: 'Team' },
+      { value: 'player', label: 'Players' },
+      // the scouting report reads basketball stats, and is tuned to the college game
+      ...(game.organization_id === Organization.getCBBID() ? [{ value: 'scouting', label: 'Scouting' }] : []),
+      { value: 'info', label: 'Info' },
+    ];
   }
-
-  let subTabOrder: string[] = [];
-  if (view === 'game_details') {
-    subTabOrder = ['boxscore', 'charts', 'pbp'];
-  } else if (view === 'trends') {
-    subTabOrder = ['stat_compare', 'previous_matchups', 'odds', 'momentum'];
-  } else if (view === 'matchup') {
-    // the scouting report reads basketball stats, and is tuned to the college game
-    subTabOrder = game.organization_id === Organization.getCBBID() ? ['team', 'player', 'scouting', 'info'] : ['team', 'player', 'info'];
-  }
-
-  const backgroundColor = theme.background.main;
-
-  const handleTabClick = (e, value) => {
-    const newView = value;
-
-    if (newView !== view) {
-      dispatch(setDataKey({ key: 'view', value: newView }));
-      dispatch(setDataKey({ key: 'subview', value: null }));
-      dispatch(setDataKey({ key: 'loadingView', value: true }));
-
-      const current = new URLSearchParams(window.location.search);
-      current.set('view', newView);
-      current.delete('subview');
-
-      window.history.replaceState(null, '', `?${current.toString()}`);
-
-      // use pushState if we want to add to back button history
-      // window.history.pushState(null, '', `?${current.toString()}`);
-
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-
-      startTransition(() => {
-        router.replace(`${pathName}${query}`);
-      });
-    }
-  };
-
-
-  const handleSubTabClick = (e, value) => {
-    const newSubView = value;
-
-    if (newSubView !== subview) {
-      dispatch(setDataKey({ key: 'subview', value: newSubView }));
-      dispatch(setDataKey({ key: 'loadingView', value: true }));
-
-      const current = new URLSearchParams(window.location.search);
-      current.set('subview', newSubView);
-
-      window.history.replaceState(null, '', `?${current.toString()}`);
-
-      // use pushState if we want to add to back button history
-      // window.history.pushState(null, '', `?${current.toString()}`);
-
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-
-      startTransition(() => {
-        router.replace(`${pathName}${query}`);
-      });
-    }
-  };
-
-
-  const tabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < tabOrder.length; i++) {
-    tabs.push(
-      <Tab key = {tabOrder[i]} value = {tabOrder[i]} selected = {tabOrder[i] === view} title = {tabOptions[tabOrder[i]]} containerStyle={{ backgroundColor }} onClick = {handleTabClick} />,
-    );
-  }
-
-  const subTabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < subTabOrder.length; i++) {
-    subTabs.push(
-      <Tab key = {subTabOrder[i]} value = {subTabOrder[i]} selected = {subTabOrder[i] === subview} title = {subTabOptions[subTabOrder[i]]} onClick = {handleSubTabClick} />,
-    );
-  }
-
-  const divStyle = Style.getStyleClassName({
-    ...Style.getNavBar(),
-    backgroundColor,
-    top: getMarginTop() + getHeaderHeight(),
-  });
 
   return (
     <>
-      <div className={divStyle}>
-        {tabs}
-      </div>
-      <div style = {{ marginTop: getNavHeaderHeight(), width: '100%', display: 'flex', justifyContent: 'center', overflowX: 'scroll', overflowY: 'hidden', scrollbarWidth: 'none' }}>
-        {subTabs}
+      <NavBarBase
+        tabs = {tabs}
+        selected = {view}
+        onChange = {(value) => navigation.gameView({ view: value })}
+        top = {getMarginTop() + getHeaderHeight()}
+      />
+      {/* the bar above is fixed, so the row in the page has to clear it */}
+      <div style = {{ marginTop: getNavHeaderHeight() }}>
+        <NavBarBase
+          variant = 'sub'
+          fixed = {false}
+          tabs = {subTabs}
+          selected = {storeSubview || defaultSubview}
+          onChange = {(value) => navigation.gameView({ subview: value })}
+        />
       </div>
     </>
   );

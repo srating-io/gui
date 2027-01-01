@@ -3,7 +3,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { General } from '@srating-io/types';
 
 
-type InitialState = {
+export type InitialState = {
   view: string,
   subview: string | null,
   team: General.Team,
@@ -26,7 +26,7 @@ type InitialState = {
   statsCharts: boolean,
 };
 
-type InitialStateKeys = keyof InitialState;
+export type InitialStateKeys = keyof InitialState;
 
 type ActionPayload<K extends keyof InitialState> = {
   key: K;

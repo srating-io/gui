@@ -1,23 +1,25 @@
 'use client';
 
 import { useAppSelector } from '@/redux/hooks';
-import { Style } from '@esmalley/ts-utils';
+import { Color } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Tab, useTheme } from '@esmalley/react-material-ui';
+import { useTheme } from '@esmalley/react-material-ui';
 import BackButton from '@/components/generic/BackButton';
+import NavBarBase, { navBarHeight } from '@/components/generic/NavBar';
 
-const getNavHeaderHeight = () => {
-  return 48;
-};
+const getNavHeaderHeight = () => navBarHeight;
 
 export { getNavHeaderHeight };
 
-/**
- * How much room the back button gets on either end of the row. The right end is empty and only
- * there to balance it, which is what keeps the tabs centered whether or not back is showing.
- */
-const backSlotWidth = 40;
-
+const tabs = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'errors', label: 'Errors' },
+  { value: 'logs', label: 'Logs' },
+  { value: 'traffic', label: 'API traffic' },
+  { value: 'revenue', label: 'Revenue' },
+  { value: 'keys', label: 'API keys' },
+  { value: 'dictionary', label: 'Dictionary' },
+];
 
 const NavBar = () => {
   const theme = useTheme();
@@ -26,41 +28,14 @@ const NavBar = () => {
   const view = useAppSelector((state) => state.dashboardReducer.view) || 'overview';
   const audit_gui_id = useAppSelector((state) => state.dashboardReducer.audit_gui_id);
 
-  const tabOrder = ['overview', 'errors', 'logs', 'traffic', 'revenue', 'keys', 'dictionary'];
-
-  const tabOptions = {
-    overview: 'Overview',
-    errors: 'Errors',
-    logs: 'Logs',
-    traffic: 'API traffic',
-    revenue: 'Revenue',
-    keys: 'API keys',
-    dictionary: 'Dictionary',
-  };
-
-
-  const handleTabClick = (e, value) => {
-    const newView = value;
-
-    if (newView === view) {
-      return;
-    }
-
-    if (newView === 'dictionary') {
+  const handleChange = (value: string) => {
+    if (value === 'dictionary') {
       navigation.getRouter().push('/dictionary');
       return;
     }
 
-    navigation.dashboardView({ view: newView });
+    navigation.dashboardView({ view: value });
   };
-
-  const tabs: React.JSX.Element[] = [];
-
-  for (let i = 0; i < tabOrder.length; i++) {
-    tabs.push(
-      <Tab key = {tabOrder[i]} value = {tabOrder[i]} selected = {tabOrder[i] === view} title = {tabOptions[tabOrder[i]]} onClick = {handleTabClick} />,
-    );
-  }
 
   /**
    * The error panel is the only one that drills into a row, so it is the only one with somewhere to
@@ -68,41 +43,13 @@ const NavBar = () => {
    */
   const showBack = !!(view === 'errors' && audit_gui_id);
 
-  /**
-   * The scroll moves off the row and onto the tab strip. The tabs are what overflow a narrow screen,
-   * and back belongs against the left edge the whole time rather than scrolling away with them.
-   */
-  const divStyle = Style.getStyleClassName({
-    ...Style.getNavBar(),
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    overflowX: 'hidden',
-    backgroundColor: theme.background.main,
-  });
-
-  const slotStyle: React.CSSProperties = {
-    display: 'flex',
-    flex: `0 0 ${backSlotWidth}px`,
-  };
-
-  const tabsStyle: React.CSSProperties = {
-    display: 'flex',
-    flex: '1 1 auto',
-    minWidth: 0,
-    justifyContent: 'center',
-    overflowX: 'scroll',
-    overflowY: 'hidden',
-    scrollbarWidth: 'none',
-  };
-
   return (
-    <>
-      <div className={divStyle}>
-        <div style = {slotStyle}>{showBack ? <BackButton /> : ''}</div>
-        <div style = {tabsStyle}>{tabs}</div>
-        <div style = {slotStyle}></div>
-      </div>
-    </>
+    <NavBarBase
+      tabs = {tabs}
+      selected = {view}
+      onChange = {handleChange}
+      left = {showBack ? <BackButton color = {Color.getTextColor(theme.color.onSurfaceVariant, theme.header.main)} /> : null}
+    />
   );
 };
 

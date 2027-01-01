@@ -7,9 +7,11 @@ import CheckIcon from '@esmalley/react-material-icons/Check';
 import VisibilityIcon from '@esmalley/react-material-icons/Visibility';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/compare-slice';
-import { IconButton, Menu, MenuOption } from '@esmalley/react-material-ui';
+import { Color } from '@esmalley/ts-utils';
+import { IconButton, Menu, MenuOption, useTheme } from '@esmalley/react-material-ui';
 
 const PlayerAdditionalOptions = () => {
+  const theme = useTheme();
   const [anchor, setAnchor] = useState(null);
   const open = Boolean(anchor);
 
@@ -43,7 +45,7 @@ const PlayerAdditionalOptions = () => {
       <IconButton
         value="player-additional-options"
         onClick={handleOpen}
-        icon = {<TripleDotsIcon style = {{ fontSize: 24 }} />}
+        icon = {<TripleDotsIcon style = {{ fontSize: 24, color: Color.getTextColor(theme.color.onSurfaceVariant, theme.header.main) }} />}
       />
       <Menu
         anchor={anchor}

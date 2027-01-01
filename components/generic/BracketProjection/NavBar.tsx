@@ -2,19 +2,16 @@
 
 import { useAppSelector } from '@/redux/hooks';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Style } from '@esmalley/ts-utils';
-import { Tab, useTheme } from '@esmalley/react-material-ui';
+import NavBarBase, { navBarHeight } from '@/components/generic/NavBar';
 
-const getNavHeaderHeight = () => {
-  return 48;
-};
+const getNavHeaderHeight = () => navBarHeight;
 
 export { getNavHeaderHeight };
 
 const tabs = [
-  { value: 'bracket', title: 'Bracket' },
-  { value: 'bubble', title: 'Bubble' },
-  { value: 'field', title: 'Field' },
+  { value: 'bracket', label: 'Bracket' },
+  { value: 'bubble', label: 'Bubble' },
+  { value: 'field', label: 'Field' },
 ];
 
 /**
@@ -22,32 +19,13 @@ const tabs = [
  * clicked tab is loading, and reading it any sooner would not match the server's markup.
  */
 const NavBar = ({ view: serverView }: { view: string }) => {
-  const theme = useTheme();
   const navigation = useNavigation();
   const storeView = useAppSelector((state) => state.bracketReducer.view);
   const loadingView = useAppSelector((state) => state.bracketReducer.loadingView);
 
   const view = loadingView ? storeView : serverView;
-  const backgroundColor = theme.background.main;
 
-  return (
-    <div className = {Style.getStyleClassName({ ...Style.getNavBar(), backgroundColor })}>
-      {tabs.map(({ value, title }) => (
-        <Tab
-          key = {value}
-          value = {value}
-          title = {title}
-          selected = {value === view}
-          containerStyle = {{ backgroundColor }}
-          onClick = {() => {
-            if (value !== view) {
-              navigation.bracketView({ view: value });
-            }
-          }}
-        />
-      ))}
-    </div>
-  );
+  return <NavBarBase tabs = {tabs} selected = {view} onChange = {(value) => navigation.bracketView({ view: value })} />;
 };
 
 export default NavBar;

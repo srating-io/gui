@@ -2,12 +2,12 @@
 
 import { updateDataKey as updateDataKeyDisplay } from '@/redux/features/display-slice';
 import { InitialState as InitialStatePlayer, InitialStateKeys as InitialStateKeysPlayer, resetDataKey as resetDataKeyPlayer, reset as resetPlayer, setDataKey as setDataKeyPlayer } from '@/redux/features/player-slice';
-import { reset as resetCompare } from '@/redux/features/compare-slice';
-import { reset as resetCoach } from '@/redux/features/coach-slice';
-import { reset as resetConference } from '@/redux/features/conference-slice';
-import { reset as resetTeam } from '@/redux/features/team-slice';
+import { reset as resetCompare, setDataKey as setDataKeyCompare, InitialStateKeys as InitialStateKeysCompare, InitialState as InitialStateCompare } from '@/redux/features/compare-slice';
+import { reset as resetCoach, setDataKey as setDataKeyCoach, InitialStateKeys as InitialStateKeysCoach, InitialState as InitialStateCoach } from '@/redux/features/coach-slice';
+import { reset as resetConference, setDataKey as setDataKeyConference, InitialStateKeys as InitialStateKeysConference, InitialState as InitialStateConference } from '@/redux/features/conference-slice';
+import { reset as resetTeam, setDataKey as setDataKeyTeam, InitialStateKeys as InitialStateKeysTeam, InitialState as InitialStateTeam } from '@/redux/features/team-slice';
 import { reset as resetGames } from '@/redux/features/games-slice';
-import { reset as resetGame } from '@/redux/features/game-slice';
+import { reset as resetGame, setDataKey as setDataKeyGame, InitialStateKeys as InitialStateKeysGame, InitialState as InitialStateGame } from '@/redux/features/game-slice';
 import { reset as resetPicks, setDataKey as setDataKeyPicks, InitialStateKeys as InitialStateKeysPicks, InitialState as InitialStatePicks } from '@/redux/features/picks-slice';
 import { AppDispatch } from '@/redux/store';
 import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
@@ -48,6 +48,34 @@ class Navigation {
   }
 
   /**
+   * Switch something on the page the visitor is already on. `set` writes one key to that page's slice,
+   * which also writes the url.
+   */
+  private changeView(name: string, path: string, args: object, set: (key: string, value: unknown) => void, onRouter: null | undefined | (() => void)) {
+    if (!this.pathName.includes(path)) {
+      throw new Error(`${name} only usable when already navigated to ${path}`);
+    }
+
+    for (const key in args) {
+      set(key, args[key]);
+    }
+
+    // a subview belongs to the view it was picked on
+    if ('view' in args && !('subview' in args)) {
+      set('subview', null);
+    }
+
+    set('loadingView', true);
+
+    this.startTransition(() => {
+      this.router.replace(`${this.pathName}${window.location.search}`);
+      if (onRouter) {
+        onRouter();
+      }
+    });
+  }
+
+  /**
    * Navigate to a compare page,
    * reset the state to be fresh beforehand
    */
@@ -62,6 +90,15 @@ class Navigation {
         onRouter();
       }
     });
+  }
+
+  /**
+   * Navigate to something on a compare view. Must already be on compare view
+   */
+  public compareView<K extends InitialStateKeysCompare>(args: Pick<InitialStateCompare, K>, onRouter: null | undefined | (() => void) = null) {
+    this.changeView('compareView', '/compare', args, (key, value) => {
+      this.dispatch(setDataKeyCompare({ key: key as K, value: value as InitialStateCompare[K] }));
+    }, onRouter);
   }
 
   /**
@@ -138,6 +175,15 @@ class Navigation {
   }
 
   /**
+   * Navigate to something on a coach view. Must already be on coach view
+   */
+  public coachView<K extends InitialStateKeysCoach>(args: Pick<InitialStateCoach, K>, onRouter: null | undefined | (() => void) = null) {
+    this.changeView('coachView', '/coach/', args, (key, value) => {
+      this.dispatch(setDataKeyCoach({ key: key as K, value: value as InitialStateCoach[K] }));
+    }, onRouter);
+  }
+
+  /**
    * Navigate to a conference page,
    * reset the state to be fresh beforehand
    */
@@ -152,6 +198,15 @@ class Navigation {
         onRouter();
       }
     });
+  }
+
+  /**
+   * Navigate to something on a conference view. Must already be on conference view
+   */
+  public conferenceView<K extends InitialStateKeysConference>(args: Pick<InitialStateConference, K>, onRouter: null | undefined | (() => void) = null) {
+    this.changeView('conferenceView', '/conference/', args, (key, value) => {
+      this.dispatch(setDataKeyConference({ key: key as K, value: value as InitialStateConference[K] }));
+    }, onRouter);
   }
 
   /**
@@ -172,6 +227,15 @@ class Navigation {
   }
 
   /**
+   * Navigate to something on a team view. Must already be on team view
+   */
+  public teamView<K extends InitialStateKeysTeam>(args: Pick<InitialStateTeam, K>, onRouter: null | undefined | (() => void) = null) {
+    this.changeView('teamView', '/team/', args, (key, value) => {
+      this.dispatch(setDataKeyTeam({ key: key as K, value: value as InitialStateTeam[K] }));
+    }, onRouter);
+  }
+
+  /**
    * Navigate to a singular game page (/sports/games/abc),
    * reset the state to be fresh beforehand
    */
@@ -186,6 +250,15 @@ class Navigation {
         onRouter();
       }
     });
+  }
+
+  /**
+   * Navigate to something on a game view. Must already be on game view
+   */
+  public gameView<K extends InitialStateKeysGame>(args: Pick<InitialStateGame, K>, onRouter: null | undefined | (() => void) = null) {
+    this.changeView('gameView', '/games/', args, (key, value) => {
+      this.dispatch(setDataKeyGame({ key: key as K, value: value as InitialStateGame[K] }));
+    }, onRouter);
   }
 
   /**
