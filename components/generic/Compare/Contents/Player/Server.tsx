@@ -1,6 +1,7 @@
 'use server';
 
 import { Client } from '@/components/generic/Compare/Contents/Player/Client';
+import HeadToHead from '@/components/generic/Compare/Contents/Player/HeadToHead';
 import { useServerAPI } from '@/components/serverAPI';
 
 const Server = async ({ organization_id, division_id, home_team_id, away_team_id, season }) => {
@@ -32,6 +33,7 @@ const Server = async ({ organization_id, division_id, home_team_id, away_team_id
 
   return (
     <>
+      <HeadToHead player_statistic_rankings = {player_statistic_rankings} players = {players} />
       <Client player_statistic_rankings = {player_statistic_rankings} players = {players} player_team_seasons = {player_team_seasons} />
     </>
   );

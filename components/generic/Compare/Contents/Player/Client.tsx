@@ -2,11 +2,9 @@
 
 import React, { useState } from 'react';
 
-import { useAppSelector } from '@/redux/hooks';
-import { getHeaderHeight } from '../../Header/ClientWrapper';
-import { getNavHeaderHeight } from '../../NavBar';
-import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
-import { headerBarHeight } from '@/components/generic/Header';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { setDataKey } from '@/redux/features/compare-slice';
+import { getPositionGroup, PositionGroup } from './positions';
 import RankTable from '@/components/generic/RankTable';
 import HelperTeam from '@/components/helpers/Team';
 import Url from '@/components/helpers/Url';
@@ -15,7 +13,7 @@ import TableColumns from '@/components/helpers/TableColumns';
 import ClassSpan from '@/components/generic/ClassSpan';
 import { Objector } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Chip, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
+import { Chip, Typography } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
 
 
@@ -30,26 +28,6 @@ const Contents = ({ children }): React.JSX.Element => {
   );
 };
 
-
-const ClientSkeleton = () => {
-  const theme = useTheme();
-  const paddingTop = getHeaderHeight() + getNavHeaderHeight();
-
-  const heightToRemove = paddingTop + footerNavigationHeight + headerBarHeight + 120;
-  return (
-    <Contents>
-      <div style = {{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: `calc(100vh - ${heightToRemove}px)`,
-      }}>
-        <LinearProgress color = {theme.secondary.main} containerStyle={{ width: '50%' }} />
-      </div>
-    </Contents>
-  );
-};
 
 /**
  * Both teams' players in one table per position. The game matchup reuses it, so the compare page's
@@ -90,6 +68,7 @@ const Client = (
   const topPlayersOnly = topPlayersOnlyProp ?? compareTopPlayersOnly;
 
   const navigation = useNavigation();
+  const dispatch = useAppDispatch();
 
   // useEffect(() => {
   //   console.timeEnd('Player.Client')
@@ -102,42 +81,16 @@ const Client = (
     player_id_x_player_team_season[row.player_id] = row;
   }
 
-  const guards: string[] = [];
-  const forwards: string[] = [];
-  const centers: string[] = [];
-  const passing: string[] = [];
-  const rushing: string[] = [];
-  const receiving: string[] = [];
+  const groups: {[group in PositionGroup]?: string[]} = {};
   let topPlayers: string[] = [];
   const player_id_x_stats = {};
   const team_id_x_stats = {};
 
   for (const player_id in players) {
-    const player = players[player_id];
+    const group = getPositionGroup(players[player_id].position, organization_id);
 
-    if (player.position === 'F') {
-      forwards.push(player_id);
-    }
-    if (player.position === 'C') {
-      centers.push(player_id);
-    }
-    if (player.position === 'G') {
-      guards.push(player_id);
-    }
-    if (player.position === 'QB') {
-      passing.push(player_id);
-    }
-    if (
-      player.position === 'FB' ||
-      player.position === 'RB'
-    ) {
-      rushing.push(player_id);
-    }
-    if (
-      player.position === 'TE' ||
-      player.position === 'WR'
-    ) {
-      receiving.push(player_id);
+    if (group) {
+      (groups[group] ??= []).push(player_id);
     }
   }
 
@@ -252,7 +205,31 @@ const Client = (
     );
   }
 
-  const getTable = (player_ids, position) => {
+  // the game page decides this for itself, and has no chip for it
+  if (topPlayersOnlyProp === undefined && organization_id !== Organization.getCFBID()) {
+    statDisplayChips.push(
+      <Chip
+        key = 'top-players'
+        style = {{ margin: '5px 5px 10px 20px' }}
+        filled = {topPlayersOnly}
+        value = 'top-players'
+        onClick = {() => { dispatch(setDataKey({ key: 'topPlayersOnly', value: !topPlayersOnly })); }}
+        title = 'Top players'
+      />,
+    );
+  }
+
+  const sections: { group: PositionGroup; title: string; columns: string }[] = [
+    { group: 'guards', title: 'Guards', columns: 'all' },
+    { group: 'forwards', title: 'Forwards', columns: 'all' },
+    { group: 'centers', title: 'Centers', columns: 'all' },
+    { group: 'other', title: 'Other', columns: 'all' },
+    { group: 'passing', title: 'Passing', columns: 'passing' },
+    { group: 'rushing', title: 'Rushing', columns: 'rushing' },
+    { group: 'receiving', title: 'Receiving', columns: 'receiving' },
+  ];
+
+  const getRows = (player_ids) => {
     const rows: Basketball.PlayerStatisticRanking[] | Football.PlayerStatisticRanking[] = [];
 
     for (let i = 0; i < player_ids.length; i++) {
@@ -286,6 +263,10 @@ const Client = (
       }
     }
 
+    return rows;
+  };
+
+  const getTable = (player_ids, position) => {
     let defaultSortOrderBy = 'minutes_per_game';
 
     if (Organization.getCFBID() === organization_id) {
@@ -294,7 +275,7 @@ const Client = (
 
     return (
       <RankTable
-        rows={rows}
+        rows={getRows(player_ids)}
         columns={headCells}
         displayColumns={getColumns(position)}
         rowKey = 'player_id'
@@ -311,7 +292,7 @@ const Client = (
   // console.timeEnd('Player.Client.logic')
   return (
     <Contents>
-      <div style = {{ display: 'flex', justifyContent: 'center' }}>
+      <div style = {{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
         {statDisplayChips}
       </div>
       {
@@ -320,59 +301,24 @@ const Client = (
             <Typography type='h6'>Each team top 6 MPG</Typography>
             {getTable(topPlayers, 'all')}
           </> :
-          <>
-            {
-            guards.length ?
-              <>
-              <Typography type='h6'>Guards</Typography>
-              {getTable(guards, 'all')}
-              </>
-              : ''
+          sections.map(({ group, title, columns }) => {
+            const player_ids = groups[group];
+
+            // mostly players who have not been on the floor, so there is often nobody to list
+            if (group === 'other' && !getRows(player_ids || []).length) {
+              return '';
             }
-            {
-            forwards.length ?
-              <>
-              <Typography type='h6'>Forwards</Typography>
-              {getTable(forwards, 'all')}
-              </>
-              : ''
-            }
-            {
-            centers.length ?
-              <>
-              <Typography type='h6'>Centers</Typography>
-              {getTable(centers, 'all')}
-              </>
-              : ''
-            }
-            {
-            passing.length ?
-              <>
-              <Typography type='h6'>Passing</Typography>
-              {getTable(passing, 'passing')}
-              </>
-              : ''
-            }
-            {
-            rushing.length ?
-              <>
-              <Typography type='h6'>Rushing</Typography>
-              {getTable(rushing, 'rushing')}
-              </>
-              : ''
-            }
-            {
-            receiving.length ?
-              <>
-              <Typography type='h6'>Receiving</Typography>
-              {getTable(receiving, 'receiving')}
-              </>
-              : ''
-            }
-          </>
+
+            return player_ids ?
+              <React.Fragment key = {group}>
+                <Typography type='h6'>{title}</Typography>
+                {getTable(player_ids, columns)}
+              </React.Fragment>
+              : '';
+          })
       }
     </Contents>
   );
 };
 
-export { Client, ClientSkeleton };
+export { Client };
