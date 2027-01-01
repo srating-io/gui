@@ -16,6 +16,8 @@ type InitialState = {
   view: string | null,
   subview: string | null,
   season: number,
+  /** The side the next search pick replaces once both have a team. */
+  next_search: 'home' | 'away' | null,
   hideLowerBench: boolean,
   topPlayersOnly: boolean,
   predictions: object,
@@ -66,6 +68,7 @@ stateController.setInitialState({
   view: 'team',
   subview: null,
   season: 0,
+  next_search: null,
   hideLowerBench: true,
   topPlayersOnly: false,
   predictions: {},

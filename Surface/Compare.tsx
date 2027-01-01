@@ -216,7 +216,7 @@ class Compare extends Surface {
         view = {current.view}
         subview = {current.subview}
       >
-        <HeaderClientWrapper organization_id = {organization_id}>
+        <HeaderClientWrapper organization_id = {organization_id} division_id = {division_id} hasTeams = {Boolean(home_team_id && away_team_id)}>
           <HeaderClient organization_id = {organization_id} division_id = {division_id} initial = {initial} />
         </HeaderClientWrapper>
         <NavBar organization_id = {organization_id} view = {current.view} initial = {initial} />

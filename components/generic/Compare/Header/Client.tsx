@@ -1,18 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import HelperTeam from '@/components/helpers/Team';
 import Url from '@/components/helpers/Url';
 import Organization from '@/components/helpers/Organization';
 import General from '@/components/helpers/General';
 import { getBreakPoint } from '@/components/generic/Compare/Header/ClientWrapper';
-import TeamPicker from './TeamPicker';
 import useCompareURL from '../useCompareURL';
 import useSelection, { CompareSelection } from '../useSelection';
 import { useAppSelector } from '@/redux/hooks';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import EditIcon from '@esmalley/react-material-icons/Edit';
 import HighlightOffIcon from '@esmalley/react-material-icons/HighlightOff';
 import SwapHorizIcon from '@esmalley/react-material-icons/SwapHoriz';
 import { Color } from '@esmalley/ts-utils';
@@ -24,7 +20,7 @@ const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', textOverflow: 'ell
 
 /**
  * `initial` is what the server loaded. The store is only seeded once the page is in the browser, so
- * it stands in until then, and the first paint has the teams rather than two empty searches.
+ * it stands in until then, and the first paint has the teams rather than two empty sides.
  */
 const Client = (
   { organization_id, division_id, initial }:
@@ -36,9 +32,6 @@ const Client = (
   const { width } = useWindowDimensions();
   const narrow = width < getBreakPoint();
 
-  // the side whose team is being changed
-  const [editing, setEditing] = useState<Side | null>(null);
-
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
   const conferences = useAppSelector((state) => state.dictionaryReducer.conference);
   const displayRank = useAppSelector((state) => state.displayReducer.rank);
@@ -48,11 +41,6 @@ const Client = (
 
   const path = Organization.getPath({ organizations, organization_id });
   const numberOfTeams = Organization.getNumberOfTeams({ organization_id, division_id, season });
-
-  // a back button can change the teams from under an open search
-  useEffect(() => {
-    setEditing(null);
-  }, [home_team_id, away_team_id]);
 
   const handleSwap = () => {
     updateURL({
@@ -89,26 +77,14 @@ const Client = (
       headerText = 'Neutral';
     }
 
-    const buttonStyle = { width: 28, height: 28 };
-
-    const buttons = (
-      <div style = {{ display: 'flex', flexShrink: 0, flexDirection: narrow ? 'column' : 'row' }}>
-        <Tooltip onClickRemove text = 'Change team'>
-          <IconButton
-            aria-label = {`Change ${headerText.toLowerCase()} team`}
-            value = {`change-${side}`}
-            containerStyle = {buttonStyle}
-            onClick = {() => { setEditing(side); }}
-            icon = {<EditIcon style = {{ fontSize: 18 }} />}
-          />
-        </Tooltip>
+    const button = (
+      <div style = {{ flexShrink: 0 }}>
         <Tooltip onClickRemove text = 'Remove team'>
           <IconButton
             aria-label = {`Remove ${headerText.toLowerCase()} team`}
             value = {`remove-${side}`}
-            containerStyle = {buttonStyle}
             onClick = {() => { handleRemove(side); }}
-            icon = {<HighlightOffIcon style = {{ fontSize: 18, color: theme.error.main }} />}
+            icon = {<HighlightOffIcon style = {{ fontSize: 24, color: theme.error.main }} />}
           />
         </Tooltip>
       </div>
@@ -116,7 +92,7 @@ const Client = (
 
     return (
       <div style = {{ display: 'flex', alignItems: 'center', gap: 4, justifyContent: isHome ? 'flex-end' : 'flex-start' }}>
-        {isHome ? buttons : ''}
+        {isHome ? button : ''}
         <div style = {{ minWidth: 0 }}>
           <Typography type = 'overline' style = {{ ...align, lineHeight: 'initial', color: theme.text.secondary }}>{headerText}</Typography>
           <Typography type = 'h6' style = {{ ...align, ...ellipsis }}>
@@ -130,26 +106,19 @@ const Client = (
             {coach ? getLink(`${coach.first_name.charAt(0)}. ${coach.last_name}`, coachHref, () => { navigation.coach(coachHref); }) : ''}
           </Typography>
         </div>
-        {isHome ? '' : buttons}
+        {isHome ? '' : button}
       </div>
     );
   };
 
   const getSide = (side: Side) => {
     const team_id = side === 'home' ? home_team_id : away_team_id;
-    const other_team_id = side === 'home' ? away_team_id : home_team_id;
 
-    if (!team_id || editing === side) {
+    if (!team_id) {
       return (
-        <TeamPicker
-          key = {side}
-          organization_id = {organization_id}
-          division_id = {division_id}
-          side = {side}
-          other_team_id = {other_team_id}
-          onPick = {() => { setEditing(null); }}
-          onCancel = {team_id ? () => { setEditing(null); } : undefined}
-        />
+        <Typography type = 'body1' style = {{ textAlign: side === 'home' ? 'right' : 'left' }}>
+          {side === 'home' ? 'Pick a home team' : 'Pick an away team'}
+        </Typography>
       );
     }
 
