@@ -98,6 +98,7 @@ const Chart = (
                   dataKey={line.dataKey}
                   stroke={line.stroke}
                   strokeWidth={line.strokeWidth}
+                  strokeDasharray={line.strokeDasharray}
                   dot={line.dot}
                   connectNulls={line.connectNulls}
                   unit={line.unit}
