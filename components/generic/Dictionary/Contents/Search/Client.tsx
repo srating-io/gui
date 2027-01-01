@@ -155,8 +155,7 @@ const Search = ({ table }: { table?: string }) => {
     return view.matches(row, search.toLowerCase());
   });
 
-  const { height, width } = useWindowDimensions();
-  const topBarHeight = width < 600 ? 56 : headerBarHeight;
+  const { height } = useWindowDimensions();
   const headerHeight = getHeaderHeight();
   const footerHeight = footerNavigationHeight;
   const containerPaddingTop = table ? 20 : 0;
@@ -165,7 +164,7 @@ const Search = ({ table }: { table?: string }) => {
   const searchBarMarginBottom = 16;
   const buffer = 8;
 
-  const totalOffset = topBarHeight + headerHeight + footerHeight + containerPaddingTop + containerPaddingBottom + searchBarHeight + searchBarMarginBottom + buffer;
+  const totalOffset = headerBarHeight + headerHeight + footerHeight + containerPaddingTop + containerPaddingBottom + searchBarHeight + searchBarMarginBottom + buffer;
 
   const availableHeight = height > 0 ? Math.max(height - totalOffset, 200) : undefined;
 
@@ -187,7 +186,7 @@ const Search = ({ table }: { table?: string }) => {
 
   const searchWrapperStyle: React.CSSProperties = {
     position: 'sticky',
-    top: topBarHeight + headerHeight,
+    top: headerBarHeight + headerHeight,
     zIndex: 10,
     backgroundColor: theme.background.main,
     paddingBottom: `${searchBarMarginBottom}px`,

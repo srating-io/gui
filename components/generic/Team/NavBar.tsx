@@ -12,7 +12,7 @@ import { Tab, useTheme } from '@esmalley/react-material-ui';
 
 
 const getNavHeaderHeight = () => {
-  return 42;
+  return 48;
 };
 
 export { getNavHeaderHeight };
@@ -46,7 +46,7 @@ const NavBar = ({ view: serverView, staff = false }: { view?: string; staff?: bo
     staff: 'Staff',
   };
 
-  const backgroundColor = theme.header.main;
+  const backgroundColor = theme.background.main;
 
   const handleTabClick = (e, value) => {
     const newView = value;

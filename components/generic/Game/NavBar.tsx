@@ -78,7 +78,7 @@ const NavBar = () => {
     subTabOrder = game.organization_id === Organization.getCBBID() ? ['team', 'player', 'scouting', 'info'] : ['team', 'player', 'info'];
   }
 
-  const backgroundColor = theme.header.main;
+  const backgroundColor = theme.background.main;
 
   const handleTabClick = (e, value) => {
     const newView = value;

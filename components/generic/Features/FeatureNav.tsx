@@ -34,11 +34,10 @@ const FeatureNav = () => {
 
   const barStyle = {
     position: 'sticky',
-    top: 56,
+    top: headerBarHeight,
     zIndex: 1100,
     backgroundColor: theme.background.main,
     borderBottom: `1px solid ${theme.grey[theme.mode === 'dark' ? 800 : 400]}`,
-    '@media (min-width: 600px)': { top: headerBarHeight },
   };
 
   const listStyle = {

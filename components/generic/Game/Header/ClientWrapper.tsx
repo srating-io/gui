@@ -5,6 +5,7 @@ import Url from '@/components/helpers/Url';
 import HelperTeam from '@/components/helpers/Team';
 import { useAppSelector } from '@/redux/hooks';
 import BackButton from '@/components/generic/BackButton';
+import { headerBarHeight } from '@/components/generic/Header';
 import Pin from '@/components/generic/Pin';
 import EntityOptions from '@/components/generic/EntityOptions';
 import Rank from './Rank';
@@ -28,17 +29,7 @@ const getHeaderHeight = () => {
   return 120;
 };
 
-const getMarginTop = () => {
-  const { width } = useWindowDimensions();
-
-  let margin = 64;
-
-  if (width < 600) {
-    margin = 56;
-  }
-
-  return margin;
-};
+const getMarginTop = () => headerBarHeight;
 
 export { getHeaderHeight, getMarginTop, getBreakPoint };
 

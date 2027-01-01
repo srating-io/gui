@@ -246,8 +246,7 @@ const Client = (
   // ContentsWrapper holds this view back until the slice holds this league, so the group is ours
   const showDateBar = hasSurvivorDateBar(fantasy_group, seasonDates);
 
-  // Hangs under the group nav bar, which sits at the header margin. getMarginTop reads the window,
-  // so it is a hook -- it cannot be called from the branch below.
+  // Hangs under the group nav bar, which sits at the header margin
   const dateBarTop = getMarginTop() + getNavHeaderHeight();
 
   // Open on the one still accepting a selection, since that is the only one anyone can act on.

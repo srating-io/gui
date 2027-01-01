@@ -88,13 +88,12 @@ const Layout = (
     flex: '0 0 auto',
     width: open ? '100%' : 'auto',
     position: 'sticky',
-    ...getSticky(56),
+    ...getSticky(headerBarHeight),
     overflowY: 'auto',
     // Opaque, or the article scrolls through the sidebar behind it.
     backgroundColor: theme.background.main,
     zIndex: 1,
     paddingBottom: 5,
-    '@media (min-width: 600px)': getSticky(headerBarHeight),
     [wide]: { width: 'auto', flex: open === false ? '0 0 auto' : `0 0 ${railWidth}px` },
   };
 

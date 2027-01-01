@@ -11,6 +11,7 @@ import CalendarViewWeekIcon from '@esmalley/react-material-icons/CalendarViewWee
 import ViewDayIcon from '@esmalley/react-material-icons/ViewDay';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { headerBarHeight } from '@/components/generic/Header';
 import { useScrollContext } from '@/contexts/scrollContext';
 import { useAppDispatch } from '@/redux/hooks';
 import { updateGameSort } from '@/redux/features/favorite-slice';
@@ -18,21 +19,13 @@ import { setLoading } from '@/redux/features/loading-slice';
 import { setDataKey } from '@/redux/features/games-slice';
 import Week, { CFBWeek } from '@/components/helpers/Week';
 import { Color, Dates, Style } from '@esmalley/ts-utils';
-import { Calendar, IconButton, Plane, Tooltip, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { Calendar, IconButton, Plane, Tooltip, useTheme } from '@esmalley/react-material-ui';
 
 const getBreakPoint: () => number = () => {
   return 600;
 };
 
-const getMarginTop: () => number = () => {
-  const { width } = useWindowDimensions();
-
-  if (width <= getBreakPoint()) {
-    return 56;
-  }
-
-  return 64;
-};
+const getMarginTop: () => number = () => headerBarHeight;
 
 const getDateBarHeight: () => number = () => {
   return 40;

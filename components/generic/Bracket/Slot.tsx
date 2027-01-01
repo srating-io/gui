@@ -107,7 +107,7 @@ const Slot = (
 
   const openMatchup = getMatchup();
   const compareButton = openMatchup ? (
-    <IconButton icon = {<QueryStatsIcon style = {{ fontSize: 18 }} />} value = 'view-matchup' aria-label = 'Compare these teams' onClick = {openMatchup} />
+    <IconButton icon = {<QueryStatsIcon style = {{ fontSize: 18 }} />} value = 'view-matchup' aria-label = 'Compare these teams' containerStyle = {{ width: 24, height: 24 }} onClick = {openMatchup} />
   ) : null;
 
   // a stub out of the feeder's card, then down (or up) its side to the middle of the pair
