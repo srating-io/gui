@@ -3,11 +3,12 @@
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
 import Organization from '@/components/helpers/Organization';
+import Radar from '@/components/helpers/Radar';
 import { getNavHeaderHeight } from '../../NavBar';
 import { getSubNavHeaderHeight } from '../../SubNavbar';
 import RankSpan from '@/components/generic/RankSpan';
 import TableColumns from '@/components/helpers/TableColumns';
-import { ChartPercentileRadar, RadarSpoke } from '@/components/generic/Chart';
+import { ChartPercentileRadar } from '@/components/generic/Chart';
 import AdditionalOptions from '../../AdditionalOptions';
 import { formatNet, getNetColor } from '@/components/generic/Team/Contents/Staff/shared';
 import { useAppSelector } from '@/redux/hooks';
@@ -186,65 +187,6 @@ const Client = (
 
   const sections = getSections();
 
-  /**
-   * The handful of measures that describe what kind of player this is rather than how much of the
-   * box score they filled: scoring, creating, finishing, and the two ends of defence.
-   *
-   * Every key here has to be one where the ranking runs best-first, because that is the only thing
-   * the percentile below knows how to read. That is not true of every column the app carries:
-   * `turnover_percentage` is ranked `sort: 'higher'`, so rank 1 is the most turnover-prone player
-   * in the league, and plotting it put the loosest handler on the outer ring. It is left out for
-   * that reason - check a column's `sort` against which end is actually good before adding it.
-   */
-  const getRadarKeys = () => {
-    if (Organization.isCFB()) {
-      return [
-        'adjusted_passing_rating',
-        'passing_completion_percentage',
-        'passing_yards_per_attempt',
-        'rushing_yards_per_attempt',
-        'receiving_yards_per_reception',
-        'passing_touchdowns_per_game',
-      ];
-    }
-
-    return [
-      'points_per_game',
-      'true_shooting_percentage',
-      'assist_percentage',
-      'total_rebound_percentage',
-      'steal_percentage',
-      'block_percentage',
-    ];
-  };
-
-  const getRadarSpokes = (): RadarSpoke[] => {
-    const spokes: RadarSpoke[] = [];
-
-    for (const key of getRadarKeys()) {
-      const column = columns[key];
-      const rank = player_statistic_ranking[`${key}_rank`];
-
-      if (!column || !rank || !(key in player_statistic_ranking) || !maxPlayers || maxPlayers < 2) {
-        continue;
-      }
-
-      // rank 1 is the best on every measure listed above, including the ones where the good
-      // direction is down, so the percentile needs no per-stat knowledge of which way is better
-      const percentile = (1 - ((Math.min(rank, maxPlayers) - 1) / (maxPlayers - 1))) * 100;
-
-      spokes.push({
-        key,
-        label: column.getAltLabel ? column.getAltLabel() : column.getLabel(),
-        percentile,
-        rank,
-        detail: `${player_statistic_ranking[key]}`,
-      });
-    }
-
-    return spokes;
-  };
-
   /** Left out without a score, where a 0 would read as an average player. No rank: it compares teammates. */
   const getImpactBlock = () => {
     if (!player_impact || !player_impact.player_id) {
@@ -288,7 +230,7 @@ const Client = (
 
   // three spokes is the least that encloses an area, so below that the radar draws nothing - and
   // the rule under it is held back too, rather than left behind as a bare line
-  const radarSpokes = getRadarSpokes();
+  const radarSpokes = Radar.getSpokes({ organization_id, columns, stats: player_statistic_ranking });
 
   return (
     <Contents>

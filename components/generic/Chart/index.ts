@@ -44,7 +44,7 @@ export type { CalibrationPoint } from './Calibration';
 export type { SequenceCell } from './SequenceStrip';
 export type { DivergingBar } from './DivergingBars';
 export type { DumbbellRow } from './Dumbbell';
-export type { RadarSpoke } from './PercentileRadar';
+export type { RadarPlayer, RadarSpoke } from './PercentileRadar';
 export type { ResidualPoint } from './Residual';
 export type { CorrelationMeasure } from './CorrelationMatrix';
 export type { InactiveSeries } from './useInactiveSeries';

@@ -21,6 +21,13 @@ export type RadarSpoke = {
   detail: string;
 };
 
+/** One of two players drawn on the same ring, in a color the caller picks. */
+export type RadarPlayer = {
+  name: string;
+  color: string;
+  spokes: RadarSpoke[];
+};
+
 /**
  * A player's skills as percentiles, on one loop.
  *
@@ -37,28 +44,49 @@ export type RadarSpoke = {
  * shape is drawn from. A percentile is the right thing to plot, because every spoke has to share
  * one ring, and the wrong thing to read: "95th" and "262nd of 5634" are the same fact, and only
  * one of them carries its denominator.
+ *
+ * `versus` draws two players instead, on the spokes both have. The list gives way to a legend then,
+ * since a caller holding two players up against each other prints the numbers in its own rows.
  */
 const ChartPercentileRadar = (
   {
-    spokes,
+    spokes = [],
     max,
     title,
     height = 300,
     caption,
+    versus,
   }:
   {
-    spokes: RadarSpoke[];
+    spokes?: RadarSpoke[];
     /** Number of ranked players; the denominator every rank beside the shape is measured against. */
     max: number;
     title?: string;
     height?: number;
     caption?: string;
+    versus?: [RadarPlayer, RadarPlayer];
   },
 ) => {
   const theme = useTheme();
   const palette = getChartPalette(theme);
 
-  const usable = spokes.filter((spoke) => Number.isFinite(spoke.percentile));
+  const other = versus ? versus[1].spokes : [];
+  const usable = (versus ? versus[0].spokes : spokes)
+    .filter((spoke) => Number.isFinite(spoke.percentile))
+    .map((spoke) => ({ ...spoke, other: other.find((row) => row.key === spoke.key) }))
+    .filter((spoke) => !versus || (spoke.other && Number.isFinite(spoke.other.percentile)));
+
+  // the second player's figures ride along on the first one's row
+  const getSpoke = (row: object, dataKey: unknown): RadarSpoke => (
+    dataKey === 'percentile' ? row as RadarSpoke : (row as { other: RadarSpoke }).other
+  );
+
+  const shapes = versus ?
+    [
+      { name: versus[0].name, color: versus[0].color, dataKey: 'percentile' },
+      { name: versus[1].name, color: versus[1].color, dataKey: 'other.percentile' },
+    ] :
+    [{ name: 'Percentile', color: palette.series(0), dataKey: 'percentile' }];
 
   // three spokes is the least that encloses an area; below that the shape means nothing
   if (usable.length < 3) {
@@ -73,7 +101,8 @@ const ChartPercentileRadar = (
           <ResponsiveContainer width = '100%' height = '100%'>
             <RadarChart data = {usable} outerRadius = '72%'>
               <PolarGrid stroke = {palette.grid} />
-              <PolarAngleAxis dataKey = 'label' tick = {{ fill: palette.ink.secondary, fontSize: 11 }} />
+              {/* keyed on the stat, since two with the same short label would leave the shape undrawn */}
+              <PolarAngleAxis dataKey = 'key' tickFormatter = {(key) => usable.find((spoke) => spoke.key === key)?.label || ''} tick = {{ fill: palette.ink.secondary, fontSize: 11 }} />
               {/* the ring is always the whole league, so two players' shapes are drawn on the same
                   frame and can be held side by side */}
               <PolarRadiusAxis domain = {[0, 100]} tick = {false} axisLine = {false} />
@@ -81,36 +110,50 @@ const ChartPercentileRadar = (
                 content = {
                   <ChartTooltip
                     formatLabel = {(row) => (row as RadarSpoke).label}
-                    formatValue = {(entry, row) => `${(row as RadarSpoke).detail} · ${Numbers.formatOrdinal(Math.round(Number(entry.value)))} pct`}
+                    formatValue = {(entry, row) => `${getSpoke(row, entry.dataKey).detail} · ${Numbers.formatOrdinal(Math.round(Number(entry.value)))} pct`}
                   />
                 }
               />
-              <Radar
-                name = 'Percentile'
-                dataKey = 'percentile'
-                stroke = {palette.series(0)}
-                strokeWidth = {2}
-                fill = {palette.series(0)}
-                fillOpacity = {0.35}
-                isAnimationActive = {false}
-              />
+              {shapes.map((shape) => (
+                <Radar
+                  key = {shape.dataKey}
+                  name = {shape.name}
+                  dataKey = {shape.dataKey}
+                  stroke = {shape.color}
+                  strokeWidth = {2}
+                  fill = {shape.color}
+                  fillOpacity = {versus ? 0.2 : 0.35}
+                  isAnimationActive = {false}
+                />
+              ))}
             </RadarChart>
           </ResponsiveContainer>
         </div>
-        {/* the table view the shape is not a substitute for */}
-        <div style = {{ flex: '1 1 220px', minWidth: 200, padding: '0px 10px' }}>
-          {usable.map((spoke) => (
-            <div key = {spoke.key} style = {{
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2px 0px',
-            }}>
-              <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{spoke.label}</Typography>
-              <div style = {{ display: 'flex', alignItems: 'center' }}>
-                <Typography type = 'caption'>{spoke.detail}</Typography>
-                <RankSpan rank = {spoke.rank} max = {max} useOrdinal = {true} />
-              </div>
+        {
+          versus ?
+            <div style = {{ flex: '1 1 100%', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 16 }}>
+              {shapes.map((shape) => (
+                <div key = {shape.dataKey} style = {{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style = {{ width: 10, height: 10, borderRadius: 2, backgroundColor: shape.color }} />
+                  <Typography type = 'caption'>{shape.name}</Typography>
+                </div>
+              ))}
+            </div> :
+            // the table view the shape is not a substitute for
+            <div style = {{ flex: '1 1 220px', minWidth: 200, padding: '0px 10px' }}>
+              {usable.map((spoke) => (
+                <div key = {spoke.key} style = {{
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2px 0px',
+                }}>
+                  <Typography type = 'caption' style = {{ color: theme.text.secondary }}>{spoke.label}</Typography>
+                  <div style = {{ display: 'flex', alignItems: 'center' }}>
+                    <Typography type = 'caption'>{spoke.detail}</Typography>
+                    <RankSpan rank = {spoke.rank} max = {max} useOrdinal = {true} />
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+        }
       </div>
       {
         caption ?
