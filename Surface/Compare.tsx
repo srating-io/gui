@@ -11,30 +11,26 @@ import HeaderClient from '@/components/generic/Compare/Header/Client';
 import NavBar from '@/components/generic/Compare/NavBar';
 import Splash from '@/components/generic/Compare/Splash';
 
-import TeamClientWrapper from '@/components/generic/Compare/Contents/Team/ClientWrapper';
 import TeamServer from '@/components/generic/Compare/Contents/Team/Server';
-import { ClientSkeleton as TeamClientSkeleton } from '@/components/generic/Compare/Contents/Team/Client';
-
-import PlayerClientWrapper from '@/components/generic/Compare/Contents/Player/ClientWrapper';
 import PlayerServer from '@/components/generic/Compare/Contents/Player/Server';
-import { ClientSkeleton as PlayerClientSkeleton } from '@/components/generic/Compare/Contents/Player/Client';
+import TrendsServer from '@/components/generic/Compare/Contents/Trends/Server';
+import ScoutingServer from '@/components/generic/Compare/Contents/Scouting/Server';
+import HistoryServer from '@/components/generic/Compare/Contents/History/Server';
 
-import StatCompareClientWrapper from '@/components/generic/Compare/Contents/Trends/StatCompare/ClientWrapper';
-import StatCompareServer from '@/components/generic/Compare/Contents/Trends/StatCompare/Server';
-import { ClientSkeleton as StatCompareClientSkeleton } from '@/components/generic/Compare/Contents/Trends/StatCompare/Client';
-
-import PreviousMatchupsClientWrapper from '@/components/generic/Compare/Contents/Trends/PreviousMatchups/ClientWrapper';
-import PreviousMatchupsServer from '@/components/generic/Compare/Contents/Trends/PreviousMatchups/Server';
-import { ClientSkeleton as PreviousMatchupsClientSkeleton } from '@/components/generic/Compare/Contents/Trends/PreviousMatchups/Client';
-
-import PredictionLoader from '@/components/generic/Compare/Contents/Team/PredictionLoader';
+import { resolveView } from '@/components/generic/Compare/views';
+import Loading from '@/components/generic/Compare/Loading';
+import PredictionLoader from '@/components/generic/Compare/PredictionLoader';
 import ContentsWrapper from '@/components/generic/Compare/ContentsWrapper';
 import ReduxWrapper from '@/components/generic/Compare/ReduxWrapper';
 import Surface from '../Surface';
 import { General, Team } from '@srating-io/types';
 
 
-
+type CompareData = {
+  teams: {[team_id: string]: Team.loadTeamResults};
+  team_id_x_coach: {[team_id: string]: General.Coach};
+  seasons: number[];
+};
 
 export type getDecorateCompare = {
   home_team_id?: string;
@@ -72,47 +68,98 @@ class Compare extends Surface {
   }
 
 
-  async getData({ season, home_team_id, away_team_id }: {season: number; home_team_id: string | undefined; away_team_id: string | undefined;}): Promise<{[team_id: string]: Team.loadTeamResults}> {
+  /**
+   * What the header needs: each team, its coach that season, and the seasons both have played.
+   */
+  async getData({ season, team_ids }: { season: number; team_ids: string[]; }): Promise<CompareData> {
     const revalidateSeconds = 60 * 60 * 2; // 2 hours
 
     const organization_id = this.getOrganizationID();
     const division_id = this.getDivisionID();
 
-    const teams = {};
+    // an empty list would read every row
+    if (!team_ids.length) {
+      return { teams: {}, team_id_x_coach: {}, seasons: [] };
+    }
 
-    if (home_team_id) {
-      const homeTeam: Team.loadTeamResults = await useServerAPI({
+    const [loadedTeams, team_season_conferences, coach_team_seasons]: [Team.loadTeamResults[], General.TeamSeasonConferences, General.CoachTeamSeasons] = await Promise.all([
+      Promise.all(team_ids.map((team_id) => useServerAPI({
         class: 'team',
         function: 'loadTeam',
         arguments: {
           organization_id,
           division_id,
-          team_id: home_team_id,
+          team_id,
           season,
         },
         cache: revalidateSeconds,
-      });
-
-      teams[home_team_id] = homeTeam;
-    }
-
-    if (away_team_id) {
-      const awayTeam: Team.loadTeamResults = await useServerAPI({
-        class: 'team',
-        function: 'loadTeam',
+      }))),
+      useServerAPI({
+        class: 'team_season_conference',
+        function: 'read',
         arguments: {
+          team_id: team_ids,
           organization_id,
-          division_id,
-          team_id: away_team_id,
-          season,
         },
         cache: revalidateSeconds,
-      });
+      }),
+      useServerAPI({
+        class: 'coach_team_season',
+        function: 'read',
+        arguments: {
+          team_id: team_ids,
+          season,
+          organization_id,
+        },
+        cache: revalidateSeconds,
+      }),
+    ]);
 
-      teams[away_team_id] = awayTeam;
+    const teams: CompareData['teams'] = {};
+
+    team_ids.forEach((team_id, index) => {
+      teams[team_id] = loadedTeams[index];
+    });
+
+    const team_id_x_seasons: {[team_id: string]: Set<number>} = {};
+
+    for (const row of Object.values(team_season_conferences || {})) {
+      (team_id_x_seasons[row.team_id] ??= new Set()).add(row.season);
     }
 
-    return teams;
+    const [first, ...rest] = team_ids.map((team_id) => team_id_x_seasons[team_id] || new Set<number>());
+    const seasons = [...first].filter((value) => rest.every((other) => other.has(value))).sort((a, b) => b - a);
+
+    // a coach who left mid season has an end date, the one who finished it does not
+    const team_id_x_coach_id: {[team_id: string]: string} = {};
+
+    for (const row of Object.values(coach_team_seasons || {})) {
+      if (!(row.team_id in team_id_x_coach_id) || !row.end_date) {
+        team_id_x_coach_id[row.team_id] = row.coach_id;
+      }
+    }
+
+    const coach_ids = Object.values(team_id_x_coach_id);
+    const coaches: General.Coaches = coach_ids.length ? await useServerAPI({
+      class: 'coach',
+      function: 'read',
+      arguments: {
+        coach_id: coach_ids,
+      },
+      cache: revalidateSeconds,
+    }) : {};
+
+    const team_id_x_coach: CompareData['team_id_x_coach'] = {};
+
+    for (const team_id in team_id_x_coach_id) {
+      const coach = coaches && coaches[team_id_x_coach_id[team_id]];
+
+      if (coach) {
+        team_id_x_coach[team_id] = coach;
+      }
+    }
+
+    return { teams, team_id_x_coach, seasons };
   }
 
 
@@ -123,66 +170,36 @@ class Compare extends Surface {
   ) {
     const organization_id = this.getOrganizationID();
 
-    const teams = await this.getData({ season, home_team_id, away_team_id });
+    const team_ids = [...new Set([away_team_id, home_team_id].filter((id): id is string => Boolean(id)))];
 
-    let currentView = view;
-    if (!currentView) {
-      currentView = 'team';
-    }
+    const { teams, team_id_x_coach, seasons } = await this.getData({ season, team_ids });
 
-    let currentSubView = subview;
-    if (!currentSubView) {
-      if (currentView === 'trends') {
-        currentSubView = 'stat_compare';
-      }
-    }
+    const initial = {
+      home_team_id: home_team_id || null, away_team_id: away_team_id || null, season, neutral_site, teams, team_id_x_coach,
+    };
+
+    const current = resolveView({ view, subview, organization_id });
 
     const getContent = () => {
       if (!home_team_id || !away_team_id) {
         return <Splash />;
       }
 
-      if (currentView === 'team') {
-        return (
-          <TeamClientWrapper>
-            <Suspense fallback = {<TeamClientSkeleton />}>
-              <TeamServer organization_id={organization_id} division_id={division_id} home_team_id = {home_team_id} away_team_id = {away_team_id} season = {season} />
-            </Suspense>
-          </TeamClientWrapper>
-        );
-      }
+      const props = { organization_id, division_id, home_team_id, away_team_id, season };
 
-      if (currentView === 'player') {
-        return (
-          <PlayerClientWrapper>
-            <Suspense fallback = {<PlayerClientSkeleton />}>
-              <PlayerServer organization_id={organization_id} division_id={division_id} home_team_id = {home_team_id} away_team_id = {away_team_id} season = {season} />
-            </Suspense>
-          </PlayerClientWrapper>
-        );
-      }
+      const views = {
+        team: <TeamServer {...props} />,
+        player: <PlayerServer {...props} />,
+        trends: <TrendsServer {...props} />,
+        scouting: <ScoutingServer {...props} teams = {teams} />,
+        history: <HistoryServer {...props} />,
+      };
 
-      if (currentView === 'trends' && currentSubView === 'stat_compare') {
-        return (
-          <StatCompareClientWrapper>
-            <Suspense fallback = {<StatCompareClientSkeleton />}>
-              <StatCompareServer organization_id={organization_id} division_id={division_id} home_team_id = {home_team_id} away_team_id = {away_team_id} season = {season} />
-            </Suspense>
-          </StatCompareClientWrapper>
-        );
-      }
-
-      if (currentView === 'trends' && currentSubView === 'previous_matchups') {
-        return (
-          <PreviousMatchupsClientWrapper>
-            <Suspense fallback = {<PreviousMatchupsClientSkeleton />}>
-              <PreviousMatchupsServer organization_id={organization_id} division_id={division_id} home_team_id = {home_team_id} away_team_id = {away_team_id} season = {season} />
-            </Suspense>
-          </PreviousMatchupsClientWrapper>
-        );
-      }
-
-      return <></>;
+      return (
+        <Suspense key = {`${current.view}_${away_team_id}_${home_team_id}_${season}`} fallback = {<Loading />}>
+          {views[current.view]}
+        </Suspense>
+      );
     };
 
     return (
@@ -194,14 +211,16 @@ class Compare extends Surface {
         season = {season}
         neutral_site = {neutral_site}
         teams = {teams}
-        view = {view}
-        subview = {subview}
+        team_id_x_coach = {team_id_x_coach}
+        seasons = {seasons}
+        view = {current.view}
+        subview = {current.subview}
       >
-        <HeaderClientWrapper>
-          <HeaderClient />
+        <HeaderClientWrapper organization_id = {organization_id}>
+          <HeaderClient organization_id = {organization_id} division_id = {division_id} initial = {initial} />
         </HeaderClientWrapper>
-        <NavBar />
-        <PredictionLoader />
+        <NavBar organization_id = {organization_id} view = {current.view} initial = {initial} />
+        <PredictionLoader organization_id = {organization_id} division_id = {division_id} season = {season} />
         <ContentsWrapper>
           {getContent()}
         </ContentsWrapper>

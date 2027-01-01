@@ -1,23 +1,28 @@
 import State from '@/components/helpers/State';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Team } from '@srating-io/types';
+import { General, Team } from '@srating-io/types';
 
 type InitialState = {
   teams: {[team_id: string]: Team.loadTeamResults},
+  /** The coach each team had in the season being compared. */
+  team_id_x_coach: {[team_id: string]: General.Coach},
+  /** The seasons every chosen team has played. */
+  seasons: number[],
   home_team_id: string | null,
   away_team_id: string | null,
-  next_search: string | null,
+  home_player_id: string | null,
+  away_player_id: string | null,
   neutral_site: boolean,
   view: string | null,
   subview: string | null,
   season: number,
-  scrollTop: number,
   hideLowerBench: boolean,
   topPlayersOnly: boolean,
   predictions: object,
   predictionsLoading: boolean,
   loadingView: boolean,
   trendsColumn: string | null,
+  trendsRank: string,
 };
 
 type InitialStateKeys = keyof InitialState;
@@ -37,6 +42,10 @@ stateController.set_url_param_type_x_keys({
     'subview',
     'home_team_id',
     'away_team_id',
+    'home_player_id',
+    'away_player_id',
+    'trendsColumn',
+    'trendsRank',
   ],
   number: [],
   array: [],
@@ -47,20 +56,23 @@ stateController.set_url_param_type_x_keys({
 
 stateController.setInitialState({
   teams: {},
+  team_id_x_coach: {},
+  seasons: [],
   home_team_id: null,
   away_team_id: null,
-  next_search: null,
+  home_player_id: null,
+  away_player_id: null,
   neutral_site: false,
   view: 'team',
   subview: null,
   season: 0,
-  scrollTop: 0,
   hideLowerBench: true,
   topPlayersOnly: false,
   predictions: {},
   predictionsLoading: true,
   loadingView: true,
   trendsColumn: null,
+  trendsRank: 'rank',
 });
 
 

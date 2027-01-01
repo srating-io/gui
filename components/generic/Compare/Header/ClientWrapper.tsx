@@ -5,25 +5,17 @@ import React from 'react';
 import BackButton from '@/components/generic/BackButton';
 import { headerBarHeight } from '@/components/generic/Header';
 
-import Search from './Search';
+import SeasonPicker from './SeasonPicker';
 import AdditionalOptions from '../AdditionalOptions';
 import { Style } from '@esmalley/ts-utils';
-import { useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import { useTheme } from '@esmalley/react-material-ui';
 
-
-// todo make mobile friendly
 
 const getBreakPoint = () => {
   return 450;
 };
 
 const getHeaderHeight = () => {
-  const { width } = useWindowDimensions();
-
-  if (width <= getBreakPoint()) {
-    return 110;
-  }
-
   return 120;
 };
 
@@ -31,7 +23,7 @@ const getMarginTop = () => headerBarHeight;
 
 export { getHeaderHeight, getMarginTop, getBreakPoint };
 
-const ClientWrapper = ({ children }) => {
+const ClientWrapper = ({ organization_id, children }: { organization_id: string; children: React.ReactNode }) => {
   const theme = useTheme();
 
   const titleStyle: React.CSSProperties = {
@@ -45,22 +37,17 @@ const ClientWrapper = ({ children }) => {
     zIndex: 1100,
   };
 
-
   return (
-    <>
-      <div className = {Style.getStyleClassName(titleStyle)}>
-        <div style = {{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-          <div style = {{ width: 50, display: 'flex', alignItems: 'baseline' }}>
-            <BackButton />
-          </div>
-          <div style={{ width: '100%', maxWidth: 500 }}><Search /></div>
-          <div style = {{ display: 'flex', justifyContent: 'end', position: 'relative', alignItems: 'baseline', width: 50 }}>
-            {<AdditionalOptions />}
-          </div>
+    <div className = {Style.getStyleClassName(titleStyle)}>
+      <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 40 }}>
+        <BackButton />
+        <div style = {{ display: 'flex', alignItems: 'center', marginLeft: 'auto' }}>
+          <SeasonPicker />
+          <AdditionalOptions organization_id = {organization_id} />
         </div>
-        <div>{children}</div>
       </div>
-    </>
+      {children}
+    </div>
   );
 };
 

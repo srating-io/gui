@@ -1,188 +1,178 @@
 'use client';
 
-import React, { useTransition } from 'react';
-
+import { useEffect, useState } from 'react';
 
 import HelperTeam from '@/components/helpers/Team';
 import Url from '@/components/helpers/Url';
-import { getBreakPoint } from '@/components/generic/Compare/Header/ClientWrapper';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import HighlightOffIcon from '@esmalley/react-material-icons/HighlightOff';
-import SwapHorizIcon from '@esmalley/react-material-icons/SwapHoriz';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { setDataKey } from '@/redux/features/compare-slice';
 import Organization from '@/components/helpers/Organization';
 import General from '@/components/helpers/General';
-import { Color } from '@esmalley/ts-utils';
+import { getBreakPoint } from '@/components/generic/Compare/Header/ClientWrapper';
+import TeamPicker from './TeamPicker';
+import useCompareURL from '../useCompareURL';
+import useSelection, { CompareSelection } from '../useSelection';
+import { useAppSelector } from '@/redux/hooks';
 import { useNavigation } from '@/components/hooks/useNavigation';
+import EditIcon from '@esmalley/react-material-icons/Edit';
+import HighlightOffIcon from '@esmalley/react-material-icons/HighlightOff';
+import SwapHorizIcon from '@esmalley/react-material-icons/SwapHoriz';
+import { Color } from '@esmalley/ts-utils';
 import { IconButton, Skeleton, Typography, Tooltip, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 
+type Side = 'home' | 'away';
 
-const Client = () => {
+const ellipsis: React.CSSProperties = { whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' };
+
+/**
+ * `initial` is what the server loaded. The store is only seeded once the page is in the browser, so
+ * it stands in until then, and the first paint has the teams rather than two empty searches.
+ */
+const Client = (
+  { organization_id, division_id, initial }:
+  { organization_id: string; division_id: string; initial: CompareSelection; },
+) => {
   const navigation = useNavigation();
   const theme = useTheme();
-  const breakPoint = getBreakPoint();
-  const bestColor = General.getBestColor();
-  const worstColor = General.getWorstColor();
+  const updateURL = useCompareURL();
   const { width } = useWindowDimensions();
-  const router = useRouter();
-  const pathName = usePathname();
-  const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
+  const narrow = width < getBreakPoint();
 
-  const dispatch = useAppDispatch();
-  const organization_id = useAppSelector((state) => state.organizationReducer.organization_id);
-  const division_id = useAppSelector((state) => state.organizationReducer.division_id);
+  // the side whose team is being changed
+  const [editing, setEditing] = useState<Side | null>(null);
+
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
-  const path = Organization.getPath({ organizations, organization_id });
-  const displayRank = useAppSelector((state) => state.displayReducer.rank);
   const conferences = useAppSelector((state) => state.dictionaryReducer.conference);
-  const home_team_id = useAppSelector((state) => state.compareReducer.home_team_id);
-  const away_team_id = useAppSelector((state) => state.compareReducer.away_team_id);
-  const season = useAppSelector((state) => state.compareReducer.season);
-  const teams = useAppSelector((state) => state.compareReducer.teams);
-  const neutral_site = useAppSelector((state) => state.compareReducer.neutral_site);
+  const displayRank = useAppSelector((state) => state.displayReducer.rank);
+  const home_player_id = useAppSelector((state) => state.compareReducer.home_player_id);
+  const away_player_id = useAppSelector((state) => state.compareReducer.away_player_id);
+  const { home_team_id, away_team_id, season, neutral_site, teams, team_id_x_coach } = useSelection(initial);
+
+  const path = Organization.getPath({ organizations, organization_id });
   const numberOfTeams = Organization.getNumberOfTeams({ organization_id, division_id, season });
 
-  const handleRemove = (team_id: string) => {
-    if (team_id === home_team_id) {
-      dispatch(setDataKey({ key: 'home_team_id', value: null }));
-    } else if (team_id === away_team_id) {
-      dispatch(setDataKey({ key: 'away_team_id', value: null }));
-    }
+  // a back button can change the teams from under an open search
+  useEffect(() => {
+    setEditing(null);
+  }, [home_team_id, away_team_id]);
 
-    startTransition(() => {
-      const current = new URLSearchParams(window.location.search);
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-      router.replace(`${pathName}${query}`);
+  const handleSwap = () => {
+    updateURL({
+      home_team_id: away_team_id,
+      away_team_id: home_team_id,
+      home_player_id: away_player_id,
+      away_player_id: home_player_id,
     });
   };
 
-  const handleSwap = () => {
-    if (home_team_id && away_team_id) {
-      dispatch(setDataKey({ key: 'home_team_id', value: away_team_id }));
-      dispatch(setDataKey({ key: 'away_team_id', value: home_team_id }));
-
-      const current = new URLSearchParams(Array.from(searchParams.entries()));
-      current.set('home_team_id', away_team_id);
-      current.set('away_team_id', home_team_id);
-      window.history.replaceState(null, '', `?${current.toString()}`);
-
-
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-      startTransition(() => {
-        router.replace(`${pathName}${query}`);
-      });
-    }
+  const handleRemove = (side: Side) => {
+    updateURL(side === 'home' ? { home_team_id: null, home_player_id: null } : { away_team_id: null, away_player_id: null });
   };
 
-  const getTeamHref = (team_id: string) => {
-    return Url.team({ sport: path, team: teams?.[team_id], slug: team_id, season });
-  };
+  const getLink = (text: string, href: string, onClick: () => void) => (
+    <Typography type = 'a' href = {href} onClick = {(e) => { e.preventDefault(); onClick(); }}>{text}</Typography>
+  );
 
-  const handleTeamClick = (e, team_id: string) => {
-    e.preventDefault();
-    navigation.team(getTeamHref(team_id));
-  };
-
-  const getTeam = (team_id: string) => {
+  const getTeam = (side: Side, team_id: string) => {
     const team = teams[team_id];
     const teamHelper = new HelperTeam({ team });
     const rank = teamHelper.getRank(displayRank);
+    const coach = team_id_x_coach[team_id];
+    const conference = team.conference_id ? conferences?.[team.conference_id] : null;
+    const isHome = side === 'home';
+    const align: React.CSSProperties = { textAlign: isHome ? 'right' : 'left' };
 
-    let justifyContent = 'right';
-    let teamName = teamHelper.getName();
+    const teamHref = Url.team({ sport: path, team, slug: team_id, season });
+    const coachHref = coach ? Url.coach({ sport: path, coach, slug: coach.coach_id, season }) : '';
+    const conferenceHref = conference ? Url.conference({ sport: path, conference, slug: team.conference_id, season }) : '';
 
-    if (team_id === away_team_id) {
-      justifyContent = 'left';
-    }
-
-    if (width < breakPoint) {
-      teamName = teamHelper.getNameShort();
-    }
-
-    const supStyle: React.CSSProperties = {
-      fontSize: 12,
-      verticalAlign: 'super',
-    };
-
-    if (rank) {
-      supStyle.color = Color.lerpColor(bestColor, worstColor, (+(rank / numberOfTeams)));
-    }
-
-    const getRemoveButton = () => {
-      return (
-        <div>
-          <Tooltip onClickRemove text = {'Remove team'}>
-            <IconButton
-              value = 'remove-button'
-              onClick = {() => { handleRemove(team_id); }}
-              icon = {<HighlightOffIcon style = {{ fontSize: 24, color: theme.error.main }} />}
-            />
-          </Tooltip>
-        </div>
-      );
-    };
-
-    let headerText = (team_id === home_team_id ? 'Home' : 'Away');
+    let headerText = isHome ? 'Home' : 'Away';
     if (neutral_site) {
       headerText = 'Neutral';
     }
 
+    const buttonStyle = { width: 28, height: 28 };
+
+    const buttons = (
+      <div style = {{ display: 'flex', flexShrink: 0, flexDirection: narrow ? 'column' : 'row' }}>
+        <Tooltip onClickRemove text = 'Change team'>
+          <IconButton
+            aria-label = {`Change ${headerText.toLowerCase()} team`}
+            value = {`change-${side}`}
+            containerStyle = {buttonStyle}
+            onClick = {() => { setEditing(side); }}
+            icon = {<EditIcon style = {{ fontSize: 18 }} />}
+          />
+        </Tooltip>
+        <Tooltip onClickRemove text = 'Remove team'>
+          <IconButton
+            aria-label = {`Remove ${headerText.toLowerCase()} team`}
+            value = {`remove-${side}`}
+            containerStyle = {buttonStyle}
+            onClick = {() => { handleRemove(side); }}
+            icon = {<HighlightOffIcon style = {{ fontSize: 18, color: theme.error.main }} />}
+          />
+        </Tooltip>
+      </div>
+    );
+
     return (
-      <div style = {{ display: 'flex', alignItems: 'center' }}>
-        {team_id === home_team_id ? getRemoveButton() : ''}
-        <div>
-          <div style = {{ display: 'flex', justifyContent }}>
-            <Typography type = 'overline' style = {{ lineHeight: 'initial', color: theme.text.secondary }}>{headerText}</Typography>
-          </div>
-          <div style = {{ display: 'flex', flexWrap: 'nowrap', justifyContent }}>
-            <Typography style = {{ whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }} type = {'h6'}>
-              {rank ? <span style = {supStyle}>{rank} </span> : ''}
-              <a style = {{ cursor: 'pointer', color: theme.link.primary }} onClick={(e) => { handleTeamClick(e, team_id); }} href = {getTeamHref(team_id)}>{teamName}</a>
-            </Typography>
-          </div>
-          <div style = {{ display: 'flex', justifyContent }}>
-            <Typography type = 'overline' style = {{ lineHeight: 'initial', color: theme.text.secondary }}>{(width > breakPoint ? `${team && team.conference_id && team.conference_id in conferences ? conferences[team.conference_id].code : ''} ` : '')}({team?.stats?.wins || 0}-{team?.stats?.losses || 0})</Typography>
-          </div>
+      <div style = {{ display: 'flex', alignItems: 'center', gap: 4, justifyContent: isHome ? 'flex-end' : 'flex-start' }}>
+        {isHome ? buttons : ''}
+        <div style = {{ minWidth: 0 }}>
+          <Typography type = 'overline' style = {{ ...align, lineHeight: 'initial', color: theme.text.secondary }}>{headerText}</Typography>
+          <Typography type = 'h6' style = {{ ...align, ...ellipsis }}>
+            {rank ? <span style = {{ fontSize: 12, verticalAlign: 'super', color: Color.lerpColor(General.getBestColor(), General.getWorstColor(), rank / numberOfTeams) }}>{rank} </span> : ''}
+            {getLink(narrow ? teamHelper.getNameShort() : teamHelper.getName(), teamHref, () => { navigation.team(teamHref); })}
+            <span style = {{ fontSize: 12, color: theme.text.secondary }}> ({team.stats?.wins || 0}-{team.stats?.losses || 0})</span>
+          </Typography>
+          <Typography type = 'caption' style = {{ ...align, ...ellipsis, display: 'block', color: theme.text.secondary }}>
+            {conference ? getLink(conference.code, conferenceHref, () => { navigation.conference(conferenceHref); }) : ''}
+            {conference && coach ? ' | ' : ''}
+            {coach ? getLink(`${coach.first_name.charAt(0)}. ${coach.last_name}`, coachHref, () => { navigation.coach(coachHref); }) : ''}
+          </Typography>
         </div>
-        {team_id === away_team_id ? getRemoveButton() : ''}
+        {isHome ? '' : buttons}
       </div>
     );
   };
 
-  const nameStyle: React.CSSProperties = {
-    maxWidth: width < breakPoint ? 175 : 'initial',
-    minWidth: 100,
+  const getSide = (side: Side) => {
+    const team_id = side === 'home' ? home_team_id : away_team_id;
+    const other_team_id = side === 'home' ? away_team_id : home_team_id;
+
+    if (!team_id || editing === side) {
+      return (
+        <TeamPicker
+          key = {side}
+          organization_id = {organization_id}
+          division_id = {division_id}
+          side = {side}
+          other_team_id = {other_team_id}
+          onPick = {() => { setEditing(null); }}
+          onCancel = {team_id ? () => { setEditing(null); } : undefined}
+        />
+      );
+    }
+
+    if (!teams[team_id]) {
+      return <Skeleton style = {{ height: 60, transform: 'initial' }} />;
+    }
+
+    return getTeam(side, team_id);
   };
 
-  let homeNameElement = <Skeleton style={{ height: 60, transform: 'initial' }} />;
-  if (!home_team_id) {
-    homeNameElement = <Typography type='body1'>{'Pick a home team'}</Typography>;
-  } else if (home_team_id in teams) {
-    homeNameElement = getTeam(home_team_id);
-  }
-
-  let awayNameElement = <Skeleton style={{ height: 60, transform: 'initial' }} />;
-  if (!away_team_id) {
-    awayNameElement = <Typography type='body1'>{'Pick an away team'}</Typography>;
-  } else if (away_team_id in teams) {
-    awayNameElement = getTeam(away_team_id);
-  }
-
-
   return (
-    <div style = {{ display: 'flex', justifyContent: 'space-between', padding: '0px 5px', alignItems: 'center' }}>
-      <div style = {nameStyle}>
-        {awayNameElement}
+    <div style = {{
+      display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4, padding: '0px 5px', height: 70, maxWidth: 1000, margin: 'auto',
+    }}>
+      <div style = {{ flex: '1 1 0', minWidth: 0 }}>
+        {getSide('away')}
       </div>
-      <div>
+      <div style = {{ width: 40, flexShrink: 0 }}>
         {
         home_team_id && away_team_id ?
           <Tooltip onClickRemove text = {'Swap teams'}>
             <IconButton
+              aria-label = 'Swap teams'
               value = 'swap-button'
               onClick = {handleSwap}
               icon = {<SwapHorizIcon style = {{ fontSize: 24 }} />}
@@ -191,8 +181,8 @@ const Client = () => {
           : ''
         }
       </div>
-      <div style = {nameStyle}>
-        {homeNameElement}
+      <div style = {{ flex: '1 1 0', minWidth: 0 }}>
+        {getSide('home')}
       </div>
     </div>
   );
