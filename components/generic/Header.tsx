@@ -34,7 +34,6 @@ import { setDataKey } from '@/redux/features/user-slice';
 import General from '../helpers/General';
 import Notifications from './Notifications';
 import { useNavigation } from '../hooks/useNavigation';
-import { useScrollContext } from '@/contexts/scrollContext';
 import {
   AppBar, Button, Drawer, IconButton, Menu, MenuDivider, MenuOption, Tooltip, useTheme, useWindowDimensions,
 } from '@esmalley/react-material-ui';
@@ -47,7 +46,6 @@ export const headerBarHeight = 64;
 const Header = () => {
   const navigation = useNavigation();
   const theme = useTheme();
-  const scrollRef = useScrollContext();
   const dispatch = useAppDispatch();
   const validSession = useAppSelector((state) => state.userReducer.isValidSession);
   const user = useAppSelector((state) => state.userReducer.user);
@@ -304,12 +302,11 @@ const Header = () => {
         compactSearch && fullSearch ?
           <AppBar
             position = 'fixed'
-            scrollRef = {scrollRef}
             leading = {<IconButton aria-label = 'Close search' onClick = {closeSearch} value = 'back' icon = {<ArrowBackIcon style = {iconStyle} />} />}
           >
             <Search onRouter = {closeSearch} focus = {true} />
           </AppBar> :
-          <AppBar position = 'fixed' scrollRef = {scrollRef} leading = {leading} actions = {actions}>
+          <AppBar position = 'fixed' leading = {leading} actions = {actions}>
             {compactSearch ? '' : <div style = {{ maxWidth: 360, marginLeft: 'auto' }}><Search focus = {false} /></div>}
           </AppBar>
       }
