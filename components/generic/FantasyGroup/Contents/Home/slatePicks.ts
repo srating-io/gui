@@ -1,4 +1,5 @@
 import { Fantasy, General } from '@srating-io/types';
+import HelperGame from '@/components/helpers/Game';
 import HelperTeam from '@/components/helpers/Team';
 import { getRowKey } from '../Survivor/rows';
 
@@ -16,6 +17,8 @@ export type TeamPicks = {
   opponentName: string;
   game: General.Game | null;
   result: PickResult;
+  /** the picked team's first, to read the same way as the names. '' until the game starts, or if it was called off */
+  score: string;
   picks: PickEntry[];
 };
 
@@ -37,7 +40,32 @@ const getResult = (row: Fantasy.FantasySelection, game: General.Game | null): Pi
     return +row.correct === 1 ? 'won' : 'lost';
   }
 
-  return game && game.status === 'live' ? 'live' : 'waiting';
+  if (!game) {
+    return 'waiting';
+  }
+
+  const Game = new HelperGame({ game });
+
+  // a pick settles a little after its game does, and the score already says which way
+  if (Game.isFinal() && game.home_score !== null && game.away_score !== null && +game.home_score !== +game.away_score) {
+    return Game.won(row.team_id === game.home_team_id ? 'home' : 'away') ? 'won' : 'lost';
+  }
+
+  return Game.isInProgress() ? 'live' : 'waiting';
+};
+
+const getScore = (row: Fantasy.FantasySelection, game: General.Game | null): string => {
+  if (+row.voided === 1 || !game || game.home_score === null || game.away_score === null) {
+    return '';
+  }
+
+  const Game = new HelperGame({ game });
+
+  if (!Game.isInProgress() && !Game.isFinal()) {
+    return '';
+  }
+
+  return row.team_id === game.home_team_id ? `${game.home_score}-${game.away_score}` : `${game.away_score}-${game.home_score}`;
 };
 
 /** The rounds there is something to say about, in order: every closed one, then the one taking picks. */
@@ -99,6 +127,7 @@ export const buildSlatePicks = (
         opponentName: nameOf(row.opponent_team_id),
         game,
         result: getResult(row, game),
+        score: getScore(row, game),
         picks: [],
       };
     }

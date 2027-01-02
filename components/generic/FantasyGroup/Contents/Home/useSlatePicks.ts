@@ -5,6 +5,7 @@ import { Fantasy, General } from '@srating-io/types';
 import { useClientAPI } from '@/components/clientAPI';
 import { useAppSelector } from '@/redux/hooks';
 import { getPickableSlates } from './slatePicks';
+import useLiveScores from './useLiveScores';
 
 export type SlateData = {
   fantasy_slate: Fantasy.FantasySlate;
@@ -105,6 +106,29 @@ const useSlatePicks = () => {
     };
   }, [fantasy_slate_id, phase, session_id, attempt]);
 
+  // an earlier read of this round stays up while it refreshes, or if that fails
+  const slate = (fantasy_slate_id && slates[fantasy_slate_id]) || null;
+
+  // only the games somebody picked, of a round that can have hundreds
+  const picked = useMemo(() => {
+    if (!slate) {
+      return null;
+    }
+
+    const games: General.Games = {};
+
+    for (const row of Object.values(slate.fantasy_selections)) {
+      if (row.team_id && slate.games[row.game_id]) {
+        games[row.game_id] = slate.games[row.game_id];
+      }
+    }
+
+    return games;
+  }, [slate]);
+
+  const games = useLiveScores(picked);
+  const data = useMemo(() => (slate ? { ...slate, games } : null), [slate, games]);
+
   const retry = useCallback(() => setAttempt((prev) => prev + 1), []);
 
   const index = fantasy_slate ? ordered.indexOf(fantasy_slate) : -1;
@@ -112,8 +136,7 @@ const useSlatePicks = () => {
   return {
     fantasy_slates,
     fantasy_slate,
-    // an earlier read of this round stays up while it refreshes, or if that fails
-    data: (fantasy_slate_id && slates[fantasy_slate_id]) || null,
+    data,
     loaded: !!loaded,
     failed,
     retry,

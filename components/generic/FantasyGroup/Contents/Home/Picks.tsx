@@ -7,6 +7,9 @@ import { Button, Divider, IconButton, LinearProgress, Paper, Typography, useThem
 import { Dates } from '@esmalley/ts-utils';
 import Chip from '@/components/generic/Chip';
 import { getSlateLabel } from '@/components/helpers/FantasySlate';
+import HelperGame from '@/components/helpers/Game';
+import Url from '@/components/helpers/Url';
+import { useNavigation } from '@/components/hooks/useNavigation';
 import useViewEntry from '@/components/hooks/useViewEntry';
 import { useAppSelector } from '@/redux/hooks';
 import { PickEntry, PickResult, TeamPicks, buildSlatePicks } from './slatePicks';
@@ -31,6 +34,7 @@ const Picks = () => {
   const fantasy_entrys = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entrys);
   const user_id = useAppSelector((state) => state.userReducer.user.user_id);
   const viewEntry = useViewEntry(fantasy_group);
+  const navigation = useNavigation();
 
   const {
     fantasy_slates, fantasy_slate, data, loaded, failed, retry, previous, next, onSelect,
@@ -59,6 +63,28 @@ const Picks = () => {
     return notes.length ? `${fantasy_entry.name} (${notes.join(', ')})` : fantasy_entry.name;
   };
 
+  const getMatchup = ({ game, teamName, opponentName }: TeamPicks) => {
+    const title = `${teamName} to beat ${opponentName}`;
+
+    if (!game) {
+      return title;
+    }
+
+    const href = Url.game({ organization_id: game.organization_id, game });
+
+    const handleClick = (e: React.MouseEvent) => {
+      // let the browser open a new tab or window itself
+      if (e.metaKey || e.ctrlKey || e.shiftKey) {
+        return;
+      }
+
+      e.preventDefault();
+      navigation.game(href);
+    };
+
+    return <a style = {{ cursor: 'pointer', color: theme.link.primary }} href = {href} onClick = {handleClick}>{title}</a>;
+  };
+
   const getTeamRow = (row: TeamPicks, fantasy_slate_id: string) => {
     const key = `${fantasy_slate_id}-${row.key}`;
     const shown = expanded[key] ? row.picks : row.picks.slice(0, NAME_LIMIT);
@@ -67,12 +93,13 @@ const Picks = () => {
     return (
       <div style = {{ padding: '8px 0px' }}>
         <div style = {{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-          <Typography type = 'body1' style = {{ minWidth: 0 }}>{`${row.teamName} to beat ${row.opponentName}`}</Typography>
-          <Typography type = 'body2' style = {{ flexShrink: 0, fontWeight: 600, color: resultColor[row.result] }}>{RESULT_LABEL[row.result]}</Typography>
+          <Typography type = 'body1' style = {{ minWidth: 0 }}>{getMatchup(row)}</Typography>
+          <Typography type = 'body2' style = {{ flexShrink: 0, fontWeight: 600, color: resultColor[row.result] }}>{[RESULT_LABEL[row.result], row.score].filter((value) => !!value).join(' ')}</Typography>
         </div>
         <Typography type = 'caption' style = {secondary}>
           {[
             `${row.picks.length} ${row.picks.length === 1 ? 'pick' : 'picks'}`,
+            row.game && row.result === 'live' ? new HelperGame({ game: row.game }).getTime() : '',
             row.game && row.result === 'waiting' ? Dates.format(Dates.parse(row.game.start_datetime, true), 'D, M jS @ g:i a') : '',
           ].filter((value) => !!value).join(' · ')}
         </Typography>
