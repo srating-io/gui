@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { headerBarHeight } from '@/components/generic/Header';
 import { Style } from '@esmalley/ts-utils';
-import { Chip, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { useBracket } from './context';
 import OpeningRound from './OpeningRound';
 import RegionTitle from './RegionTitle';

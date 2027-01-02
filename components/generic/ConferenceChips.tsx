@@ -3,7 +3,7 @@
 import React from 'react';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { updateDataKey } from '@/redux/features/display-slice';
-import { Chip } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
 
 export const getConferenceChips = () => {
   // console.time('getConferenceChips')

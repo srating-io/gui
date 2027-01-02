@@ -13,7 +13,8 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/game-slice';
 import ColumnPicker from '@/components/generic/ColumnPicker';
 import { Color, Dates } from '@esmalley/ts-utils';
-import { Chip, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
 
 /**
  * The main wrapper div for all the contents

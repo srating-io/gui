@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Color } from '@esmalley/ts-utils';
-import { Chip, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { useTheme } from '@esmalley/react-material-ui';
 
 export type ConferenceBid = { conference_id: string; name: string; bids: number; };
 

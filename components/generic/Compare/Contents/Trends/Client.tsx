@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/compare-slice';
 import StatsGraph from './StatsGraph';
 import RankingGraph from './RankingGraph';
-import { Chip } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
 
 const Client = (
   { statistic_rankings, league_statistic_rankings }:

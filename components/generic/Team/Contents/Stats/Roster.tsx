@@ -11,7 +11,8 @@ import SyncAltIcon from '@esmalley/react-material-icons/SyncAlt';
 import ClassSpan from '@/components/generic/ClassSpan';
 import { Dates, Objector, Style, Textor } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Chip, Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { Tooltip, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
 
 

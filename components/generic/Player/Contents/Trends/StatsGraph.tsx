@@ -10,7 +10,8 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/player-slice';
 import ColumnPicker from '@/components/generic/ColumnPicker';
 import { Dates } from '@esmalley/ts-utils';
-import { Chip, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { useTheme } from '@esmalley/react-material-ui';
 
 
 const StatsGraph = (

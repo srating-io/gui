@@ -15,7 +15,8 @@ import TableColumns from '@/components/helpers/TableColumns';
 import { Color, Dates } from '@esmalley/ts-utils';
 import HelperChart from '@/components/helpers/Chart';
 import ColumnPicker from '@/components/generic/ColumnPicker';
-import { Chip, LinearProgress, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { LinearProgress, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
 
 export interface TrendsType {

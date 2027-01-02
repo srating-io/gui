@@ -13,7 +13,8 @@ import useTeamColors from '@/components/generic/Compare/useTeamColors';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/compare-slice';
 import { getTrendRows } from './rows';
-import { Chip, Typography, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { Typography, useTheme } from '@esmalley/react-material-ui';
 
 const minYaxisElo = 1100;
 const maxYaxisElo = 2000;

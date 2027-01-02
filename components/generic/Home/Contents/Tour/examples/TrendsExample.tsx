@@ -5,7 +5,8 @@ import Chart, { getChartPalette } from '@/components/generic/Chart';
 import HelperChart from '@/components/helpers/Chart';
 import { LineProps, YAxisProps } from 'recharts';
 import { RankingColumns } from '@/types/general';
-import { Chip, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { useTheme } from '@esmalley/react-material-ui';
 
 import { trendRows } from '../data/trends';
 

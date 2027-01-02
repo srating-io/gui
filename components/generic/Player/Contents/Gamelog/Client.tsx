@@ -16,7 +16,8 @@ import RankTable from '@/components/generic/RankTable';
 import TableColumns from '@/components/helpers/TableColumns';
 import { Dates, Objector } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Chip, LinearProgress, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { LinearProgress, useTheme } from '@esmalley/react-material-ui';
 import { Basketball, Football } from '@srating-io/types';
 
 /**

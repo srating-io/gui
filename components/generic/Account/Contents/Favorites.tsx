@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import DeleteIcon from '@esmalley/react-material-icons/Delete';
+import Chip from '@/components/generic/Chip';
 import {
-  Chip, IconButton, Inputs, Table, Tbody, Td, Thead, Tooltip, Tr, Typography, useTheme,
+  IconButton, Inputs, Table, Tbody, Td, Thead, Tooltip, Tr, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
 import { useClientAPI } from '@/components/clientAPI';

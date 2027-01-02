@@ -10,7 +10,8 @@ import { getNavHeaderHeight, getSubNavHeaderHeight } from '@/components/generic/
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
 import { Color } from '@esmalley/ts-utils';
-import { Chip, LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { LinearProgress, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
 
 /**

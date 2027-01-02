@@ -11,7 +11,8 @@ import AdditionalOptions from './AdditionalOptions';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/team-slice';
 import { Dates } from '@esmalley/ts-utils';
-import { Chip, Typography, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { Typography, useTheme } from '@esmalley/react-material-ui';
 
 
 const StatsGraph = (

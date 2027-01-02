@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import InfoOutlinedIcon from '@esmalley/react-material-icons/InfoOutlined';
-import { Button, Chip, Paper, Skeleton, Typography, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { Button, Paper, Skeleton, Typography, useTheme } from '@esmalley/react-material-ui';
 import Help from '@/components/generic/Picks/Stats/Help';
 import { Color, Dates, Objector } from '@esmalley/ts-utils';
 import { CalibrationPoint, ChartCalibration } from '@/components/generic/Chart';

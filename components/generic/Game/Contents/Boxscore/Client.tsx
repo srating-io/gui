@@ -16,7 +16,8 @@ import TableColumns from '@/components/helpers/TableColumns';
 import HelperGeneral from '@/components/helpers/General';
 import { Color, Objector, Style, Textor } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Chip, LinearProgress, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { LinearProgress, Paper, Typography, useTheme, useWindowDimensions } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
 import LiveCard from './LiveCard';
 

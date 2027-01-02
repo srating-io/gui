@@ -6,7 +6,8 @@ import ColumnPicker from '../ColumnPicker';
 import Organization from '@/components/helpers/Organization';
 import TableColumns from '@/components/helpers/TableColumns';
 import { Textor } from '@esmalley/ts-utils';
-import { Chip, TableColumnsType } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { TableColumnsType } from '@esmalley/react-material-ui';
 
 export const getAvailableChips = ({ organization_id, view }) => {
   let availableChips = ['composite'];

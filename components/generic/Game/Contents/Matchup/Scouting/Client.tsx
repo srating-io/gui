@@ -4,8 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import PrintIcon from '@esmalley/react-material-icons/Print';
+import Chip from '@/components/generic/Chip';
 import {
-  Button, Chip, Columns, Paper, Skeleton, Table, Tbody, Td, Thead, ThemeProvider, Tr, Typography, useTheme,
+  Button, Columns, Paper, Skeleton, Table, Tbody, Td, Thead, ThemeProvider, Tr, Typography, useTheme,
 } from '@esmalley/react-material-ui';
 import { Color, Dates, Objector } from '@esmalley/ts-utils';
 import { General, Team } from '@srating-io/types';

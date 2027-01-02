@@ -13,7 +13,8 @@ import TableColumns from '@/components/helpers/TableColumns';
 import ClassSpan from '@/components/generic/ClassSpan';
 import { Objector } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Chip, Typography } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { Typography } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
 
 

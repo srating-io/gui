@@ -1,6 +1,7 @@
 'use client';
 
-import { Chip, TableColumnsType } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { TableColumnsType } from '@esmalley/react-material-ui';
 import OptionPicker from './OptionPicker';
 
 

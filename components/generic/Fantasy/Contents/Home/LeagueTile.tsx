@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Chip, Tile, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { Button, Tile, useTheme } from '@esmalley/react-material-ui';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { LeagueRow } from '@/components/helpers/FantasyHome';
 import { getModeColor, getModeIcon } from './modeIcons';

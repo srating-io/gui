@@ -8,7 +8,8 @@ import PreviousMatchupTile from '@/components/generic/Game/Contents/PreviousMatc
 import { getNavHeaderHeight, getSubNavHeaderHeight } from '@/components/generic/Game/NavBar';
 import { footerNavigationHeight } from '@/components/generic/FooterNavigation';
 import { headerBarHeight } from '@/components/generic/Header';
-import { Chip, LinearProgress, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { LinearProgress, Paper, Typography, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
 
 /**

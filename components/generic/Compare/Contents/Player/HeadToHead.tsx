@@ -14,7 +14,8 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/compare-slice';
 import { getPositionGroup, PositionGroup } from './positions';
 import { Objector } from '@esmalley/ts-utils';
-import { Chip, Typography, useTheme } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { Typography, useTheme } from '@esmalley/react-material-ui';
 import { Basketball, Football, General } from '@srating-io/types';
 
 type Side = 'away' | 'home';

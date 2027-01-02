@@ -22,7 +22,8 @@ import TableColumns from '@/components/helpers/TableColumns';
 import ClassYearPicker from './ClassYearPicker';
 import { Textor } from '@esmalley/ts-utils';
 import { useNavigation } from '@/components/hooks/useNavigation';
-import { Chip, Typography, useWindowDimensions } from '@esmalley/react-material-ui';
+import Chip from '@/components/generic/Chip';
+import { Typography, useWindowDimensions } from '@esmalley/react-material-ui';
 import DataSince from './DataSince';
 
 
