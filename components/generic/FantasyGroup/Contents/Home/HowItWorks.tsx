@@ -10,10 +10,10 @@ import { innerBreakPoint, paperStyle } from '../../Card';
 import { FANTASY_ANCHOR } from '../../anchors';
 import Collapsible from '@/components/generic/Collapsible';
 import FantasyGroupExplainer, { ExplainerSection, ExplainerStatus } from '@/components/helpers/FantasyGroupExplainer';
+import useFantasyGuide from '@/components/hooks/useFantasyGuide';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDataKey } from '@/redux/features/fantasy_group-slice';
-import { setDataKey as setDisplayDataKey } from '@/redux/features/display-slice';
 
 
 const HowItWorks = () => {
@@ -27,8 +27,8 @@ const HowItWorks = () => {
   const fantasy_entry_pre_picks = useAppSelector((state) => state.fantasyGroupReducer.fantasy_entry_pre_picks);
   const terminology = useAppSelector((state) => state.dictionaryReducer.terminology);
   const fantasy_payout_rules = useAppSelector((state) => state.dictionaryReducer.fantasy_payout_rule);
-  const dismissed = useAppSelector((state) => state.displayReducer.fantasyGuideDismissed);
   const user = useAppSelector((state) => state.userReducer.user);
+  const { dismissed, pending, setDismissed } = useFantasyGuide();
 
   // the phase turns on the draft start passing, which no store update announces
   const [now, setNow] = useState(new Date());
@@ -70,7 +70,7 @@ const HowItWorks = () => {
     now,
   ]);
 
-  if (fantasy_group.fantasy_group_id in (dismissed || {})) {
+  if (dismissed || pending) {
     return null;
   }
 
@@ -85,13 +85,6 @@ const HowItWorks = () => {
   const handleToggle = (id: string) => {
     setTouched(true);
     setOpenId(activeId === id ? null : id);
-  };
-
-  const handleDismiss = () => {
-    dispatch(setDisplayDataKey({
-      key: 'fantasyGuideDismissed',
-      value: { ...(dismissed || {}), [fantasy_group.fantasy_group_id]: 1 },
-    }));
   };
 
   const getMarkerColor = (status: ExplainerStatus) => {
@@ -155,7 +148,7 @@ const HowItWorks = () => {
       key = 'dismiss'
       type = 'circle'
       value = 'dismiss'
-      onClick = {handleDismiss}
+      onClick = {() => setDismissed(true)}
       icon = {<CloseIcon style = {{ fontSize: 20 }} />}
     />,
   ];

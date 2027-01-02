@@ -6,7 +6,6 @@ import SettingsIcon from '@esmalley/react-material-icons/Settings';
 import { useState } from 'react';
 import { setLoading } from '@/redux/features/loading-slice';
 import { setDataKey } from '@/redux/features/fantasy_group-slice';
-import { setDataKey as setDisplayDataKey } from '@/redux/features/display-slice';
 import HelpOutlineIcon from '@esmalley/react-material-icons/HelpOutline';
 import { useClientAPI } from '@/components/clientAPI';
 import LockIcon from '@esmalley/react-material-icons/Lock';
@@ -21,6 +20,7 @@ import FantasyGroupHelper from '@/components/helpers/FantasyGroup';
 import Organization from '@/components/helpers/Organization';
 import { Objector, Style } from '@esmalley/ts-utils';
 import { getMarginTop } from '@/components/generic/DateBar';
+import useFantasyGuide from '@/components/hooks/useFantasyGuide';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { Button, IconButton, Menu, MenuOption, Modal, Typography, useTheme } from '@esmalley/react-material-ui';
 import { Fantasy } from '@srating-io/types';
@@ -68,7 +68,7 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
   const isOwner = useAppSelector((state) => state.fantasyGroupReducer.isOwner);
   const view = useAppSelector((state) => state.fantasyGroupReducer.view);
   const hide_used_teams = useAppSelector((state) => state.fantasyGroupReducer.hide_used_teams);
-  const fantasyGuideDismissed = useAppSelector((state) => state.displayReducer.fantasyGuideDismissed);
+  const guide = useFantasyGuide();
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
   const organization_id = useAppSelector((state) => state.organizationReducer.organization_id);
   const path = Organization.getPath({ organizations, organization_id });
@@ -259,16 +259,13 @@ const NavBar = ({ fantasy_group_id }: { fantasy_group_id: string }) => {
 
   // only offered once it has been dismissed, so the menu does not grow for everyone. first in the
   // list because it is the only harmless entry and does not belong under a delete
-  if (fantasy_group.fantasy_group_id in (fantasyGuideDismissed || {})) {
-    const remaining = { ...fantasyGuideDismissed };
-    delete remaining[fantasy_group.fantasy_group_id];
-
+  if (guide.dismissed) {
     options.push({
       value: 'how-it-works',
       label: 'How it works',
       selectable: true,
       onSelect: () => {
-        dispatch(setDisplayDataKey({ key: 'fantasyGuideDismissed', value: remaining }));
+        guide.setDismissed(false);
         handleClose();
       },
       icon: <HelpOutlineIcon style = {{ fontSize: 20 }} />,
