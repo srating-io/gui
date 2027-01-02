@@ -265,12 +265,18 @@ const Header = () => {
 
   const iconStyle = { fontSize: 24 };
 
+  // the bar is blue in light mode and grey in dark, so what sits on it cannot take the page's colors
+  const isLight = theme.mode === 'light';
+  const barStyle = { backgroundColor: theme.header.main };
+  const buttonStyle = { color: '#fff' };
+  const actionStyle = { color: isLight ? '#fff' : theme.info.main };
+
   const leading = (
     <>
-      <IconButton aria-label = 'Menu' onClick = {toggleDrawer} containerStyle = {{ margin: '0px 4px' }} value = 'sidebar' icon = {<MenuIcon style = {iconStyle} />} />
+      <IconButton aria-label = 'Menu' onClick = {toggleDrawer} containerStyle = {{ margin: '0px 4px' }} style = {buttonStyle} value = 'sidebar' icon = {<MenuIcon style = {iconStyle} />} />
       <a href = '/' aria-label = 'SRATING' style = {logoStyle} onClick = {handleHome}>
         {width > 425 ? <img src={sratingLogo.src} alt = '' width = '20' height = '20' style = {{ marginRight: 5 }} /> : ''}
-        <span style = {{ color: logoPrimaryColor }}>S</span><span style = {{ color: logoSecondaryColor }}>R{shrinkName ? '' : 'ATING'}</span>
+        <span style = {{ color: isLight ? '#fff' : logoPrimaryColor }}>S</span><span style = {{ color: isLight ? '#31ff00' : logoSecondaryColor }}>R{shrinkName ? '' : 'ATING'}</span>
       </a>
       <OrganizationPicker />
     </>
@@ -278,12 +284,12 @@ const Header = () => {
 
   const actions = (
     <>
-      {width > 320 ? <Tooltip onClickRemove text = {'Compare tool'}><IconButton aria-label = 'Compare tool' onClick={handleCompare} value = 'compare' icon = {<QueryStatsIcon style = {iconStyle} />} /></Tooltip> : ''}
-      {compactSearch ? <IconButton aria-label = 'Search' onClick={() => { setFullSearch(true); }} value = 'search' icon = {<SearchIcon style = {iconStyle} />} /> : ''}
+      {width > 320 ? <Tooltip onClickRemove text = {'Compare tool'}><IconButton aria-label = 'Compare tool' onClick={handleCompare} style = {actionStyle} value = 'compare' icon = {<QueryStatsIcon style = {iconStyle} />} /></Tooltip> : ''}
+      {compactSearch ? <IconButton aria-label = 'Search' onClick={() => { setFullSearch(true); }} style = {actionStyle} value = 'search' icon = {<SearchIcon style = {iconStyle} />} /> : ''}
       {
         validSession ?
           <>
-            <IconButton aria-label = 'Account' onClick={handleMenu} value = 'account' icon = {<AccountCircle style = {iconStyle} />} badge={activeNotifications.length} />
+            <IconButton aria-label = 'Account' onClick={handleMenu} style = {buttonStyle} value = 'account' icon = {<AccountCircle style = {iconStyle} />} badge={activeNotifications.length} />
             <Menu
               anchor={anchorEl}
               open={Boolean(anchorEl)}
@@ -291,7 +297,7 @@ const Header = () => {
               options={menuOptions}
             />
           </> :
-          <Button containerStyle = {{ marginRight: 8 }} onClick={handleAccount} title = {(width > 550 ? 'Signup / Login' : 'Login')} value = 'login' />
+          <Button containerStyle = {{ marginRight: 8 }} buttonStyle = {{ ...buttonStyle, backgroundColor: isLight ? theme.secondary.main : theme.success.dark }} onClick={handleAccount} title = {(width > 550 ? 'Signup / Login' : 'Login')} value = 'login' />
       }
     </>
   );
@@ -302,11 +308,12 @@ const Header = () => {
         compactSearch && fullSearch ?
           <AppBar
             position = 'fixed'
-            leading = {<IconButton aria-label = 'Close search' onClick = {closeSearch} value = 'back' icon = {<ArrowBackIcon style = {iconStyle} />} />}
+            style = {barStyle}
+            leading = {<IconButton aria-label = 'Close search' onClick = {closeSearch} style = {buttonStyle} value = 'back' icon = {<ArrowBackIcon style = {iconStyle} />} />}
           >
             <Search onRouter = {closeSearch} focus = {true} />
           </AppBar> :
-          <AppBar position = 'fixed' leading = {leading} actions = {actions}>
+          <AppBar position = 'fixed' style = {barStyle} leading = {leading} actions = {actions}>
             {compactSearch ? '' : <div style = {{ maxWidth: 360, marginLeft: 'auto' }}><Search focus = {false} /></div>}
           </AppBar>
       }

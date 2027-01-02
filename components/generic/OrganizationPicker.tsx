@@ -129,6 +129,8 @@ const OrganizationPicker = () => {
           type = 'select'
           ink
           onClick={handleOpen}
+          // it sits on the header, which is blue in light mode
+          buttonStyle={(theme.mode === 'light' ? { color: '#fff' } : {})}
           title = {title}
           value = {title}
         />

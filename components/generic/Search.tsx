@@ -9,9 +9,9 @@ import { useClientAPI } from '../clientAPI';
 import { useAppSelector } from '@/redux/hooks';
 import Organization from '../helpers/Organization';
 import Division from '../helpers/Division';
-import { Textor } from '@esmalley/ts-utils';
+import { Color, Textor } from '@esmalley/ts-utils';
 import { useNavigation } from '../hooks/useNavigation';
-import { MenuOption, Search as SearchBar } from '@esmalley/react-material-ui';
+import { MenuOption, Search as SearchBar, useTheme } from '@esmalley/react-material-ui';
 import { General } from '@srating-io/types';
 
 
@@ -21,6 +21,7 @@ const Search = (
   { onRouter?: () => void; focus: boolean },
 ) => {
   const navigation = useNavigation();
+  const theme = useTheme();
   const organization_id = useAppSelector((state) => state.organizationReducer.organization_id);
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
   const path = Organization.getPath({ organizations, organization_id });
@@ -206,7 +207,8 @@ const Search = (
       loading = {loading}
       noOptionsText = 'No results...'
       autoFocus = {focus}
-      style = {{ height: 40 }}
+      // the default fill all but matches the header in dark mode
+      style = {{ height: 40, ...(theme.mode === 'dark' ? { backgroundColor: Color.alphaColor('#fff', 0.15) } : {}) }}
     />
   );
 };
