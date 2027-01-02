@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { LineProps, YAxisProps } from 'recharts';
 
-import Chart from '@/components/generic/Chart';
+import Chart, { leagueDash } from '@/components/generic/Chart';
 import HelperChart from '@/components/helpers/Chart';
 import HelperTeam from '@/components/helpers/Team';
 import Organization from '@/components/helpers/Organization';
@@ -87,7 +87,7 @@ const StatsGraph = (
       stroke,
       strokeWidth: 2,
       // dashed, since a team can be gray too
-      strokeDasharray: prefix === 'league' ? '6 4' : undefined,
+      strokeDasharray: prefix === 'league' ? leagueDash : undefined,
       dot: false,
       connectNulls: true,
     }));

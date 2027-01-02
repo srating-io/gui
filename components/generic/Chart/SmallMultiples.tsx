@@ -36,6 +36,8 @@ export type SmallMultipleSeries = {
   prefix?: string;
   /** Palette slot, so a color belongs to the entity and not to its position in the array. */
   slot: number;
+  /** Dashes the line in every panel, for a baseline such as the league average. */
+  strokeDasharray?: string;
   /** Shows this series' rank out of `rankMax` in the tooltip, as the one-stat chart does. */
   showRank?: boolean;
 };
@@ -176,6 +178,7 @@ const ChartSmallMultiples = (
                     dataKey = {`${one.prefix || ''}${panel.dataKey}`}
                     stroke = {palette.series(one.slot)}
                     strokeWidth = {2}
+                    strokeDasharray = {one.strokeDasharray}
                     dot = {false}
                     connectNulls = {true}
                     // hijacking the unit param to put a rank in the tooltip, as the one-stat

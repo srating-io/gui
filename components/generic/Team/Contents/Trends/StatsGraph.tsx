@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import Chart, { ChartSmallMultiples, SmallMultiplePanel, SmallMultipleSeries, getChartPalette } from '@/components/generic/Chart';
+import Chart, { ChartSmallMultiples, SmallMultiplePanel, SmallMultipleSeries, getChartPalette, leagueDash } from '@/components/generic/Chart';
 import HelperChart from '@/components/helpers/Chart';
 import { LineProps, YAxisProps } from 'recharts';
 import ColumnPicker from '@/components/generic/ColumnPicker';
@@ -303,7 +303,7 @@ const StatsGraph = (
   const smallMultipleSeries: SmallMultipleSeries[] = [
     { key: 'team', name: 'Team', prefix: '', slot: 0, showRank: true },
     { key: 'conference', name: 'Conference', prefix: 'conf_', slot: 1 },
-    { key: 'league', name: 'League', prefix: 'league_', slot: 2 },
+    { key: 'league', name: 'League', prefix: 'league_', slot: 2, strokeDasharray: leagueDash },
   ];
 
   let chart: React.JSX.Element | null = null;
@@ -339,6 +339,7 @@ const StatsGraph = (
         dataKey: `league_${statistic.id}`,
         stroke: palette.series(2),
         strokeWidth: 2,
+        strokeDasharray: leagueDash,
         dot: false,
         connectNulls: true,
       },

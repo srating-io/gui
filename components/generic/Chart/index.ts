@@ -33,7 +33,7 @@ export { default as ChartLegend } from './ChartLegend';
 export { default as ChartTooltip } from './ChartTooltip';
 export { default as LazyPanel } from './LazyPanel';
 export { default as useInactiveSeries } from './useInactiveSeries';
-export { getChartPalette, getCategorical } from './palette';
+export { getChartPalette, getCategorical, leagueDash } from './palette';
 
 export type { ChartLegendProps } from './ChartLegend';
 export type { ChartTooltipProps, ChartTooltipEntry } from './ChartTooltip';

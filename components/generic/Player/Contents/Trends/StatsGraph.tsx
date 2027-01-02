@@ -1,6 +1,6 @@
 'use client';
 
-import Chart, { getChartPalette } from '@/components/generic/Chart';
+import Chart, { getChartPalette, leagueDash } from '@/components/generic/Chart';
 import HelperChart from '@/components/helpers/Chart';
 import { LineProps, YAxisProps } from 'recharts';
 import Organization from '@/components/helpers/Organization';
@@ -284,6 +284,7 @@ const StatsGraph = (
         dataKey: `league_${statistic.id}`,
         stroke: palette.series(2),
         strokeWidth: 2,
+        strokeDasharray: leagueDash,
         dot: false,
         connectNulls: true,
       },

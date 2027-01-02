@@ -251,4 +251,7 @@ const getChartPalette = (theme: ThemeType, sequentialType: SequentialType = 'ran
   };
 };
 
-export { getChartPalette, getCategorical };
+/** The league average is a baseline rather than a competitor, so its line is dashed. */
+const leagueDash = '6 4';
+
+export { getChartPalette, getCategorical, leagueDash };
