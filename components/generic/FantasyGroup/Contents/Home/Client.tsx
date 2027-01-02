@@ -17,6 +17,7 @@ import { useAppSelector } from '@/redux/hooks';
 import FantasyGroup from '@/components/helpers/FantasyGroup';
 import Rosters from './Rosters';
 import SurvivorStatus from './SurvivorStatus';
+import Picks from './Picks';
 import useOpenRound from './useOpenRound';
 import Winner from './Winner';
 import { Dates } from '@esmalley/ts-utils';
@@ -80,7 +81,10 @@ const Client = () => {
       }
       {
         fantasyHelper.isSurvivor() ?
-          <div style = {{ marginBottom: 20 }}><SurvivorStatus round = {round} /></div>
+          <>
+            <div style = {{ marginBottom: 20 }}><SurvivorStatus round = {round} /></div>
+            <div style = {{ marginBottom: 20 }}><Picks /></div>
+          </>
           : ''
       }
       <div style = {{ marginBottom: 20 }}>
