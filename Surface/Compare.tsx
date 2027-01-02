@@ -29,6 +29,8 @@ import { General, Team } from '@srating-io/types';
 type CompareData = {
   teams: {[team_id: string]: Team.loadTeamResults};
   team_id_x_coach: {[team_id: string]: General.Coach};
+  team_id_x_coach_rank: {[team_id: string]: number};
+  team_id_x_conference_rank: {[team_id: string]: number};
   seasons: number[];
 };
 
@@ -69,7 +71,8 @@ class Compare extends Surface {
 
 
   /**
-   * What the header needs: each team, its coach that season, and the seasons both have played.
+   * What the header needs: each team, its coach that season, where the coach and the conference rank,
+   * and the seasons both have played.
    */
   async getData({ season, team_ids }: { season: number; team_ids: string[]; }): Promise<CompareData> {
     const revalidateSeconds = 60 * 60 * 2; // 2 hours
@@ -79,7 +82,7 @@ class Compare extends Surface {
 
     // an empty list would read every row
     if (!team_ids.length) {
-      return { teams: {}, team_id_x_coach: {}, seasons: [] };
+      return { teams: {}, team_id_x_coach: {}, team_id_x_coach_rank: {}, team_id_x_conference_rank: {}, seasons: [] };
     }
 
     const [loadedTeams, team_season_conferences, coach_team_seasons]: [Team.loadTeamResults[], General.TeamSeasonConferences, General.CoachTeamSeasons] = await Promise.all([
@@ -140,26 +143,64 @@ class Compare extends Surface {
     }
 
     const coach_ids = Object.values(team_id_x_coach_id);
-    const coaches: General.Coaches = coach_ids.length ? await useServerAPI({
-      class: 'coach',
-      function: 'read',
-      arguments: {
-        coach_id: coach_ids,
-      },
-      cache: revalidateSeconds,
-    }) : {};
+
+    const getRank = async (type: 'coach' | 'conference', id: string | null | undefined): Promise<number | null> => {
+      if (!id) {
+        return null;
+      }
+
+      const row = await useServerAPI({
+        class: `${type}_statistic_ranking`,
+        function: 'getStats',
+        arguments: {
+          organization_id,
+          division_id,
+          [`${type}_id`]: id,
+          season,
+          current: '1',
+        },
+        cache: revalidateSeconds,
+      });
+
+      return (row && row.rank) || null;
+    };
+
+    const [coaches, coachRanks, conferenceRanks]: [General.Coaches, (number | null)[], (number | null)[]] = await Promise.all([
+      coach_ids.length ? useServerAPI({
+        class: 'coach',
+        function: 'read',
+        arguments: {
+          coach_id: coach_ids,
+        },
+        cache: revalidateSeconds,
+      }) : {},
+      Promise.all(team_ids.map((team_id) => getRank('coach', team_id_x_coach_id[team_id]))),
+      Promise.all(team_ids.map((team_id) => getRank('conference', teams[team_id]?.conference_id))),
+    ]);
 
     const team_id_x_coach: CompareData['team_id_x_coach'] = {};
+    const team_id_x_coach_rank: CompareData['team_id_x_coach_rank'] = {};
+    const team_id_x_conference_rank: CompareData['team_id_x_conference_rank'] = {};
 
-    for (const team_id in team_id_x_coach_id) {
+    team_ids.forEach((team_id, index) => {
       const coach = coaches && coaches[team_id_x_coach_id[team_id]];
+      const coachRank = coachRanks[index];
+      const conferenceRank = conferenceRanks[index];
 
       if (coach) {
         team_id_x_coach[team_id] = coach;
       }
-    }
 
-    return { teams, team_id_x_coach, seasons };
+      if (coachRank) {
+        team_id_x_coach_rank[team_id] = coachRank;
+      }
+
+      if (conferenceRank) {
+        team_id_x_conference_rank[team_id] = conferenceRank;
+      }
+    });
+
+    return { teams, team_id_x_coach, team_id_x_coach_rank, team_id_x_conference_rank, seasons };
   }
 
 
@@ -172,10 +213,10 @@ class Compare extends Surface {
 
     const team_ids = [...new Set([away_team_id, home_team_id].filter((id): id is string => Boolean(id)))];
 
-    const { teams, team_id_x_coach, seasons } = await this.getData({ season, team_ids });
+    const { teams, seasons, ...staff } = await this.getData({ season, team_ids });
 
     const initial = {
-      home_team_id: home_team_id || null, away_team_id: away_team_id || null, season, neutral_site, teams, team_id_x_coach,
+      home_team_id: home_team_id || null, away_team_id: away_team_id || null, season, neutral_site, teams, ...staff,
     };
 
     const current = resolveView({ view, subview, organization_id });
@@ -211,7 +252,9 @@ class Compare extends Surface {
         season = {season}
         neutral_site = {neutral_site}
         teams = {teams}
-        team_id_x_coach = {team_id_x_coach}
+        team_id_x_coach = {staff.team_id_x_coach}
+        team_id_x_coach_rank = {staff.team_id_x_coach_rank}
+        team_id_x_conference_rank = {staff.team_id_x_conference_rank}
         seasons = {seasons}
         view = {current.view}
         subview = {current.subview}

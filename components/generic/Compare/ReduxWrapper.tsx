@@ -17,6 +17,8 @@ const ReduxWrapper = (
     neutral_site,
     teams,
     team_id_x_coach,
+    team_id_x_coach_rank,
+    team_id_x_conference_rank,
     seasons,
     view,
     subview = null,
@@ -31,6 +33,8 @@ const ReduxWrapper = (
     neutral_site: boolean;
     teams: {[team_id: string]: Team.loadTeamResults};
     team_id_x_coach: {[team_id: string]: General.Coach};
+    team_id_x_coach_rank: {[team_id: string]: number};
+    team_id_x_conference_rank: {[team_id: string]: number};
     seasons: number[];
     view: string;
     subview?: string | null;
@@ -42,7 +46,7 @@ const ReduxWrapper = (
     dispatch(updateOrganizationID(organization_id));
     dispatch(updateDivisionID(division_id));
     dispatch(seed({
-      home_team_id, away_team_id, season, neutral_site, teams, team_id_x_coach, seasons, view, subview,
+      home_team_id, away_team_id, season, neutral_site, teams, team_id_x_coach, team_id_x_coach_rank, team_id_x_conference_rank, seasons, view, subview,
     }));
   }, [
     dispatch,
@@ -54,6 +58,8 @@ const ReduxWrapper = (
     neutral_site,
     teams,
     team_id_x_coach,
+    team_id_x_coach_rank,
+    team_id_x_conference_rank,
     seasons,
     view,
     subview,

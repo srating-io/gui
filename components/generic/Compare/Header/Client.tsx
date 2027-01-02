@@ -37,10 +37,13 @@ const Client = (
   const displayRank = useAppSelector((state) => state.displayReducer.rank);
   const home_player_id = useAppSelector((state) => state.compareReducer.home_player_id);
   const away_player_id = useAppSelector((state) => state.compareReducer.away_player_id);
-  const { home_team_id, away_team_id, season, neutral_site, teams, team_id_x_coach } = useSelection(initial);
+  const {
+    home_team_id, away_team_id, season, neutral_site, teams, team_id_x_coach, team_id_x_coach_rank, team_id_x_conference_rank,
+  } = useSelection(initial);
 
   const path = Organization.getPath({ organizations, organization_id });
   const numberOfTeams = Organization.getNumberOfTeams({ organization_id, division_id, season });
+  const numberOfConferences = Organization.getNumberOfConferences({ organization_id, division_id, season });
 
   const handleSwap = () => {
     updateURL({
@@ -57,6 +60,10 @@ const Client = (
 
   const getLink = (text: string, href: string, onClick: () => void) => (
     <Typography type = 'a' href = {href} onClick = {(e) => { e.preventDefault(); onClick(); }}>{text}</Typography>
+  );
+
+  const getRank = (rank: number | null | undefined, count: number, fontSize: number) => (
+    rank ? <span style = {{ fontSize, verticalAlign: 'super', color: Color.lerpColor(General.getBestColor(), General.getWorstColor(), rank / count) }}>{rank} </span> : ''
   );
 
   const getTeam = (side: Side, team_id: string) => {
@@ -83,6 +90,8 @@ const Client = (
           <IconButton
             aria-label = {`Remove ${headerText.toLowerCase()} team`}
             value = {`remove-${side}`}
+            // a phone needs the width for the names
+            containerStyle = {narrow ? { width: 28 } : {}}
             onClick = {() => { handleRemove(side); }}
             icon = {<HighlightOffIcon style = {{ fontSize: 24, color: theme.error.main }} />}
           />
@@ -96,13 +105,15 @@ const Client = (
         <div style = {{ minWidth: 0 }}>
           <Typography type = 'overline' style = {{ ...align, lineHeight: 'initial', color: theme.text.secondary }}>{headerText}</Typography>
           <Typography type = 'h6' style = {{ ...align, ...ellipsis }}>
-            {rank ? <span style = {{ fontSize: 12, verticalAlign: 'super', color: Color.lerpColor(General.getBestColor(), General.getWorstColor(), rank / numberOfTeams) }}>{rank} </span> : ''}
+            {getRank(rank, numberOfTeams, 12)}
             {getLink(narrow ? teamHelper.getNameShort() : teamHelper.getName(), teamHref, () => { navigation.team(teamHref); })}
             <span style = {{ fontSize: 12, color: theme.text.secondary }}> ({team.stats?.wins || 0}-{team.stats?.losses || 0})</span>
           </Typography>
           <Typography type = 'caption' style = {{ ...align, ...ellipsis, display: 'block', color: theme.text.secondary }}>
+            {conference ? getRank(team_id_x_conference_rank[team_id], numberOfConferences, 10) : ''}
             {conference ? getLink(conference.code, conferenceHref, () => { navigation.conference(conferenceHref); }) : ''}
             {conference && coach ? ' | ' : ''}
+            {coach ? getRank(team_id_x_coach_rank[team_id], numberOfTeams, 10) : ''}
             {coach ? getLink(`${coach.first_name.charAt(0)}. ${coach.last_name}`, coachHref, () => { navigation.coach(coachHref); }) : ''}
           </Typography>
         </div>
@@ -136,13 +147,14 @@ const Client = (
       <div style = {{ flex: '1 1 0', minWidth: 0 }}>
         {getSide('away')}
       </div>
-      <div style = {{ width: 40, flexShrink: 0 }}>
+      <div style = {{ width: narrow ? 32 : 40, flexShrink: 0 }}>
         {
         home_team_id && away_team_id ?
           <Tooltip onClickRemove text = {'Swap teams'}>
             <IconButton
               aria-label = 'Swap teams'
               value = 'swap-button'
+              containerStyle = {narrow ? { width: 32 } : {}}
               onClick = {handleSwap}
               icon = {<SwapHorizIcon style = {{ fontSize: 24 }} />}
             />

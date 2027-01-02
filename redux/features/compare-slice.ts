@@ -6,6 +6,10 @@ type InitialState = {
   teams: {[team_id: string]: Team.loadTeamResults},
   /** The coach each team had in the season being compared. */
   team_id_x_coach: {[team_id: string]: General.Coach},
+  /** Where that coach ranks that season. */
+  team_id_x_coach_rank: {[team_id: string]: number},
+  /** Where each team's conference ranks that season. */
+  team_id_x_conference_rank: {[team_id: string]: number},
   /** The seasons every chosen team has played. */
   seasons: number[],
   home_team_id: string | null,
@@ -59,6 +63,8 @@ stateController.set_url_param_type_x_keys({
 stateController.setInitialState({
   teams: {},
   team_id_x_coach: {},
+  team_id_x_coach_rank: {},
+  team_id_x_conference_rank: {},
   seasons: [],
   home_team_id: null,
   away_team_id: null,
