@@ -2,7 +2,7 @@ import Organization from '@/components/helpers/Organization';
 
 export type CompareView = 'team' | 'player' | 'trends' | 'scouting' | 'history';
 
-const titles: {[view in CompareView]: string} = {
+const labels: {[view in CompareView]: string} = {
   team: 'Overview',
   player: 'Players',
   trends: 'Trends',
@@ -11,7 +11,7 @@ const titles: {[view in CompareView]: string} = {
 };
 
 /** The tabs in order. The scouting report is tuned to the college game, so only cbb has it. */
-export const getTabs = (organization_id: string): { value: CompareView; title: string }[] => {
+export const getTabs = (organization_id: string): { value: CompareView; label: string }[] => {
   const views: CompareView[] = ['team', 'player', 'trends'];
 
   if (organization_id === Organization.getCBBID()) {
@@ -20,7 +20,7 @@ export const getTabs = (organization_id: string): { value: CompareView; title: s
 
   views.push('history');
 
-  return views.map((value) => ({ value, title: titles[value] }));
+  return views.map((value) => ({ value, label: labels[value] }));
 };
 
 /**

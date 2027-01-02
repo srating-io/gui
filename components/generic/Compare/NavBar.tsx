@@ -1,86 +1,45 @@
 'use client';
 
-import { RefObject, useEffect, useRef } from 'react';
-
 import { getHeaderHeight, getMarginTop } from './Header/ClientWrapper';
 import { CompareView, getTabs, resolveView } from './views';
 import useSelection, { CompareSelection } from './useSelection';
-import useCompareURL from './useCompareURL';
 import { useAppSelector } from '@/redux/hooks';
 import { useScrollContext } from '@/contexts/scrollContext';
-import { Style } from '@esmalley/ts-utils';
-import { Tab, useTheme } from '@esmalley/react-material-ui';
+import { useNavigation } from '@/components/hooks/useNavigation';
+import NavBarBase, { navBarHeight } from '@/components/generic/NavBar';
 
-const getNavHeaderHeight = () => {
-  return 48;
-};
+const getNavHeaderHeight = () => navBarHeight;
 
 export { getNavHeaderHeight };
 
+/** `serverView` and `initial` stand in until the store is seeded, see useSelection. */
 const NavBar = (
   { organization_id, view: serverView, initial }:
   { organization_id: string; view: CompareView; initial: CompareSelection; },
 ) => {
-  const theme = useTheme();
-  const updateURL = useCompareURL();
+  const navigation = useNavigation();
   const scrollRef = useScrollContext();
 
   const storeView = useAppSelector((state) => state.compareReducer.view);
   const storeSubview = useAppSelector((state) => state.compareReducer.subview);
   const seeded = useAppSelector((state) => Boolean(state.compareReducer.season));
   const { home_team_id, away_team_id } = useSelection(initial);
-  const selectedRef = useRef<HTMLDivElement>(null);
 
   const view = seeded ? resolveView({ view: storeView, subview: storeSubview, organization_id }).view : serverView;
 
-  // the last tab is off the side of a phone
-  useEffect(() => {
-    selectedRef.current?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-  }, [view]);
-
-  const handleView = (e, value) => {
-    if (value === view) {
-      return;
-    }
-
+  const handleView = (value: CompareView) => {
     if (scrollRef && scrollRef.current) {
       scrollRef.current.scrollTop = 0;
     }
 
-    updateURL({ view: value, subview: null });
+    navigation.compareView({ view: value });
   };
 
   if (!home_team_id || !away_team_id) {
     return null;
   }
 
-  const backgroundColor = theme.header.main;
-
-  // auto margins on an inner row center it, where justify-content would cut the first tab off on a phone
-  const divStyle = Style.getStyleClassName({
-    ...Style.getNavBar(),
-    justifyContent: 'flex-start',
-    backgroundColor,
-    top: getMarginTop() + getHeaderHeight(),
-  });
-
-  return (
-    <div className = {divStyle}>
-      <div style = {{ display: 'flex', margin: '0px auto' }}>
-        {getTabs(organization_id).map((tab) => (
-          <Tab
-            key = {tab.value}
-            ref = {tab.value === view ? selectedRef as RefObject<HTMLDivElement> : null}
-            value = {tab.value}
-            selected = {tab.value === view}
-            title = {tab.title}
-            containerStyle = {{ backgroundColor }}
-            onClick = {handleView}
-          />
-        ))}
-      </div>
-    </div>
-  );
+  return <NavBarBase tabs = {getTabs(organization_id)} selected = {view} onChange = {handleView} top = {getMarginTop() + getHeaderHeight()} />;
 };
 
 export default NavBar;
