@@ -144,13 +144,17 @@ const FooterNavigation = () => {
     });
   }
 
-  // the bar colors its own buttons for the page, and this one is blue in light mode and grey in dark
-  const pickedColor = theme.mode === 'light' ? theme.warning.light : theme.success.main;
-  const pill = { backgroundColor: Color.alphaColor('#fff', 0.12) };
+  // white in light mode, where a second blue bar would box the page in
+  const isLight = theme.mode === 'light';
+  // a shade under the header's blue, which is hard to read at this size on the pill
+  const pickedColor = isLight ? theme.blue[800] : theme.success.main;
+  const pill = { backgroundColor: isLight ? theme.blue[50] : Color.alphaColor('#fff', 0.12) };
 
   const barStyle = {
-    backgroundColor: theme.header.main,
-    '&& button, && [data-pill]': { color: '#fff' },
+    backgroundColor: isLight ? '#fff' : theme.header.main,
+    // a shadow rather than a border, which would add to the height the page leaves for the bar
+    ...(isLight ? { boxShadow: `0px -1px 0px ${theme.grey[300]}` } : {}),
+    '&& button, && [data-pill]': { color: isLight ? theme.grey[800] : '#fff' },
     '&& [aria-current], && [aria-current] [data-pill]': { color: pickedColor },
     [`@media (max-width: ${Style.getBreakpoints().medium - 1}px)`]: { '&& [aria-current] [data-pill]': pill },
     [`@media (min-width: ${Style.getBreakpoints().medium}px)`]: { '&& [aria-current] [data-wide-pill]': pill },
