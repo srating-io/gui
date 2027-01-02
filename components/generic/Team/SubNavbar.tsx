@@ -1,27 +1,24 @@
 'use client';
 
-import { useTransition } from 'react';
 import { getHeaderHeight, getMarginTop } from './Header/ClientWrapper';
 import { getNavHeaderHeight } from './NavBar';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import LegendToggleIcon from '@esmalley/react-material-icons/LegendToggle';
 import HistoryIcon from '@esmalley/react-material-icons/History';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { setDataKey } from '@/redux/features/team-slice';
 import AdditionalOptions from './Contents/Schedule/AdditionalOptions';
-import { Style } from '@esmalley/ts-utils';
-import { IconButton, Tab, Tooltip, useTheme } from '@esmalley/react-material-ui';
+import { useNavigation } from '@/components/hooks/useNavigation';
+import NavBarBase, { navBarHeight } from '@/components/generic/NavBar';
+import { IconButton, TabOption, Tooltip, useTheme } from '@esmalley/react-material-ui';
 
-const getSubNavHeaderHeight = () => 48;
+const getSubNavHeaderHeight = () => navBarHeight;
 
 export { getSubNavHeaderHeight };
 
 const SubNavBar = ({ view }) => {
   const theme = useTheme();
-  const router = useRouter();
-  const pathName = usePathname();
-  const [isPending, startTransition] = useTransition();
-
+  const navigation = useNavigation();
 
   const dispatch = useAppDispatch();
   const scheduleView = useAppSelector((state) => state.teamReducer.scheduleView);
@@ -34,74 +31,41 @@ const SubNavBar = ({ view }) => {
   const subview = searchParams?.get('subview') || defaultSubview;
 
 
-  let tabOrder: string[] = [];
-  let tabOptions = {};
+  let tabs: TabOption<string>[] = [];
 
   if (view === 'schedule') {
-    tabOrder = ['schedule', 'travel'];
-    tabOptions = {
-      schedule: 'Games',
-      travel: 'Travel',
-    };
+    tabs = [
+      { value: 'schedule', label: 'Games' },
+      { value: 'travel', label: 'Travel' },
+    ];
   } else if (view === 'stats') {
-    tabOrder = ['team', 'player', 'info'];
-    tabOptions = {
-      team: 'Team',
-      player: 'Players',
-      info: 'Info',
-    };
+    tabs = [
+      { value: 'team', label: 'Team' },
+      { value: 'player', label: 'Players' },
+      { value: 'info', label: 'Info' },
+    ];
   } else if (view === 'staff') {
-    tabOrder = ['lineups', 'onoff', 'planner'];
-    tabOptions = {
-      lineups: 'Lineups',
-      onoff: 'Player impact',
-      planner: 'Planner',
-    };
+    tabs = [
+      { value: 'lineups', label: 'Lineups' },
+      { value: 'onoff', label: 'Player impact' },
+      { value: 'planner', label: 'Planner' },
+    ];
   } else if (view === 'trends') {
-    tabOrder = ['stats', 'accuracy', 'ranking'];
-    tabOptions = {
-      ranking: 'Ranking',
-      stats: 'Stats',
-      accuracy: 'Accuracy',
-    };
+    tabs = [
+      { value: 'stats', label: 'Stats' },
+      { value: 'accuracy', label: 'Accuracy' },
+      { value: 'ranking', label: 'Ranking' },
+    ];
   }
 
-
-  const subHeaderHeight = getSubNavHeaderHeight();
-
-  // phones get narrow side columns so the tabs between them keep their full labels
-  const wide = '@media (min-width:600px)';
-
-  const subHeaderStyle = {
-    height: subHeaderHeight,
-    position: 'fixed',
-    backgroundColor: theme.background.main,
-    zIndex: Style.getStyle().zIndex.appBar,
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    top: getHeaderHeight() + getMarginTop() + getNavHeaderHeight(),
-    left: 0,
-    right: 0,
-    padding: '0px 8px',
-    [wide]: { padding: '0px 20px' },
-  };
-
-  const sideStyle = {
-    minWidth: 40,
-    flexShrink: 0,
-    display: 'flex',
-    [wide]: { minWidth: 75 },
-  };
-
-  const tabStyle = {
+  // narrower on phones, so the tabs fit between the buttons
+  const buttonStyle = {
     minWidth: 64,
     whiteSpace: 'nowrap',
-    [wide]: { minWidth: 100 },
+    '@media (min-width:600px)': { minWidth: 100 },
   } as React.CSSProperties;
 
   const leftButtons: React.JSX.Element[] = [];
-  const middleButtons: React.JSX.Element[] = [];
   const rightButtons: React.JSX.Element[] = [];
 
   // the chart toggles and the table switch only act on the schedule itself
@@ -132,58 +96,6 @@ const SubNavBar = ({ view }) => {
     rightButtons.push(<AdditionalOptions key = {'additional-options'} />);
   }
 
-  if (tabOrder.length) {
-    const tabs: React.JSX.Element[] = [];
-
-    const handleTabClick = (e, value) => {
-      const newSubview = value;
-
-      if (newSubview !== subview) {
-        dispatch(setDataKey({ key: 'subview', value: newSubview }));
-        dispatch(setDataKey({ key: 'loadingView', value: true }));
-
-        const current = new URLSearchParams(window.location.search);
-        current.set('subview', newSubview);
-
-        window.history.replaceState(null, '', `?${current.toString()}`);
-
-        // use pushState if we want to add to back button history
-        // window.history.pushState(null, '', `?${current.toString()}`);
-
-        const search = current.toString();
-        const query = search ? `?${search}` : '';
-
-        startTransition(() => {
-          router.replace(`${pathName}${query}`);
-        });
-        // const current = new URLSearchParams(Array.from(searchParams.entries()));
-        // current.set('subview', subView);
-        // const search = current.toString();
-        // const query = search ? `?${search}` : '';
-
-        // dispatch(setLoading(true));
-        // startTransition(() => {
-        //   router.replace(`${pathName}${query}`);
-        // });
-      }
-    };
-
-
-    for (let i = 0; i < tabOrder.length; i++) {
-      const selected = tabOrder[i] === subview;
-      tabs.push(<Tab key = {tabOrder[i]} title = {tabOptions[tabOrder[i]]} value = {tabOrder[i]} selected = {selected} onClick={handleTabClick} buttonStyle = {tabStyle} />);
-    }
-
-    // auto margins center the tabs; justify-content: center would push an overflowing first tab out of scroll reach
-    middleButtons.push(
-      <div key = {subview} style = {{ width: '100%', display: 'flex', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
-        <div style = {{ display: 'flex', margin: '0px auto' }}>
-          {tabs}
-        </div>
-      </div>,
-    );
-  }
-
   // the team stats page leads with three charts, which summarise the grid below rather than saying
   // anything it does not. They are a thing to reach for, so they stay off until asked for.
   if (view === 'stats' && subview === 'team') {
@@ -199,19 +111,16 @@ const SubNavBar = ({ view }) => {
   }
 
   return (
-    <div className = {Style.getStyleClassName(subHeaderStyle)}>
-      <div className = {Style.getStyleClassName(sideStyle)}>
-        {leftButtons}
-      </div>
-
-      <div style = {{ flex: 1, minWidth: 0, display: 'flex' }}>
-        {middleButtons}
-      </div>
-
-      <div className = {Style.getStyleClassName({ ...sideStyle, justifyContent: 'end' })}>
-        {rightButtons}
-      </div>
-    </div>
+    <NavBarBase
+      variant = 'sub'
+      tabs = {tabs}
+      selected = {subview}
+      onChange = {(value) => navigation.teamView({ subview: value })}
+      top = {getHeaderHeight() + getMarginTop() + getNavHeaderHeight()}
+      left = {<>{leftButtons}</>}
+      right = {<>{rightButtons}</>}
+      buttonStyle = {buttonStyle}
+    />
   );
 };
 

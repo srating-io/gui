@@ -2,7 +2,7 @@ import State from '@/components/helpers/State';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { General, Team } from '@srating-io/types';
 
-type InitialState = {
+export type InitialState = {
   teams: {[team_id: string]: Team.loadTeamResults},
   /** The coach each team had in the season being compared. */
   team_id_x_coach: {[team_id: string]: General.Coach},
@@ -31,7 +31,7 @@ type InitialState = {
   trendsRank: string,
 };
 
-type InitialStateKeys = keyof InitialState;
+export type InitialStateKeys = keyof InitialState;
 
 type ActionPayload<K extends keyof InitialState> = {
   key: K;
