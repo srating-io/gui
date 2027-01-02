@@ -10,14 +10,16 @@ import SportsEsportsIcon from '@esmalley/react-material-icons/SportsEsports';
 import { useAppSelector } from '@/redux/hooks';
 import Organization from '@/components/helpers/Organization';
 import { usePathname } from 'next/navigation';
+import { Color, Style } from '@esmalley/ts-utils';
 import { useNavigation } from '../hooks/useNavigation';
-import { NavigationBar } from '@esmalley/react-material-ui';
+import { NavigationBar, useTheme } from '@esmalley/react-material-ui';
 
 
 export const footerNavigationHeight = 64;
 
 const FooterNavigation = () => {
   const navigation = useNavigation();
+  const theme = useTheme();
   const organizations = useAppSelector((state) => state.dictionaryReducer.organization);
   const organization_id = useAppSelector((state) => state.organizationReducer.organization_id);
   const [isPending, startTransition] = useTransition();
@@ -142,11 +144,24 @@ const FooterNavigation = () => {
     });
   }
 
+  // the bar colors its own buttons for the page, and this one is blue in light mode and grey in dark
+  const pickedColor = theme.mode === 'light' ? theme.warning.light : theme.success.main;
+  const pill = { backgroundColor: Color.alphaColor('#fff', 0.12) };
+
+  const barStyle = {
+    backgroundColor: theme.header.main,
+    '&& button, && [data-pill]': { color: '#fff' },
+    '&& [aria-current], && [aria-current] [data-pill]': { color: pickedColor },
+    [`@media (max-width: ${Style.getBreakpoints().medium - 1}px)`]: { '&& [aria-current] [data-pill]': pill },
+    [`@media (min-width: ${Style.getBreakpoints().medium}px)`]: { '&& [aria-current] [data-wide-pill]': pill },
+  };
+
   return (
     <div style = {{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 4 }}>
       <NavigationBar
         options = {options}
         value = {viewingPage}
+        style = {barStyle}
         onChange = {(value) => options.find((option) => option.value === value)?.handler()}
       />
     </div>
